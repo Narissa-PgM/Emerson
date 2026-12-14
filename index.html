@@ -849,7 +849,51 @@ main.wrap.fading,#dp.fading{opacity:0}
 .decdone{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px;font-size:14px}
 .decdone>b{display:flex;gap:6px;align-items:center;color:var(--green)}.decdone ul{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px}
 .decdone li{color:var(--muted)}.decdone li span{font-weight:700;color:var(--ink);margin-left:4px}
+
+/* Four questions */
+.q4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.q4c{border:1px solid var(--line);border-top:4px solid var(--accent);padding:10px 12px;background:var(--paper)}
+.q4c h4{display:flex;gap:7px;align-items:center;margin:0 0 8px;font-size:15px;color:var(--accent)}
+.q4i{display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;text-align:left;background:var(--soft);border:1px solid transparent;border-radius:6px;padding:8px 10px;margin-top:6px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.q4i:hover{border-color:var(--accent);background:var(--paper)}
+.q4i span{font-size:13.5px;grid-column:1}.q4i b{font-size:17px;grid-column:1}.q4i .sw3{grid-column:2;grid-row:1/3;align-self:center}
+.q4dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:8px 0}.q4dl dt{font-weight:700;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.05em}.q4dl dd{margin:0}.q4dl ul{margin:0;padding-left:18px}
+.rdi{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* Operations map */
+.opsmap{position:relative;height:520px;margin:6px 0 4px}
+.opsmap>svg{position:absolute;inset:0;width:100%;height:100%}
+.opsmap line{stroke:var(--line);stroke-width:.5;vector-effect:non-scaling-stroke;stroke-width:2}.opsmap line.spoke{stroke-dasharray:4 4;stroke:var(--pale);stroke-width:3}
+.omc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:180px;height:180px;border-radius:50%;background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 0 10px var(--pale)}
+.omc b{font-size:19px}.omc span{font-size:13px;opacity:.9}
+.omn{position:absolute;transform:translate(-50%,-50%);width:250px;text-align:left;background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--green);border-radius:8px;padding:10px 12px;cursor:pointer;font-family:inherit;color:var(--ink);box-shadow:0 2px 10px rgba(31,42,48,.07)}
+.omn.watch{border-left-color:var(--amber)}.omn:hover{border-color:var(--accent);box-shadow:0 4px 16px rgba(31,42,48,.14)}
+.omh{display:flex;gap:7px;align-items:center}.omh .ic{color:var(--accent)}.omh b{font-size:15px;flex:1}.omh .dot{width:10px;height:10px}
+.oms{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:6px;font-size:12.5px;color:var(--muted)}.oms b{color:var(--ink);font-size:15px}
+.pipeline{list-style:none;padding:0;margin:0;display:flex;gap:4px;flex-wrap:wrap}.pipeline li{flex:1;min-width:110px;border:1px solid var(--line);border-top:4px solid var(--green);padding:6px 8px;font-size:12.5px;display:flex;flex-direction:column}.pipeline li.over{border-top-color:var(--amber)}.pipeline b{font-size:18px}.pipeline small{color:var(--muted)}
+/* Management rhythm */
+.rhy{display:grid;gap:8px}
+.rhr{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:8px}
+.rhl b{display:block;font-size:16px;color:var(--accent)}.rhl span{font-size:13px;color:var(--muted)}
+.rhc{display:flex;flex-wrap:wrap;gap:8px}
+.rhc button{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:6px;padding:7px 11px;font:600 13.5px var(--serif);color:var(--ink);cursor:pointer;text-align:left}
+.rhc button.warn{border-left-color:var(--amber)}.rhc button:hover{border-color:var(--accent)}
+.rhc small{display:flex;gap:4px;align-items:center;font-weight:400;font-size:11.5px;color:var(--accent);margin-top:2px}.rhc small .ic{width:12px;height:12px}
+/* Planner */
+.plan2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.plin{display:grid;gap:10px}.plin label{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;font-size:14px}.plin label span{grid-column:1/-1}.plin input{width:100%;accent-color:#5b2a86}.plin output{font-weight:700;text-align:right}
+.plout{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plk{border:1px solid var(--line);border-top:4px solid var(--slate);padding:10px 12px;display:flex;flex-direction:column;gap:2px}.plk.pass{border-top-color:var(--green)}.plk.flag{border-top-color:var(--amber)}
+.plk strong{font-size:24px;line-height:1.1}.plk span{font-size:13.5px;font-weight:700}.plk small{font-size:12px;color:var(--muted)}
+@media(max-width:1060px){.q4{grid-template-columns:1fr 1fr}.omn{width:210px}}
+@media(max-width:820px){.opsmap{height:auto;display:grid;gap:8px}.opsmap>svg{display:none}.omc,.omn{position:static;transform:none;width:auto}.omc{border-radius:8px;height:auto;padding:12px;box-shadow:none}.rhr{grid-template-columns:1fr}.plan2{grid-template-columns:1fr}}
+@media(max-width:600px){.q4{grid-template-columns:1fr}.plout{grid-template-columns:1fr}.q4dl{grid-template-columns:1fr}}
 @media print{.mains,.rolebar,.enlbtn{display:none}}
+
+.facts4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.facts4>div{background:var(--soft);border-left:3px solid var(--accent);padding:10px 12px}.facts4 b{display:block;font-size:22px;color:var(--accent)}.facts4 span{font-size:12.5px;color:var(--muted)}
+.vr-svg{display:block;width:100%;height:auto;max-height:330px;font-family:var(--serif)}.vr-svg .ax{font-size:11px;fill:var(--muted);stroke:none}.vr-svg .lb{font-size:12.5px;fill:var(--ink)}.vr-svg .vl{font-size:12px;fill:var(--ink);font-weight:700}
+.vr-leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--muted);margin:4px 0 0}.vr-leg i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+@media(max-width:700px){.facts4{grid-template-columns:repeat(2,minmax(0,1fr))}#budget .g2{grid-template-columns:minmax(0,1fr)}#budget .g2>div{min-width:0;overflow-x:auto}}
+#budget .g2>div{min-width:0}
 </style>
 </head>
 <body>
@@ -881,12 +925,15 @@ main.wrap.fading,#dp.fading{opacity:0}
 
 <!-- ================= EXECUTIVE VIEW ================= -->
 <section class="panel on" id="exec" role="tabpanel" aria-labelledby="m-exec">
- <div class="ph"><div><p class="eyebrow">Executive view</p><h2>Briefing for the Senior Associate Vice President</h2></div><p>The answer first, then the numbers, the decisions I need, the scheduled reports and the risks I’m watching. Select any tile, chart or decision for the detail.</p></div>
+ <div class="ph"><div><p class="eyebrow">Executive view</p><h2>Briefing for the Senior Associate Vice President</h2></div><p>The answer first, then four questions, how the operation works, the decisions I need, scheduled reports, the management rhythm and the risks I’m watching. Select anything for the detail.</p></div>
  <div class="card exhero" id="ex-hero"></div>
  <div class="exnums mt" id="ex-nums"></div>
+ <div class="card mt" id="ex-q4"></div>
+ <div class="card mt" id="ex-map"></div>
  <div class="g3 mt" id="ex-ops"></div>
  <div class="card mt" id="ex-dec"></div>
  <div class="card mt" id="ex-rpt"></div>
+ <div class="card mt" id="ex-rhythm"></div>
  <div class="g12 mt"><div class="card" id="ex-risk"></div><div class="card" id="ex-2030"></div></div>
  <p class="note mt">Synthetic data, as of December 14, 2026. The figures match the rest of the hub.</p>
 </section>
@@ -1220,7 +1267,7 @@ main.wrap.fading,#dp.fading{opacity:0}
    <div id="partners"></div>
   </div>
  </div>
- <div class="g12 mt">
+ <div class="card mt"> <h3>Advancement Services budget, FY27</h3> <p class="sub">Budget against spending to date and the full-year forecast, the lines that moved, and the unit cost of processing a gift.</p> <div id="budget"></div> </div> <div class="card mt"> <h3>Year-end staffing: three options, costed</h3> <p class="sub">The same weekly forecast that drives the surge chart, run through a weekly backlog model. What each option costs, and what it does to receipt times.</p> <div id="yestaff"></div> </div> <div class="g12 mt">
   <div class="card">
    <h3>Training calendar</h3>
    <p class="sub">For the Advancement Services team and for Raiser’s Edge users across Institutional Advancement.</p>
@@ -1260,7 +1307,7 @@ main.wrap.fading,#dp.fading{opacity:0}
     <tr><td><b>Workstreams</b></td><td>Five projects, each with one owner, one next gate and one benefit.</td></tr>
     <tr><td><b>Tranches</b></td><td>Protect year-end through January 2027. Design and map February to March. Pilot May to July. Cut over July to August. Prove benefits September to June 2028.</td></tr>
     <tr><td><b>Dependencies</b></td><td>Year-end freeze gates every project. Workday mapping feeds reporting and data quality. Blackbaud releases freeze December 15 to January 15.</td></tr>
-    <tr><td><b>Capacity</b></td><td>Three-person operations team plus temporary peak help. WIP limit is five. Close and peak outrank project dates.</td></tr>
+    <tr><td><b>Capacity</b></td><td>Four staff, the Director and three coordinators, plus temporary peak help. WIP limit is five. Close and peak outrank project dates.</td></tr>
     <tr><td><b>Benefits</b></td><td>Five measures, each with a baseline, target, owner and review date.</td></tr>
     <tr><td><b>Escalation</b></td><td>Director to SAVP. IT and Finance co-sign technical and reconciliation decisions. A failed gate stops or changes the project.</td></tr>
    </tbody>
@@ -1281,7 +1328,7 @@ main.wrap.fading,#dp.fading{opacity:0}
    <div class="pm-rule"><b>WIP limit</b>Five active projects. No new starts between December 15 and January 15, unless the SAVP explicitly trades one out.</div>
    <div class="pm-rule"><b>Gate rule</b>No phase advance without the evidence named in the gate register and a named decision.</div>
    <div class="pm-rule"><b>Change rule</b>Any scope, date or budget change goes to the decision log with options and a sponsor decision.</div>
-   <div class="pm-rule"><b>Resourcing</b>The three-person operations team supports every project. Close and year-end peak come first.</div>
+   <div class="pm-rule"><b>Resourcing</b>The four-person team, the Director and three coordinators, supports every project. Close and year-end peak come first.</div>
   </div>
  </div>
 
@@ -1610,7 +1657,7 @@ main.wrap.fading,#dp.fading{opacity:0}
   <h3>Model inventory and guardrails</h3>
   <p class="sub">Every model in this hub, what it is for, how it is checked and who makes the decision.</p>
   <div id="models"></div>
- </div>
+ </div> <div class="card mt"> <h3>From model to decision</h3> <p class="sub">Each model in this lab answers one operating decision, with a named decision maker and a guardrail.</p> <div id="m2d"></div> </div> <div class="card mt"> <h3>Try the assumptions</h3> <p class="sub">Change the goal, staffing, pay and outreach capacity. Every result uses the same weekly forecast, renewal scores and 2,000 forecast runs as the rest of the hub.</p> <div id="planner"></div> <p class="note"><b>Calls and renewals:</b> a high renewal score predicts that a donor will give again. It does not show that the call causes the gift. To measure that, I would run an outreach pilot that holds back a random 10% of top-scored donors as a comparison group, then compare renewal rates after the year-end appeal.</p> </div>
 </section>
 </main>
 
@@ -1653,13 +1700,18 @@ const DEFS = {
 };
 
 /* ================= OVERVIEW: SURGE ================= */
-const WK = [['2026-10-30',410],['2026-11-06',455],['2026-11-13',520],['2026-11-20',610],['2026-11-27',760],['2026-12-04',1210],['2026-12-11',905],['2026-12-18',1240],['2026-12-25',1520],['2027-01-01',2350],['2027-01-08',1300],['2027-01-15',760],['2027-01-22',520]];
+const VOLW = [['2026-07-03',300],['2026-07-10',380],['2026-07-17',360],['2026-07-24',350],['2026-07-31',390],['2026-08-07',360],['2026-08-14',340],['2026-08-21',330],['2026-08-28',380],['2026-09-04',400],['2026-09-11',420],['2026-09-18',430],['2026-09-25',450],['2026-10-02',470],['2026-10-09',460],['2026-10-16',430],['2026-10-23',440],['2026-10-30',410],['2026-11-06',455],['2026-11-13',520],['2026-11-20',610],['2026-11-27',760],['2026-12-04',1210],['2026-12-11',905],['2026-12-18',1240],['2026-12-25',1520],['2027-01-01',2350],['2027-01-08',1300],['2027-01-15',760],['2027-01-22',520],['2027-01-29',480],['2027-02-05',430],['2027-02-12',400],['2027-02-19',380],['2027-02-26',390],['2027-03-05',420],['2027-03-12',450],['2027-03-19',480],['2027-03-26',900],['2027-04-02',520],['2027-04-09',450],['2027-04-16',430],['2027-04-23',440],['2027-04-30',470],['2027-05-07',480],['2027-05-14',520],['2027-05-21',560],['2027-05-28',600],['2027-06-04',640],['2027-06-11',700],['2027-06-18',820],['2027-06-25',1100],['2027-07-02',900]];
+/* one source: each week's gifts spread evenly over its seven days, then summed by month. Capacity is 900 a week, so a month holds 900 × days ÷ 7. */
+const MV = Array(12).fill(0), MCAP = Array(12).fill(0);
+VOLW.forEach(([e, v]) => { const end = new Date(e + 'T12:00:00'); for (let k = 0; k < 7; k++) { const t = new Date(end.getTime() - k * 864e5), fy = t.getMonth() >= 6 ? t.getFullYear() : t.getFullYear() - 1; if (fy === 2026) MV[(t.getMonth() + 6) % 12] += v / 7; } });
+for (let m = 0; m < 12; m++) { const y = m < 6 ? 2026 : 2027, mo = (m + 6) % 12; MCAP[m] = 900 * new Date(y, mo + 1, 0).getDate() / 7; }
+const WK = VOLW.filter(w => w[0] >= '2026-10-30' && w[0] <= '2027-01-22');
 const CAP = 900;
 const WKPLAN = {
  4:'Thanksgiving week. Calendar year-end appeal lands in mailboxes. Clear all open batches by Wednesday.',
  5:'Giving Tuesday, December 1: 1,180 donors and $418,600, all balanced to the GiveCampus settlement the same day. One coordinator stayed on online gifts.',
  6:'Normal week. Pre-print receipt stock and confirm the December receipt template with Finance.',
- 7:'Temporary entry help started December 14 for checks only. Coordinators verify, never the person who entered.',
+ 7:'Temporary entry help started December 14: two staff, checks only, 35 hours a week each. Coordinators verify, never the person who entered.',
  8:'Holiday week. Lockbox deposits still arrive. A rota covers December 24 to 31 with a daily receipt run.',
  9:'Peak week. Mailed checks with a December postmark keep a 2026 gift date. Wires and stock transfers are dated when Emerson gains control.',
  10:'Second peak as late mail arrives. Calendar year-end summary to leadership by January 15.',
@@ -1669,7 +1721,7 @@ const WKPLAN = {
 (function surge() {
  const Wd = 640, H = 270, L = 46, B = 34, T = 16, n = WK.length, bw = (Wd - L - 10) / n;
  const mx = 2700, Y = v => T + (1 - v / mx) * (H - T - B);
- let s = `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Weekly gifts entered. Actual about 410 to 610 a week through November 20, forecast rising to about 2,350 in the week ending January 1 against capacity of 900 a week">`;
+ let s = `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Weekly gifts entered. Actual through the week ending ${md(WK[Math.max(0, WK.findIndex(w => d(w[0]) > TODAY) - 1)][0])}, forecast rising to about 2,350 in the week ending January 1 against capacity of 900 a week">`;
  [0, 500, 1000, 1500, 2000, 2500].forEach(v => s += `<line class="gr" x1="${L}" x2="${Wd - 6}" y1="${Y(v)}" y2="${Y(v)}"/><text class="lbl" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v.toLocaleString()}</text>`);
  WK.forEach((w, i) => {
   const x = L + i * bw + 4, fut = d(w[0]) > TODAY, over = w[1] > CAP, lo = Math.round(w[1] * .85), hi = Math.round(w[1] * 1.15);
@@ -1680,14 +1732,14 @@ const WKPLAN = {
   s += `<text class="lbl" x="${x + (bw - 8) / 2}" y="${H - 12}" text-anchor="middle">${md(w[0])}</text></g>`;
  });
  s += `<line x1="${L}" x2="${Wd - 6}" y1="${Y(CAP)}" y2="${Y(CAP)}" stroke="var(--ink)" stroke-dasharray="6 4"/><text x="${L + 4}" y="${Y(CAP) - 6}" font-size="12" font-weight="700">Standard capacity 900 a week</text>`;
- const xt = L + 4 * bw; s += `<line x1="${xt}" x2="${xt}" y1="${T}" y2="${Y(0)}" stroke="var(--muted)" stroke-dasharray="2 3"/><text x="${xt + 4}" y="${T + 10}" font-size="11.5" fill="var(--muted)">Forecast →</text>`;
+ const nAct = WK.findIndex(w => d(w[0]) > TODAY), xt = L + (nAct < 0 ? WK.length : nAct) * bw; s += `<line x1="${xt}" x2="${xt}" y1="${T}" y2="${Y(0)}" stroke="var(--muted)" stroke-dasharray="2 3"/><text x="${xt + 4}" y="${T + 10}" font-size="11.5" fill="var(--muted)">Forecast →</text>`;
  $('#surge').innerHTML = s + '</svg><div class="legend"><span><i style="background:var(--accent)"></i>Actual</span><span><i style="background:var(--slate);opacity:.55"></i>Forecast within capacity</span><span><i style="background:var(--amber);opacity:.55"></i>Forecast over capacity</span><span>Whiskers show a ±15% range. Weeks end on Fridays.</span></div>';
 })();
 
 /* ================= GIFTS ================= */
-const PIPE = [['Received','Mail, lockbox, online, wire, stock',612,.3,.5],['Batched and balanced','Balanced to the deposit or settlement',588,.3,.5],['Entered','Entered to the gift entry standards',571,.6,1],['Verified','Checked by a second person',549,.4,.5],['Posted','Posted to the donor record',540,.2,.5],['Tax receipt sent','Receipt with the required wording',528,.6,.5],['Thank-you letter','Leadership gifts: personal letter from the fundraiser',94,3.1,5]];
+const PIPE = [['Received','Mail, lockbox, online, wire, stock',905,.3,.5],['Batched and balanced','Balanced to the deposit or settlement',892,.3,.5],['Entered','Entered to the gift entry standards',868,.6,1],['Verified','Checked by a second person',846,.4,.5],['Posted','Posted to the donor record',840,.2,.5],['Tax receipt sent','Receipt with the required wording',812,.5,.5],['Thank-you letter','Leadership gifts: personal letter from the fundraiser',128,3.4,5]];
 $('#pipe').innerHTML = '<div class="pipe">' + PIPE.map((p, i) => `<button class="pstep ${p[3] > p[4] ? 'over' : ''}" data-open="pipe:${i}"><b>${p[2].toLocaleString()}</b><strong>${p[0]}</strong><span>${p[3]} days median</span><small>Target ≤ ${p[4]} days</small></button>`).join('') + '</div><p class="note"><b>So what:</b> receipts were the one step over target while receipt runs happened twice a week. Daily runs since December 1 bring it inside 0.5 days for the year-end peak.</p>';
-$('#n-gifts').textContent = '612';
+$('#n-gifts').textContent = '905';
 
 const BATCH = [
  ['B-1125-01','Lockbox checks',64,48215,'Coordinator A','Coordinator B','Posted',['Total matches the bank deposit','Fund codes valid','No duplicate check numbers','Receipt template matches gift type']],
@@ -1890,7 +1942,7 @@ const SIM = (() => { const r = rng(2027), out = [], N = 2000, dim = new Date(TOD
   for (let m = CUR + 1; m < 12; m++) { c += FY26[m] * F * Math.exp(.12 * gauss() - .0072); p.push(c); } paths.push(p); out.push(c); }
  out.sort((a, b) => a - b); const q = f => out[Math.floor(f * (N - 1))];
  const band = []; for (let j = 0; j < 12 - CUR; j++) { const col = paths.map(p => p[j]).sort((a, b) => a - b); band.push([col[Math.floor(.1 * (N - 1))], col[Math.floor(.5 * (N - 1))], col[Math.floor(.9 * (N - 1))]]); }
- return {p10:q(.1), p50:q(.5), p90:q(.9), pGoal:out.filter(v => v >= GOAL).length / N, band}; })();
+ return {p10:q(.1), p50:q(.5), p90:q(.9), pGoal:out.filter(v => v >= GOAL).length / N, band, out}; })();
 (function progress() {
  const Wd = 1100, H = 380, L = 60, B = 30, T = 22, X = i => L + 24 + i * ((Wd - L - 60) / 11), Y = v => T + (1 - v / 30e6) * (H - T - B);
  const cum = a => a.reduce((o, v, i) => (o.push((o[i - 1] || 0) + v), o), []);
@@ -1945,17 +1997,63 @@ $('#bio').innerHTML = BIO.map(x => `<tr><th scope="row">${x[0]}</th><td>${x[1]}<
 
 const COV_COLS = ['Director','Coordinator A','Coordinator B','Coordinator C'];
 const COV = [['Daily batches and deposits','B P P B'],['Tax receipts and acknowledgments','B P B P'],['Complex gifts','P - B P'],['Pledges and write-offs','P B P -'],['Monthly reconciliation with Finance','P B - -'],['Feeds and imports','P - B P'],['Weekly gift report','P - P B'],['Biographical updates','B P P P'],['Data hygiene and merges','B - B P'],['Training and corrective review','P B - -']];
-$('#coverage').innerHTML = `<table class="tbl mtx"><thead><tr><th scope="col">Task</th>${COV_COLS.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${COV.map(r => `<tr><th scope="row">${r[0]}</th>${r[1].split(' ').map(v => `<td>${v === 'P' ? '<span class="st pass">Primary</span>' : v === 'B' ? '<span class="st">Backup</span>' : '<span class="muted">·</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="note">Team size is an assumption for this sample. Every task has a primary and a backup, so no task stops when someone is out.</p>`;
+$('#coverage').innerHTML = `<table class="tbl mtx"><thead><tr><th scope="col">Task</th>${COV_COLS.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${COV.map(r => `<tr><th scope="row">${r[0]}</th>${r[1].split(' ').map(v => `<td>${v === 'P' ? '<span class="st pass">Primary</span>' : v === 'B' ? '<span class="st">Backup</span>' : '<span class="muted">·</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="note">Four staff: the Director and three Gifts &amp; Data Coordinators. The three coordinators process gifts, so weekly capacity of 900 gifts is their standard output. Team size is an assumption for this sample. Every task has a primary and a backup.</p>`;
 
 (function workload() {
- const V = [4900,4100,5300,6600,7900,14800,6400,4600,7400,5000,6200,6900], C = 7600, Wd = 460, H = 230, L = 40, B = 26, T = 14, bw = (Wd - L - 8) / 12, Y = v => T + (1 - v / 16000) * (H - T - B);
- let s = `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Gifts to process per month, peaking at 14,800 in December against capacity of 7,600">`;
- [0, 4000, 8000, 12000, 16000].forEach(v => s += `<line class="gr" x1="${L}" x2="${Wd - 6}" y1="${Y(v)}" y2="${Y(v)}"/><text class="lbl" x="${L - 4}" y="${Y(v) + 4}" text-anchor="end">${v / 1000}k</text>`);
- V.forEach((v, i) => { const x = L + i * bw + 3, f = i >= 4; s += `<rect x="${x}" y="${Y(v)}" width="${bw - 6}" height="${Y(0) - Y(v)}" fill="${v > C ? 'var(--amber)' : 'var(--slate)'}" opacity="${f ? .6 : .95}" rx="2"/><text class="lbl" x="${x + (bw - 6) / 2}" y="${H - 8}" text-anchor="middle">${MON[i][0]}</text>`; if (v > C) s += `<text x="${x + (bw - 6) / 2}" y="${Y(v) - 4}" font-size="11" font-weight="700" text-anchor="middle">${(v / 1000).toFixed(1)}k</text>`; });
- s += `<line x1="${L}" x2="${Wd - 6}" y1="${Y(C)}" y2="${Y(C)}" stroke="var(--ink)" stroke-dasharray="6 4"/><text x="${L + 4}" y="${Y(C) - 5}" font-size="11.5" font-weight="700">Capacity 7,600</text>`;
- $('#workload').innerHTML = s + '</svg><p class="note">July to October actual, November onward forecast. <b>So what:</b> December needs about 7,200 extra gift entries. Plan: temporary help for checks, automatic GiveCampus import, and no new projects from December 14 to January 15.</p>';
+ const V = MV, Wd = 460, H = 230, L = 40, B = 26, T = 14, bw = (Wd - L - 8) / 12, top = 7000, Y = v => T + (1 - v / top) * (H - T - B), cur = new Date(TODAY).getMonth(), curIx = (cur + 6) % 12, dec = 5;
+ let s = `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Gifts to process per month, from the weekly forecast. December ${Math.round(V[dec]).toLocaleString()} against capacity of ${Math.round(MCAP[dec]).toLocaleString()}">`;
+ [0, 2000, 4000, 6000].forEach(v => s += `<line class="gr" x1="${L}" x2="${Wd - 6}" y1="${Y(v)}" y2="${Y(v)}"/><text class="lbl" x="${L - 4}" y="${Y(v) + 4}" text-anchor="end">${v / 1000}k</text>`);
+ V.forEach((v, i) => { const x = L + i * bw + 3, f = i > curIx || (i === curIx), over = v > MCAP[i]; s += `<rect x="${x}" y="${Y(v)}" width="${bw - 6}" height="${Y(0) - Y(v)}" fill="${over ? 'var(--amber)' : 'var(--slate)'}" opacity="${i > curIx ? .55 : .95}" rx="2"><title>${MON[i]}: ${Math.round(v).toLocaleString()} gifts, capacity ${Math.round(MCAP[i]).toLocaleString()}</title></rect><line x1="${x - 1}" x2="${x + bw - 5}" y1="${Y(MCAP[i])}" y2="${Y(MCAP[i])}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/><text class="lbl" x="${x + (bw - 6) / 2}" y="${H - 8}" text-anchor="middle">${MON[i][0]}</text>`; if (over) s += `<text x="${x + (bw - 6) / 2}" y="${Y(v) - 4}" font-size="11" font-weight="700" text-anchor="middle">${(v / 1000).toFixed(1)}k</text>`; });
+ s += `<text x="${L + 4}" y="${Y(MCAP[0]) - 6}" font-size="11.5" font-weight="700">Capacity about 3,900 a month (900 a week)</text>`;
+ $('#workload').innerHTML = s + `</svg><p class="note">Built from the same weekly data as the surge chart: each week’s gifts are spread over its seven days and summed by month. Months up to November are actual, December is part actual, later months are forecast. <b>So what:</b> December needs about ${(Math.round((MV[dec] - MCAP[dec]) / 100) * 100).toLocaleString()} gift entries beyond standard capacity. Two temporary staff for checks from 12/14 to 1/15 cover it.</p>`;
 })();
 
+(() => {
+'use strict';
+const host=document.getElementById('budget'),ys=document.getElementById('yestaff');if(!host)return;
+const C={pur:'#5b2a86',slate:'#4a6675',gold:'#a5762a',green:'#2f6f4f',amber:'#9a5b0a',red:'#b42318',ink:'#1f2a30'};
+const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=(x,y,s,a='')=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" ${a}>${s}</text>`;
+const SV=(w,h,g,l)=>`<svg class="vr-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${E(l)}">${g}</svg>`;
+const n0=v=>Math.round(v).toLocaleString('en-US'),usd=v=>(v<0?'−':'')+'$'+n0(Math.abs(v)),p0=v=>Math.round(v*100)+'%',p1=v=>(v*100).toFixed(1)+'%',sum=a=>a.reduce((x,y)=>x+y,0);
+/* FY27 budget: synthetic, sized to a Director and three Gifts & Data Coordinators */
+const BUD=[['Salaries and benefits: the Director and three coordinators',369000,153750,369000,''],['Raiser’s Edge and Blackbaud licenses',84000,84000,88200,'Renewal uplift of 5% at the July renewal'],['Connected platforms, Advancement share',38000,16000,38000,'GiveCampus, Almabase, PeopleGrove, Emma'],['Data services',14000,9800,16500,'Email append added before the year-end appeal'],['Receipts, printing and postage',32000,12900,36500,`December receipts: ${Math.round(MV[5]).toLocaleString('en-US')} gifts forecast, about ${Math.round(MV[5] / MV[4] * 10) / 10} times November`],['Temporary help, year-end',18000,0,11200,'Two temporary staff, 5 weeks, checks only'],['Training and conferences',9000,3400,9000,'CASE and bbcon']];
+const B0=sum(BUD.map(b=>b[1])),BF=sum(BUD.map(b=>b[3])),EL=5/12;
+const VOL=MV.map(Math.round),GIFTS=sum(VOL);
+const kp=a=>`<div class="facts4">${a.map(k=>`<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>`;
+function bridge(){const steps=[['FY27 budget',B0,'b']].concat(BUD.filter(b=>b[3]!==b[1]).map(b=>[b[0].split(/[,:]/)[0].replace('Raiser’s Edge and Blackbaud licenses','Blackbaud licenses'),b[3]-b[1]])).concat([['Forecast',BF,'b']]);
+ const w=600,h=220,L=60,B=46,Tt=18,n=steps.length,bw=(w-L-6)/n,lo=555000,hi=575000,Y=v=>Tt+(1-(v-lo)/(hi-lo))*(h-Tt-B);let g='',run=0;
+ [555000,560000,565000,570000,575000].forEach(v=>g+=`<line x1="${L}" x2="${w-4}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e6e8e5"/>`+T(L-6,Y(v)+4,'$'+v/1000+'K','text-anchor="end" class="ax"'));
+ steps.forEach((s,i)=>{const x=L+i*bw+7,ww=bw-14;let y0,y1,col,lab;if(s[2]==='b'){y0=Y(s[1]);y1=Y(lo);col=C.slate;lab='$'+(s[1]/1000).toFixed(1)+'K';run=s[1]}else{const a=run,b=run+s[1];y0=Y(Math.max(a,b));y1=Y(Math.min(a,b));col=s[1]>0?C.red:C.green;lab=(s[1]>0?'+':'−')+usd(Math.abs(s[1]));run=b}
+  g+=`<rect x="${x}" y="${y0}" width="${ww}" height="${Math.max(2,y1-y0)}" rx="2" fill="${col}"/>`+T(x+ww/2,y0-5,lab,'text-anchor="middle" class="vl"');const ln=[];s[0].split(' ').forEach(wd=>{if(ln.length&&(ln[ln.length-1]+' '+wd).length<=12)ln[ln.length-1]+=' '+wd;else ln.push(wd)});ln.slice(0,2).forEach((t,k)=>g+=T(x+ww/2,h-B+15+k*12,E(t),'text-anchor="middle" class="ax"'))});
+ return SV(w,h,g,'FY27 Advancement Services budget to forecast bridge')}
+function pacing(){const w=600,rh=26,L=250,h=BUD.length*rh+24,X=p=>L+p/1.15*(w-L-66);let g=`<line x1="${X(EL)}" x2="${X(EL)}" y1="4" y2="${h-16}" stroke="${C.ink}" stroke-dasharray="4 3"/>`+T(X(EL),h-3,p0(EL)+' of the year elapsed','text-anchor="middle" class="ax"');
+ BUD.forEach((b,i)=>{const y=6+i*rh,sp=b[2]/b[1],fo=b[3]/b[1],col=fo>1.005?C.red:fo<.995?C.green:C.slate;g+=T(L-8,y+13,E(b[0].length>36?b[0].slice(0,34)+'…':b[0]),'text-anchor="end" class="lb"')+`<rect x="${X(0)}" y="${y+4}" width="${X(1)-X(0)}" height="12" rx="2" fill="#eef0ee"/><rect x="${X(0)}" y="${y+4}" width="${Math.max(1,X(Math.min(sp,1.15))-X(0))}" height="12" rx="2" fill="${C.slate}" fill-opacity=".75"><title>${E(b[0])}: ${usd(b[2])} of ${usd(b[1])}</title></rect><circle cx="${X(Math.min(fo,1.15))}" cy="${y+10}" r="5" fill="${col}" stroke="#fff" stroke-width="1.5"><title>Forecast ${usd(b[3])}, ${p0(fo)} of budget. ${E(b[4])}</title></circle>`+T(w-60,y+14,p0(sp)+' spent','class="ax"')});
+ return SV(w,h,g,'Spending to date and full-year forecast by budget line')+`<p class="vr-leg"><span><i style="background:${C.slate};opacity:.75"></i>Spent to date</span><span><i style="background:${C.red};border-radius:50%"></i>Forecast over budget</span><span><i style="background:${C.green};border-radius:50%"></i>Under</span><span><i style="background:${C.slate};border-radius:50%"></i>On budget</span></p>`}
+const UNIT=[['FY24',509000,27800,21.9e6],['FY25',531000,29100,23.0e6],['FY26',548000,30400,24.6e6],['FY27 forecast',BF,GIFTS,SIM.p50]];
+host.innerHTML=kp([[usd(B0),'FY27 operating budget, Advancement Services'],[usd(BF),`Full-year forecast, ${BF>B0?'+':'−'}${p1(Math.abs(BF/B0-1))}`],['$'+(BF/GIFTS).toFixed(2),'Cost per gift processed, '+n0(GIFTS)+' gifts'],['$'+(BF/SIM.p50).toFixed(3),'Advancement Services cost per $1 received']])+
+`<div class="g2 mt"><div><h4 class="h4">From budget to forecast</h4>${bridge()}<p class="note">Through the November close. The axis starts at $555K so each change is visible.</p></div><div><h4 class="h4">Pacing by line</h4>${pacing()}</div></div>
+<div class="g2 mt"><div><h4 class="h4">Unit cost, four years</h4><table class="tbl"><thead><tr><th scope="col">Year</th><th scope="col">Cost</th><th scope="col">Gifts</th><th scope="col">Per gift</th><th scope="col">Per $1 received</th></tr></thead><tbody>${UNIT.map(u=>`<tr><th scope="row">${u[0]}</th><td>${usd(u[1])}</td><td>${n0(u[2])}</td><td>$${(u[1]/u[2]).toFixed(2)}</td><td>$${(u[1]/u[3]).toFixed(3)}</td></tr>`).join('')}</tbody></table><p class="note">Cost per gift has held near $18 for four years while gift volume grew 14%. The GiveCampus import absorbed the growth without new staff.</p></div>
+<div><h4 class="h4">Covering the forecast overrun</h4><ul class="cat"><li><strong>Already in the forecast: temporary-help underspend</strong><span>−$6,800</span><small>The year-end plan needs 5 weeks of help, not the 8 budgeted.</small></li><li><strong>Remaining overrun, a decision for the Senior AVP</strong><span>${usd(BF-B0)}, ${p1(BF/B0-1)}</span><small>Postage and the email append, both driven by the year-end appeal. Recommend absorbing it in the Institutional Advancement total.</small></li><li><strong>Next year: ask Blackbaud to cap the renewal uplift at 3%</strong><span>−$1,680 in FY28</span><small>Raised at the spring account review, before the July renewal.</small></li></ul></div></div>
+<p class="note">Synthetic figures for this sample, sized to a Director and three coordinators. Budget lines and amounts are assumptions to confirm with Finance.</p>`;
+/* year-end staffing: three options run through a weekly backlog model */
+const WK=VOLW.filter(w=>w[0]>='2026-11-27'&&w[0]<='2027-01-29').map(w=>[+w[0].slice(5,7)+'/'+ +w[0].slice(8),w[1]]);
+const OPT=[{k:'A',n:'Temporary help for checks',add:w=>/^(12\/18|12\/25|1\/1|1\/8|1\/15)$/.test(w)?700:0,cost:2*5*35*32,c:C.green,note:'Two temporary staff, 35 hours a week from December 14 to January 15. They enter checks; coordinators verify.'},
+ {k:'B',n:'Overtime only',add:w=>/^(12\/4|12\/11|12\/18|12\/25|1\/1|1\/8|1\/15)$/.test(w)?300:0,cost:3*8*7*45,c:C.gold,note:'Each coordinator works 8 extra hours a week for seven weeks, at time and a half.'},
+ {k:'C',n:'No extra help',add:()=>0,cost:0,c:C.red,note:'Standard staffing. The backlog clears only after January.'}];
+const run=o=>{let b=0;return WK.map(([w,v])=>{const cap=CAP+o.add(w);b=Math.max(0,b+v-cap);return {w,b,days:2+b/(cap/5)}})};
+OPT.forEach(o=>{o.r=run(o);o.peak=Math.max(...o.r.map(x=>x.b));o.worst=Math.max(...o.r.map(x=>x.days));o.after=o.r.find(x=>x.w==='1/15').b});
+function chart(){const w=600,h=230,L=52,B=28,Tt=14,n=WK.length,X=i=>L+i/(n-1)*(w-L-120),mx=Math.ceil(Math.max(...OPT.map(o=>o.peak))/500)*500||500,Y=v=>Tt+(1-v/mx)*(h-Tt-B);let g='';
+ for(let v=0;v<=mx;v+=500)g+=`<line x1="${L}" x2="${w-120}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e6e8e5"/>`+T(L-6,Y(v)+4,n0(v),'text-anchor="end" class="ax"');
+ WK.forEach((k,i)=>g+=T(X(i),h-8,k[0],'text-anchor="middle" class="ax"'));
+ OPT.forEach(o=>{g+=`<path d="M${o.r.map((x,i)=>X(i).toFixed(1)+' '+Y(x.b).toFixed(1)).join(' L')}" fill="none" stroke="${o.c}" stroke-width="2.6"/>`+o.r.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.b)}" r="3" fill="${o.c}"><title>Option ${o.k}, week ending ${x.w}: ${n0(x.b)} gifts waiting, receipt about ${x.days.toFixed(1)} business days</title></circle>`).join('')});
+ const lab=OPT.map(o=>({o,y:Y(o.r[o.r.length-1].b)})).sort((a,b)=>a.y-b.y);let last=-99;lab.forEach(l=>{const y=Math.max(l.y,last+14);last=y;g+=T(w-114,y+4,`<tspan font-weight="700" fill="${l.o.c}">${l.o.k}</tspan> <tspan class="ax">${{A:'Temporary help',B:'Overtime',C:'No extra help'}[l.o.k]}</tspan>`)});
+ return SV(w,h,g,'Gifts waiting to be entered at the end of each week under three staffing options')}
+if(ys){ys.innerHTML=`<div class="g12"><div>${chart()}<p class="note">Weekly model: gifts waiting = last week’s backlog + gifts received − what the team can enter that week. Receipt time is about 2 business days plus the backlog divided by a day’s capacity. Weekly volumes are the year-end forecast on the Overview tab.</p></div>
+<div><ul class="cat">${OPT.map(o=>`<li><strong><span style="color:${o.c}">${o.k}</span> · ${E(o.n)}</strong><span>${usd(o.cost)} · peak ${n0(o.peak)} waiting · worst ${o.worst.toFixed(1)} days · ${n0(o.after)} waiting on 1/15</span><small>${E(o.note)}</small></li>`).join('')}</ul></div></div>
+<p class="note"><b>Recommendation: option A.</b> For ${usd(OPT[0].cost)}, about ${usd(OPT[0].cost-OPT[1].cost)} more than overtime, the worst week stays near ${OPT[0].worst.toFixed(1)} business days to receipt, close to last December’s 4.1, and the backlog is clear by January 15, before donors file taxes. Overtime alone reaches ${OPT[1].worst.toFixed(1)} days and leaves ${n0(OPT[1].after)} gifts waiting on January 15. Option A was approved on 11/24 and started on 12/14. It is already in the budget forecast above.</p>`}
+window.__EB={B0,BF,GIFTS,OPT:OPT.map(o=>({k:o.k,cost:o.cost,peak:o.peak,worst:o.worst,after:o.after}))};
+})();
 const SLA = [['Finance','Signed tie-out by business day 6. Deposit questions answered in 1 business day.'],['The Schools','Weekly gift report Mondays by 10 a.m. Custom lists in 3 business days.'],['Emerson Prison Initiative','Gift summaries for program reports in 3 business days.'],['Media & Arts Ventures','Event attendee matching in 5 business days.'],['Athletics','Team alumni lists in 3 business days, with solicit codes applied.'],['Research & Creative Scholarship','Gift-or-grant review in 2 business days.'],['IT','Access requests in 2 business days. Feed incidents raised the same day.']];
 $('#partners').innerHTML = '<ul class="cat">' + SLA.map(x => `<li><strong>${x[0]}</strong><small>${x[1]}</small></li>`).join('') + '</ul>';
 
@@ -2393,9 +2491,10 @@ const RF = DON.filter(x => { for (let y = 2022; y <= 2026; y++) if (x.amt[kY(y)]
    for (let b = 0; b < nb - 1; b++) { gl += G[b]; hl += Hh[b]; const gr2 = Gt - gl, hr = Ht - hl; if (hl < 5 || hr < 5) continue; const gain = gl * gl / hl + gr2 * gr2 / hr - Gt * Gt / Ht; if (!best || gain > best.gain) best = {gain, j, b, vl: gl / hl, vr: gr2 / hr}; } });
   const lr = .25; ST.push({j: best.j, c: cuts[best.j][best.b], vl: lr * best.vl, vr: lr * best.vr}); imp[best.j] += best.gain; bins.forEach((b, i) => F[i] += b[best.j] <= best.b ? lr * best.vl : lr * best.vr); }
  const pGB = o => sig(base + ST.reduce((s, t) => s + (o[FE[t.j][0]] <= t.c ? t.vl : t.vr), 0));
- const auc = (P, Yy) => { const o = P.map((p, i) => [p, Yy[i]]).sort((a, b) => a[0] - b[0]); let rk = 0, sp = 0, np = 0; o.forEach((x, i) => { if (x[1]) { sp += i + 1; np++; } }); const nn = o.length - np; return (sp - np * (np + 1) / 2) / (np * nn); };
- const Yt = TE.map(o => o.yv), MD = [['Logistic regression', pLR, 'var(--slate)'], ['Decision tree, depth 3', pDT, 'var(--gold)'], ['Gradient boosting, 80 stumps', pGB, 'var(--accent)']].map(([n, f, c]) => { const P = TE.map(f); return {n, P, c, auc: auc(P, Yt), ll: -P.reduce((s, p, i) => s + (Yt[i] ? Math.log(Math.max(p, 1e-6)) : Math.log(Math.max(1 - p, 1e-6))), 0) / P.length}; });
- const bestM = MD.slice().sort((a, b) => b.auc - a.auc)[0], tie = Math.abs(MD[2].auc - MD[0].auc) < .01; window.__renewPick = tie ? 'Logistic regression in production, with gradient boosting and a tree as challengers' : bestM.n + ', compared with the other two models';
+ /* Mann-Whitney AUC with average ranks, so tied scores count as half */
+ const auc = (P, Yy) => { const o = P.map((p, i) => [p, Yy[i]]).sort((a, b) => a[0] - b[0]); let sp = 0, np = 0; for (let i = 0; i < o.length;) { let j = i; while (j < o.length && o[j][0] === o[i][0]) j++; const r = (i + 1 + j) / 2; for (let k = i; k < j; k++) if (o[k][1]) { sp += r; np++; } i = j; } const nn = o.length - np; return (sp - np * (np + 1) / 2) / (np * nn); };
+ const Yt = TE.map(o => o.yv), MD = [['Logistic regression', pLR, 'var(--slate)'], ['Decision tree, depth 3', pDT, 'var(--gold)'], ['Gradient boosting, 80 stumps', pGB, 'var(--accent)']].map(([n, f, c]) => { const P = TE.map(f); return {n, f, P, c, auc: auc(P, Yt), ll: -P.reduce((s, p, i) => s + (Yt[i] ? Math.log(Math.max(p, 1e-6)) : Math.log(Math.max(1 - p, 1e-6))), 0) / P.length}; });
+ const bestM = MD.slice().sort((a, b) => b.auc - a.auc)[0], tie = Math.abs(MD[2].auc - MD[0].auc) < .01, selM = tie ? MD[0] : bestM; window.__renewPick = tie ? 'Logistic regression in production, with gradient boosting and a tree as challengers' : bestM.n + ', compared with the other two models';
  // ROC
  const Wd = 420, H = 380, L = 46, B = 40, T = 12, X = v => L + (Wd - L - 14) * v, Yv = v => T + (H - T - B) * (1 - v);
  let s = `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="ROC curves for three renewal models on FY26 holdout">`;
@@ -2406,16 +2505,17 @@ const RF = DON.filter(x => { for (let y = 2022; y <= 2026; y++) if (x.amt[kY(y)]
  s += `<text x="${(L + Wd) / 2}" y="${H - 6}" text-anchor="middle" font-size="12.5" fill="var(--muted)">False positive rate</text>`;
  $('#roc').innerHTML = s + '</svg><table class="tbl"><thead><tr><th scope="col">Model</th><th scope="col">AUC</th><th scope="col">Log loss</th></tr></thead><tbody>' + MD.map(m => `<tr><th scope="row"><i class="sw" style="background:${m.c}"></i>${m.n}${m === bestM ? ' <span class="st pass">Best</span>' : ''}</th><td>${m.auc.toFixed(3)}</td><td>${m.ll.toFixed(3)}</td></tr>`).join('') + `</tbody></table><p class="note">All three models are trained live in this page on ${n0(TR.length)} FY24 donors (did they give in FY25?) and scored on ${n0(TE.length)} FY25 donors (did they give in FY26?). Testing on a later year is a fairer check than a random split.${tie ? ' <b>Decision:</b> gradient boosting and logistic regression are within 0.01 AUC, so logistic regression goes into production. It is as accurate here, and every score can be explained feature by feature.' : ''}</p>`;
  // calibration + importance
- const bp = bestM.P, bins10 = Array.from({length: 10}, () => [0, 0, 0]); bp.forEach((p, i) => { const b = Math.min(9, Math.floor(p * 10)); bins10[b][0] += p; bins10[b][1] += Yt[i]; bins10[b][2]++; });
- const W3 = 420, H3 = 380; let c = `<svg viewBox="0 0 ${W3} ${H3}" role="img" aria-label="Calibration of the best model">`; const X3 = v => 46 + (W3 - 60) * v, Y3 = v => 12 + (H3 - 52) * (1 - v);
+ const bp = selM.P, bins10 = Array.from({length: 10}, () => [0, 0, 0]); bp.forEach((p, i) => { const b = Math.min(9, Math.floor(p * 10)); bins10[b][0] += p; bins10[b][1] += Yt[i]; bins10[b][2]++; });
+ const W3 = 420, H3 = 380; let c = `<svg viewBox="0 0 ${W3} ${H3}" role="img" aria-label="Calibration of the model in production">`; const X3 = v => 46 + (W3 - 60) * v, Y3 = v => 12 + (H3 - 52) * (1 - v);
  [0, .25, .5, .75, 1].forEach(v => c += `<line x1="${X3(v)}" x2="${X3(v)}" y1="12" y2="${H3 - 40}" stroke="var(--line)"/><line x1="46" x2="${W3 - 14}" y1="${Y3(v)}" y2="${Y3(v)}" stroke="var(--line)"/><text x="${X3(v)}" y="${H3 - 24}" text-anchor="middle" font-size="12" fill="var(--muted)">${pct(v)}</text><text x="40" y="${Y3(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${pct(v)}</text>`);
  c += `<line x1="${X3(0)}" y1="${Y3(0)}" x2="${X3(1)}" y2="${Y3(1)}" stroke="var(--muted)" stroke-dasharray="4 4"/>`;
  const cp = bins10.filter(b => b[2] >= 20).map(b => [b[0] / b[2], b[1] / b[2], b[2]]); c += `<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${cp.map(p => X3(p[0]) + ',' + Y3(p[1])).join(' ')}"/>` + cp.map(p => `<circle cx="${X3(p[0])}" cy="${Y3(p[1])}" r="${3 + Math.sqrt(p[2]) / 8}" fill="var(--accent)" opacity=".8"><title>Predicted ${pct(p[0])}, actual ${pct(p[1])}, ${p[2]} donors</title></circle>`).join('');
  c += `<text x="${(46 + W3) / 2}" y="${H3 - 6}" text-anchor="middle" font-size="12.5" fill="var(--muted)">Predicted chance to renew</text>`;
- const it = imp.map((g, j) => [FE[j][1], g]).sort((a, b) => b[1] - a[1]), itm = it[0][1];
- $('#calib').innerHTML = c + `</svg><h4 class="h4">What drives the ${bestM.n.split(',')[0].toLowerCase()} score</h4>` + it.slice(0, 5).map(([n, g]) => `<div class="tmrow"><b class="wide">${n}</b><div class="bar"><i style="width:${g / itm * 100}%;background:var(--slate)"></i></div><span>${pct(g / it.reduce((s, x) => s + x[1], 0))}</span></div>`).join('') + '<p class="note">Points near the dashed line mean a 60% score really renews about 60% of the time. Importance is each feature’s share of the total split gain.</p>';
+ /* permutation importance on the FY26 holdout, for the model in production */
+ const prng = rng(31), base0 = auc(selM.P, Yt), it = FE.map(([k, lab]) => { const col = TE.map(o => o[k]); for (let i = col.length - 1; i > 0; i--) { const j = Math.floor(prng() * (i + 1)); [col[i], col[j]] = [col[j], col[i]]; } const Pp = TE.map((o, i) => selM.f(Object.assign({}, o, {[k]: col[i]}))); return [lab, Math.max(0, base0 - auc(Pp, Yt))]; }).sort((a, b) => b[1] - a[1]), itm = Math.max(it[0][1], 1e-9);
+ $('#calib').innerHTML = c + `</svg><h4 class="h4">What drives the ${selM.n.split(',')[0].toLowerCase()} score, the model in production</h4>` + it.slice(0, 5).map(([n, g]) => `<div class="tmrow"><b class="wide">${n}</b><div class="bar"><i style="width:${g / itm * 100}%;background:var(--slate)"></i></div><span>${pct(g / it.reduce((s, x) => s + x[1], 0))}</span></div>`).join('') + '<p class="note">Points near the dashed line mean a 60% score really renews about 60% of the time. Importance is the drop in AUC on the FY26 holdout when that one feature is shuffled. It is measured on the model in production, so the explanation always matches the scores fundraisers see.</p>';
  // threshold explorer
- const draw = th => { let tp = 0, fp = 0, fn = 0, tn = 0; bestM.P.forEach((p, i) => { if (p >= th) Yt[i] ? tp++ : fp++; else Yt[i] ? fn++ : tn++; }); const f = 2840 / Yt.length, calls = Math.round((tp + fp) * f), hits = Math.round(tp * f), miss = Math.round(fn * f);
+ const draw = th => { let tp = 0, fp = 0, fn = 0, tn = 0; selM.P.forEach((p, i) => { if (p >= th) Yt[i] ? tp++ : fp++; else Yt[i] ? fn++ : tn++; }); const f = 2840 / Yt.length, calls = Math.round((tp + fp) * f), hits = Math.round(tp * f), miss = Math.round(fn * f);
   $('#thr-out').innerHTML = `<div class="cm"><div class="tp"><b>${n0(Math.round(tp * f))}</b><span>Called, renews</span></div><div class="fp"><b>${n0(Math.round(fp * f))}</b><span>Called, does not renew</span></div><div class="fn"><b>${n0(Math.round(fn * f))}</b><span>Not called, renews anyway</span></div><div class="tn"><b>${n0(Math.round(tn * f))}</b><span>Not called, does not renew</span></div></div><div class="facts4"><div><b>${n0(calls)}</b><span>donors on the call and note list</span></div><div><b>${pct(tp / Math.max(1, tp + fp))}</b><span>of them renew (precision)</span></div><div><b>${pct(tp / Math.max(1, tp + fn))}</b><span>of all renewals are on the list (recall)</span></div><div><b>${n0(miss)}</b><span>renewing donors left to the mailed appeal</span></div></div>`; };
  $('#thresh').innerHTML = `<label class="thr"><span>Score threshold for a personal call or note</span><input type="range" id="thr" min="0.30" max="0.90" step="0.05" value="0.60" aria-describedby="thr-val"><b id="thr-val">60%</b></label><div id="thr-out"></div><p class="note">Counts are scaled to the 2,840 lapsed donors on the Reports tab. A lower threshold reaches more renewals but needs more calls. Annual Giving picks the threshold its staff can actually cover before December 15.</p>`;
  const sl = $('#thr'); sl.addEventListener('input', () => { $('#thr-val').textContent = Math.round(+sl.value * 100) + '%'; draw(+sl.value); }); draw(.6);
@@ -2470,6 +2570,7 @@ $('#models').innerHTML = '<div class="scroll"><table class="tbl"><thead><tr><th 
 
 /* ================= SUB-INDEX AND EVIDENCE ================= */
 const SUBS = {
+ exec:[['Briefing',['ex-hero','ex-nums']],['Four questions',['ex-q4']],['How the operation works',['ex-map']],['Operations',['ex-ops']],['Decisions',['ex-dec']],['Reports on a schedule',['ex-rpt']],['Management rhythm',['ex-rhythm']],['Risks and Emerson 2030',['ex-risk','ex-2030']]],
  overview:[['At a glance',['surge','actions']],['Scorecard',['scorecard']],['Year wheel',['wheel']],['Gift lifecycle',['life']],['Duties in the posting',['dutymap']],['Emerson context',['context']]],
  emerson:[['Mission and values',['mission','values']],['Priorities and initiatives',['prio','initiatives']],['Recent milestones',['gday','milestones']],['Sources',['sources']]],
  areas:[['All six areas',['area-grid']]],
@@ -2478,8 +2579,8 @@ const SUBS = {
  crm:[['System map and feeds',['sysmap','feeds']],['Release and change log',['changes']],['Blackbaud watch',['bbsrc','bbkb']],['Procedures',['sops']]],
  quality:[['Record health and errors',['health','pareto']],['Duplicates',['dupes']],['Training and access',['errtrend','access']],['Confidentiality and policies',['policies']],['Partner data requests',['dreq']]],
  reports:[['Goal progress and forecast',['progress']],['Weekly report and catalog',['weekly','catalog']],['Lapsed donor renewal',['lybunt']],['Portfolio health',['portfolio']]],
- lab:[['Donor behavior',['flow','behav']],['Cohorts and segments',['cohort','conc','rfm','kmeans']],['Timing and geography',['calendar','tilemap']],['Forecast models',['fcast','mape','season']],['Renewal models',['roc','calib','thresh']],['AI for data quality',['anom','nb']],['Model governance',['models']]],
- team:[['Coverage',['coverage']],['Communication rhythm',['rhythm']],['Workload and partners',['workload','partners']],['Training and task forces',['training','taskforce']],['First 90 days',['ninety']]],
+ lab:[['Donor behavior',['flow','behav']],['Cohorts and segments',['cohort','conc','rfm','kmeans']],['Timing and geography',['calendar','tilemap']],['Forecast models',['fcast','mape','season']],['Renewal models',['roc','calib','thresh']],['AI for data quality',['anom','nb']],['Model governance',['models']],['Decisions and scenarios',['m2d','planner']]],
+ team:[['Coverage',['coverage']],['Communication rhythm',['rhythm']],['Workload and partners',['workload','partners']],['Budget and year-end staffing',['budget','yestaff']],['Training and task forces',['training','taskforce']],['First 90 days',['ninety']]],
  projects:[['Portfolio',['pm-portfolio']],['Prioritization',['pm-prioritize']],['Workday charter',['pm-charter']],['RAID and gates',['pm-raid','pm-gates']],['Benefits',['pm-benefits']]],
  evidence:[['Duty coverage',['ev-coverage']],['Sample reports',['ev-reports']],['Day 30 readiness',['ev-ready']],['Decision rights',['ev-rights']]]
 };
@@ -2494,10 +2595,10 @@ Object.entries(SUBS).forEach(([pid, subs]) => {
  });
  const nav = document.createElement('div'); nav.className = 'subnav'; nav.dataset.panel = pid; nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'Sections in this tab');
  const gnum = GROUPS.findIndex(g => g[0] === pid) + 1;
- nav.innerHTML = `<span class="sublab">${gnum ? gnum + ' · ' + esc(GROUPS[gnum - 1][1]) : ({emerson:'Emerson 2030', areas:'Role areas', lab:'AI & analytics lab', projects:'Project portfolio', evidence:'Evidence'}[pid] || 'Overview')}</span>` + subs.map((sb, i) => `<button role="tab" data-sub="${i}" aria-selected="${i === 0}"><b>${gnum ? gnum + '.' + (i + 1) : i + 1}</b>${esc(sb[0])}</button>`).join('');
+ nav.innerHTML = `<span class="sublab">${gnum ? gnum + ' · ' + esc(GROUPS[gnum - 1][1]) : ({exec:'Executive view', donor:'Donor profile', emerson:'Emerson 2030', areas:'Role areas', lab:'AI & analytics lab', projects:'Project portfolio', evidence:'Evidence'}[pid] || 'Overview')}</span>` + subs.map((sb, i) => `<button role="tab" data-sub="${i}" aria-selected="${i === 0}"><b>${gnum ? gnum + '.' + (i + 1) : i + 1}</b>${esc(sb[0])}</button>`).join('');
  nav.hidden = pid !== 'overview';
  $('#subbar').appendChild(nav);
- nav.addEventListener('click', e => { const b = e.target.closest('button[data-sub]'); if (b) showSub(pid, +b.dataset.sub, true); });
+ nav.addEventListener('click', e => { const b = e.target.closest('button[data-sub]'); if (b) fadeEl($('main.wrap'), () => showSub(pid, +b.dataset.sub, true)); });
  showSub(pid, 0, false);
 });
 function showSub(pid, k, user) {
@@ -2511,7 +2612,7 @@ function showSub(pid, k, user) {
 /* Sub-index dropdown from the top tab line */
 const subindex = $('#subindex');
 let subindexTimer;
-const panelName = pid => (GROUPS.find(g => g[0] === pid) || [pid, {emerson:'Emerson 2030', areas:'Role areas', lab:'AI & analytics lab', projects:'Project portfolio', evidence:'Evidence'}[pid] || 'Overview'])[1];
+const panelName = pid => (GROUPS.find(g => g[0] === pid) || [pid, {exec:'Executive view', donor:'Donor profile', emerson:'Emerson 2030', areas:'Role areas', lab:'AI & analytics lab', projects:'Project portfolio', evidence:'Evidence'}[pid] || 'Overview'])[1];
 function closeSubindex() {
  if (!subindex) return;
  clearTimeout(subindexTimer);
@@ -2772,6 +2873,129 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
   <div id="rptsheet">${rptSheet(0)}</div>`;
  document.addEventListener('click', e => { const b = e.target.closest('[data-rpt]'); if (!b) return; const k = +b.dataset.rpt; $$('[data-rpt]').forEach(x => x.setAttribute('aria-selected', x === b)); fadeEl($('#rptsheet'), () => { $('#rptsheet').innerHTML = rptSheet(k); }); });
 
+ /* ---------- Four questions ---------- */
+ const EB = window.__EB || {B0:564000, BF:568400};
+ const Q4 = [
+  ['Needs attention today', 'alert', [
+   {t:'Temporary help starts today', v:'2 staff', st:'watch', ev:'Two temporary staff start checks-only entry today, **35 hours a week each**, through **1/15**. Coordinators verify every batch.', own:'Director', due:'Today, 12/14', rec:'Pair each temp with a coordinator for the first two batches, then check a 10% sample daily.', out:'Weekly capacity rises from **900 to 1,600 gifts**, and the backlog clears by **1/15**.'},
+   {t:'Gifts waiting to be entered', v:'315', st:'watch', ev:'The week ending 12/4 brought **1,210 gifts** against capacity of **900**. The week ending 12/11 brought **905**.', own:'Coordinators', due:'12/18', rec:'Enter online gifts first, then checks, so Giving Tuesday donors get their receipts first.', out:'Receipts back within **2 business days** by **12/18**.'}]],
+  ['Decisions for leadership', 'cal', [
+   {t:'Year-end gift date rules memo', v:'by 12/16', st:'act', dec:0},
+   {t:'Holiday rota and overtime', v:'by 12/18', st:'watch', dec:1}]],
+  ['At risk in the next 30 days', 'target', [
+   {t:'Peak week ending 1/1', v:'2,350 gifts', st:'watch', ev:'Forecast **2,350 gifts**, **2.6 times** standard capacity. Late mail keeps volume high into mid-January.', own:'Director', due:'1/1', rec:'Holiday rota with a daily receipt run, temporary help in place, and no new projects until **1/15**.', out:'Worst week near **4.3 business days** to receipt, close to last December’s **4.1**.'},
+   {t:'Email before the last appeal email', v:'89.4%', st:'watch', ev:'Deliverable email is **89.4%** against a **90%** target. The last appeal email goes out **12/29**.', own:'Coordinator B', due:'12/18', rec:'Clean up bounces and suppress hard bounces before Annual Giving pulls the list.', out:'Fewer bounces in the busiest giving week of the year.'}]],
+  ['Resources needed', 'users', [
+   {t:'Holiday overtime', v:'up to $2,700', st:'watch', ev:'Up to **60 hours** at **$45 an hour** to cover 12/24 to 12/31 with two staff a day.', own:'Senior Associate Vice President', due:'12/18', rec:'Approve up to 60 hours. Unused hours aren’t spent.', out:'A daily receipt run on every working day of the peak.'},
+   {t:'Budget forecast', v:`+${usd(EB.BF - EB.B0)}`, st:'watch', ev:`Full-year forecast **${usd(EB.BF)}** against a **${usd(EB.B0)}** budget, **${((EB.BF / EB.B0 - 1) * 100).toFixed(1)}% over**. December receipt postage and the email append drive it. The **$6,800** temporary-help underspend is already counted.`, own:'Director', due:'January budget review', rec:'Cover it within Institutional Advancement’s budget, or drop the spring email append.', out:'The year ends within **1%** of budget.'}]]
+ ];
+ $('#ex-q4').innerHTML = `<div class="sechead"><h3>Four questions, answered first</h3><p class="sub">Select any item for the evidence, owner, deadline, recommendation and expected outcome.</p></div>
+  <div class="q4">${Q4.map((q, a) => `<div class="q4c"><h4>${ic(q[1])}${q[0]}</h4>${q[2].map((x, b) => `<button class="q4i" data-exo="q:${a}.${b}"><span>${esc(x.t)}</span><b>${esc(x.v)}</b>${swc(x.st)}</button>`).join('')}</div>`).join('')}</div>`;
+
+ /* ---------- How the operation works ---------- */
+ const held = SYS.reduce((a, x) => a + x.held, 0);
+ const AREAS = [
+  {k:'gifts', n:'Gifts and receipts', i:'gift', st:'watch', sig:[['905', 'gifts last week'], ['315', 'waiting']],
+   rows:[['Gifts last week', '905', 'About 900', 'on'], ['Waiting to be entered', '315', 'Clear by 12/18', 'watch'], ['Complex gifts open', '7', 'None blocked', 'on'], ['Receipted in 2 days', KPI[0][2], '95% or more', 'watch']],
+   det:() => `<h4 class="h4">Gift processing pipeline, week ending 12/11</h4><ol class="pipeline">${PIPE.map(p => `<li class="${p[3] > p[4] ? 'over' : ''}"><b>${p[2].toLocaleString()}</b><span>${esc(p[0])}</span><small>${p[3]} days, target ${p[4]}</small></li>`).join('')}</ol>`},
+  {k:'fin', n:'Finance and audit', i:'ledger', st:'on', sig:[['$0', 'unexplained'], ['5 of 5', 'closed by day 6']],
+   rows:[['Unexplained difference', '$0', '$0', 'on'], ['Months closed by day 6', '5 of 5', 'Every month', 'on'], ['Next close', '1/11', 'Business day 6', 'on'], ['Audit requests on time', '5 of 5', 'All', 'on']],
+   det:() => `<h4 class="h4">Raiser’s Edge against the General Ledger, by month</h4><table class="tbl"><thead><tr><th>Month</th><th>Difference</th><th>Explained by</th><th>Signed</th></tr></thead><tbody>${RECON.filter(r => r[1] !== null).map(r => `<tr><th scope="row">${r[0]}</th><td>${r[2] - r[1] ? usd(r[2] - r[1]) : '$0'}</td><td>${r[3].length ? r[3].length + ' listed item' + (r[3].length > 1 ? 's' : '') : 'None needed'}</td><td>${r[4]}</td></tr>`).join('')}</tbody></table>`},
+  {k:'crm', n:'CRM and systems', i:'db', st:'on', sig:[[String(SYS.length), 'connected systems'], [String(held), 'records held']],
+   rows:[['Connected systems', String(SYS.length), 'All checked daily', 'on'], ['Records held by feeds', String(held), 'Cleared in 2 days', 'on'], ['Feed holds cleared in 2 days', '96%', '95% or more', 'on'], ['Changes released this month', '2', 'Each tested first', 'on']],
+   det:() => `<h4 class="h4">Systems that feed Raiser’s Edge</h4><table class="tbl"><thead><tr><th>System</th><th>Feed</th><th>Records held</th></tr></thead><tbody>${SYS.map(x => `<tr><th scope="row">${esc(x.n)}</th><td>${esc(x.sh)}</td><td>${x.held ? `<span class="st flag">${x.held}</span>` : '<span class="st pass">0</span>'}</td></tr>`).join('')}</tbody></table>`},
+  {k:'data', n:'Data governance', i:'check', st:'watch', sig:[['89.4%', 'email deliverable'], ['31', 'likely duplicates']],
+   rows:[['Preferred address valid', '95.6%', '95%', 'on'], ['Email deliverable', '89.4%', '90%', 'watch'], ['Likely duplicates, 90% or more', '31', 'Weekly review', 'watch'], ['Access review', 'Done 10/2026', 'Each quarter', 'on']],
+   det:() => `<h4 class="h4">Record health against target</h4><ul class="bullets">${HEALTH.map(h => `<li><span>${esc(h[0])}</span><div class="bt"><i style="width:${h[1]}%;background:${h[1] >= h[2] ? 'var(--green)' : 'var(--amber)'}"></i><u style="left:${h[2]}%"></u></div><b>${h[1]}%</b></li>`).join('')}</ul>`},
+  {k:'rep', n:'Reporting and analytics', i:'target', st:'on', sig:[[M(SIM.p50), 'June 30 forecast'], ['100%', 'reports on time']],
+   rows:[['FY27 forecast', M(SIM.p50), M(GOAL) + ' goal', 'on'], ['Chance of reaching the goal', pct(SIM.pGoal), 'Above 50%', 'on'], ['Weekly report on time', '100%', '100%', 'on'], ['Lapsed donors scored', '2,840', 'Monthly', 'on']],
+   det:() => `<h4 class="h4">Standard reports</h4><ul class="cat">${CAT.map(c => `<li><strong>${esc(c[0])}</strong><span>${esc(c[1])} · ${esc(c[2])}</span></li>`).join('')}</ul>`},
+  {k:'ppl', n:'People and partnerships', i:'users', st:'watch', sig:[['1,600', 'weekly capacity now'], [`+${((EB.BF / EB.B0 - 1) * 100).toFixed(1)}%`, 'budget forecast']],
+   rows:[['Staff', '4', 'Director and 3 coordinators', 'on'], ['Weekly capacity with temporary help', '1,600', 'Peak forecast 2,350', 'watch'], ['Tasks with a primary and a backup', 'All', 'All', 'on'], ['Budget forecast', usd(EB.BF), usd(EB.B0) + ' budget', 'watch']],
+   det:() => `<h4 class="h4">Year-end staffing, chosen 11/24</h4><ul class="cat">${(EB.OPT || []).map(o => `<li><strong>${{A:'A · Temporary help for checks', B:'B · Overtime only', C:'C · No extra help'}[o.k]}${o.k === 'A' ? ' (chosen)' : ''}</strong><span>${usd(o.cost)} · worst ${o.worst.toFixed(1)} days to receipt · ${o.after.toLocaleString()} gifts waiting on 1/15</span></li>`).join('')}</ul>`}
+ ];
+ const opsMap = () => { const P = [[50, 10], [85, 30], [85, 72], [50, 90], [15, 72], [15, 30]];
+  const lines = P.map((p, k) => { const q = P[(k + 1) % 6]; return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/><line x1="50" y1="52" x2="${p[0]}" y2="${p[1]}" class="spoke"/>`; }).join('');
+  return `<div class="opsmap"><svg viewBox="0 0 100 104" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>
+   <div class="omc"><b>Donors and gifts</b><span>One record, kept right</span></div>
+   ${AREAS.map((x, k) => `<button class="omn ${x.st}" style="left:${P[k][0]}%;top:${P[k][1]}%" data-exo="a:${k}"><span class="omh">${ic(x.i)}<b>${x.n}</b><i class="dot ${x.st === 'on' ? 'ok' : 'warn'}"></i></span><span class="oms">${x.sig.map(g => `<span><b>${esc(g[0])}</b> ${esc(g[1])}</span>`).join('')}</span></button>`).join('')}</div>`; };
+ $('#ex-map').innerHTML = `<div class="sechead"><h3>How the operation works</h3><p class="sub">Six connected areas around one donor record. Each shows its two key signals. Select an area for the detail.</p></div>${opsMap()}`;
+
+ /* ---------- Management rhythm ---------- */
+ const RHY2 = [
+  ['Daily', 'Gifts, deposits, exceptions and system health', [
+   {n:'Deposits balanced, batches posted', own:'Coordinators, Director checks', del:['Every batch balanced to its deposit or settlement', 'Batches posted the same day'], dep:['Lockbox file by 10 a.m.', 'GiveCampus settlement report'], rd:[['Batches balanced before posting', '100%', 'on']]},
+   {n:'Receipt run', own:'Coordinator A', del:['Tax receipts and acknowledgments for gifts posted the day before'], dep:['Posted batches', 'Receipt wording approved by Finance'], rd:[['Receipted within 2 days', KPI[0][2], 'watch']]},
+   {n:'Exceptions and feed check', own:'Director', del:['Held feed records cleared or assigned', 'Complex gifts reviewed'], dep:['Nightly feeds', 'IT on call for incidents'], rd:[['Feed holds cleared in 2 days', '96%', 'on']]}]],
+  ['Weekly', 'Gift reports, backlog, data quality and staffing', [
+   {n:'Weekly gift report, Monday 10 a.m.', own:'Coordinator B, Director approves', del:['A report for each Dean and program lead'], dep:['The week’s batches posted by Friday', 'Totals tied to Raiser’s Edge at 6 a.m.'], rd:[['Sent on time this year', '100%', 'on']], rpt:0},
+   {n:'Monday huddle: backlog and capacity', own:'Director', del:['Backlog by gift type', 'Who covers what this week'], dep:['Weekly volume forecast'], rd:[['Gifts waiting', '315', 'watch']]},
+   {n:'Duplicate merge review', own:'Coordinator C', del:['Pairs at 90% or more reviewed and merged'], dep:['Match score run on Sunday night'], rd:[['Pairs waiting', '31', 'watch']]}]],
+  ['Monthly', 'Close, pledge aging, forecast and budget', [
+   {n:'Close with Finance, business day 6', own:'Director with Finance', del:['Signed tie-out', 'Reconciling items with evidence'], dep:['Workday gift revenue', 'Deposit and settlement files'], rd:[['Months closed on time', '5 of 5', 'on']], rpt:1},
+   {n:'Pledge aging and reminders', own:'Coordinator A', del:['Reminder letters', 'Past-due list to fundraisers'], dep:['Pledge schedules booked'], rd:[['Past due over 90 days', '$94,000', 'watch']]},
+   {n:'Forecast and budget variance', own:'Director', del:['Updated forecast', 'Budget pacing by line'], dep:['Close signed'], rd:[['Budget forecast', `+${((EB.BF / EB.B0 - 1) * 100).toFixed(1)}%`, 'watch']]}]],
+  ['Quarterly', 'Board reporting, data governance, risks and benefits', [
+   {n:'Board advancement report', own:'Director, Senior AVP approves', del:['The quarterly Board report'], dep:['The quarter’s closes signed'], rd:[['Figures tie to the signed close', 'Yes', 'on']], rpt:2},
+   {n:'Data governance review', own:'Director with IT', del:['Access review', 'Policy exceptions', 'Record health trend'], dep:['Access list from IT'], rd:[['Preferred address valid', '95.6%', 'on']]},
+   {n:'Risks and benefits review', own:'Director with the Senior AVP', del:['Project status', 'Risk register', 'Benefits realized'], dep:['Updates from project owners'], rd:[['Risks with a named owner', '5 of 5', 'on']]}]],
+  ['Annually', 'Year-end, audit, Giving Day and planning', [
+   {n:'Calendar year-end processing', own:'Director', del:['Postmark rule applied', 'Calendar-year receipts by 1/31', 'Year-end summary by 1/15'], dep:['Temporary help', 'Holiday rota', 'Gift date rules memo'], rd:[['Temporary help in place', 'Started 12/14', 'on']], rpt:3},
+   {n:'Fiscal-year close and audit', own:'Director with Finance', del:['June 30 cut-off', 'Audit samples and confirmations'], dep:['Finance audit calendar'], rd:[['Audit requests delivered on time', '5 of 5', 'on']]},
+   {n:'Giving Day, March 25', own:'Annual Giving, with Advancement Services', del:['Live board', 'Same-day balancing'], dep:['GiveCampus designations tested'], rd:[['Designation test', 'Planned for March', 'watch']]},
+   {n:'Budget and staffing plan', own:'Director with the Senior AVP', del:['FY28 budget request', 'Peak staffing plan'], dep:['Year-end results', 'Unit cost trend'], rd:[['Cost per gift processed', '$17.88', 'on']]}]]
+ ];
+ $('#ex-rhythm').innerHTML = `<div class="sechead"><h3>Management rhythm</h3><p class="sub">What gets managed every day, week, month, quarter and year. Select an item for its deliverables, owner, dependencies, readiness and, where there is one, the sample report.</p></div>
+  <div class="rhy">${RHY2.map((r, a) => `<div class="rhr"><div class="rhl"><b>${r[0]}</b><span>${esc(r[1])}</span></div><div class="rhc">${r[2].map((e, b) => `<button data-exo="r:${a}.${b}" class="${e.rd.some(x => x[2] !== 'on') ? 'warn' : ''}">${esc(e.n)}${e.rpt !== undefined ? `<small>${ic('ledger')}Sample report</small>` : ''}</button>`).join('')}</div></div>`).join('')}</div>`;
+
+ const areaHtml = x => `<p class="eyebrow">How the operation works</p><h3 id="dlg-title">${esc(x.n)}</h3><table class="tbl"><thead><tr><th>Signal</th><th>Now</th><th>Target</th><th>Status</th></tr></thead><tbody>${x.rows.map(r => `<tr><th scope="row">${esc(r[0])}</th><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td><td>${swc(r[3])}</td></tr>`).join('')}</tbody></table>${x.det()}<p class="note">Synthetic data, as of December 14, 2026.</p>`;
+ const q4Html = x => x.dec !== undefined ? null : `<p class="eyebrow">Four questions</p><h3 id="dlg-title">${esc(x.t)}</h3><dl class="q4dl"><dt>Evidence</dt><dd>${B(x.ev)}</dd><dt>Owner</dt><dd><b>${esc(x.own)}</b></dd><dt>Deadline</dt><dd><b>${esc(x.due)}</b></dd><dt>Recommendation</dt><dd>${B(x.rec)}</dd><dt>Expected outcome</dt><dd>${B(x.out)}</dd></dl>`;
+ const rhyHtml = (r, e) => `<p class="eyebrow">Management rhythm · ${r[0]}</p><h3 id="dlg-title">${esc(e.n)}</h3><dl class="q4dl"><dt>Accountable</dt><dd><b>${esc(e.own)}</b></dd><dt>Deliverables</dt><dd><ul>${e.del.map(x => `<li>${esc(x)}</li>`).join('')}</ul></dd><dt>Depends on</dt><dd><ul>${e.dep.map(x => `<li>${esc(x)}</li>`).join('')}</ul></dd><dt>Readiness</dt><dd>${e.rd.map(x => `<div class="rdi"><span>${esc(x[0])}</span><b>${esc(x[1])}</b>${swc(x[2])}</div>`).join('')}</dd></dl>${e.rpt !== undefined ? `<h4 class="h4">Sample report</h4>${rptSheet(e.rpt)}` : ''}`;
+ document.addEventListener('click', e => {
+  const t = e.target.closest('[data-exo]'); if (!t) return;
+  const [k, n] = t.dataset.exo.split(':');
+  if (k === 'q') { const [a, b] = n.split('.').map(Number), x = Q4[a][2][b]; if (x.dec !== undefined) { const d = $(`[data-exo="d:${x.dec}"]`); if (d) d.click(); return; } openDlg(q4Html(x), t); }
+  else if (k === 'a') { dlg.classList.add('wide'); openDlg(areaHtml(AREAS[+n]), t); }
+  else if (k === 'r') { const [a, b] = n.split('.').map(Number), r = RHY2[a], ev = r[2][b]; if (ev.rpt !== undefined) dlg.classList.add('wide'); openDlg(rhyHtml(r, ev), t); }
+ });
+
+ /* ---------- AI lab: from model to decision, and a scenario planner ---------- */
+ const M2D = [
+  ['Monte Carlo forecast', 'Chance of reaching the fiscal-year goal', 'Senior AVP', 'Goal target', 'A planning range, updated after each close. Not a promise.'],
+  ['Seasonal forecast', 'When to add processing capacity', 'Director', 'Staff, temporary help, hours', 'Staff before the peak, not during it.'],
+  ['Renewal model', 'Which eligible lapsed donors to contact first', 'Annual Giving', 'Outreach capacity', 'A high score predicts renewal. It does not prove the call causes it.'],
+  ['RFM and clustering', 'Which stewardship track each donor gets', 'Annual Giving and stewardship', 'None here', 'Segments are reviewed by people before any mailing.'],
+  ['Cohort analysis', 'Where donor retention is slipping', 'Director with Annual Giving', 'None here', 'Small cohorts are flagged, not acted on.'],
+  ['Anomaly detection', 'Which gifts get a manual check before receipts go out', 'Coordinators', 'None here', 'A flag starts a check. It never blocks a gift on its own.'],
+  ['Duplicate detection', 'Which record pairs go to merge review', 'Coordinator C', 'None here', 'A person approves every merge.'],
+  ['AI-assisted fund coding', 'Which gift memos get a suggested fund', 'Coordinators', 'None here', 'Shown only at 90% confidence. A person confirms every one.'],
+  ['Staffing and budget scenarios', 'How to spend limited staff time and budget', 'Director with the Senior AVP', 'All of the inputs below', 'Assumptions are shown beside every result.']
+ ];
+ $('#m2d').innerHTML = `<div class="scroll"><table class="tbl"><thead><tr><th>Model</th><th>Decision it supports</th><th>Who decides</th><th>Inputs you can change below</th><th>Guardrail</th></tr></thead><tbody>${M2D.map(r => `<tr><th scope="row">${esc(r[0])}</th><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('')}</tbody></table></div>`;
+
+ const DEC10 = [72, 59, 48, 39, 31, 24, 18, 13, 9, 6];
+ const PL = [['goal', 'Fiscal-year goal', 20, 30, .5, 25.5, v => '$' + v + 'M'], ['staff', 'Coordinators entering gifts', 2, 5, 1, 3, v => v], ['rate', 'Gifts per coordinator a week', 200, 400, 10, 300, v => v], ['temps', 'Temporary staff, 12/14 to 1/15', 0, 3, 1, 2, v => v], ['thr', 'Hours a week per temporary staff', 20, 40, 5, 35, v => v], ['pay', 'Temporary pay per hour', 25, 45, 1, 32, v => '$' + v], ['calls', 'Lapsed-donor calls Annual Giving can make', 0, 2840, 50, 550, v => v.toLocaleString()]];
+ $('#planner').innerHTML = `<div class="plan2"><div class="plin">${PL.map(p => `<label><span>${p[1]}</span><input type="range" id="pl-${p[0]}" min="${p[2]}" max="${p[3]}" step="${p[4]}" value="${p[5]}"><output id="po-${p[0]}"></output></label>`).join('')}<button class="enlbtn" id="pl-reset" type="button">Reset to the plan</button></div><div class="plout" id="plout" aria-live="polite"></div></div>`;
+ function planRun() {
+  const v = {}; PL.forEach(p => { v[p[0]] = +$('#pl-' + p[0]).value; $('#po-' + p[0]).textContent = p[6](v[p[0]]); });
+  const goal = v.goal * 1e6, pg = SIM.out.filter(x => x >= goal).length / SIM.out.length;
+  const cap = v.staff * v.rate, tcap = v.temps * v.thr * 10; /* a temporary staff member enters about 10 checks an hour */
+  const weeks = VOLW.filter(w => w[0] >= '2026-11-27' && w[0] <= '2027-01-29');
+  let b = 0, peak = 0, worst = 0, on115 = 0, clear = null;
+  weeks.forEach(([w, n]) => { const c = cap + (w >= '2026-12-18' && w <= '2027-01-15' ? tcap : 0); b = Math.max(0, b + n - c); peak = Math.max(peak, b); worst = Math.max(worst, 2 + b / (c / 5)); if (w === '2027-01-15') on115 = b; if (b === 0 && w >= '2027-01-01' && !clear) clear = w; });
+  const cost = v.temps * v.thr * 5 * v.pay;
+  const per = 2840 / 10; let left = v.calls, exp = 0; DEC10.forEach(r => { const n = Math.min(left, per); exp += n * r / 100; left -= n; });
+  const st = x => x ? 'pass' : 'flag';
+  $('#plout').innerHTML = `<div class="plk ${st(pg >= .5)}"><strong>${pct(pg)}</strong><span>Chance of reaching ${M(goal)}</span><small>From the same 2,000 forecast runs</small></div>
+   <div class="plk ${st(worst <= 5)}"><strong>${worst.toFixed(1)} days</strong><span>Worst week, gift to receipt</span><small>Peak backlog ${Math.round(peak).toLocaleString()} gifts</small></div>
+   <div class="plk ${st(on115 === 0)}"><strong>${Math.round(on115).toLocaleString()}</strong><span>Gifts still waiting on 1/15</span><small>${clear ? 'Clear by ' + (+clear.slice(5, 7)) + '/' + (+clear.slice(8)) : 'Not clear by the end of January'}</small></div>
+   <div class="plk"><strong>${usd(cost)}</strong><span>Temporary help cost</span><small>${v.temps} staff × ${v.thr} hours × 5 weeks × $${v.pay}</small></div>
+   <div class="plk"><strong>${Math.round(exp).toLocaleString()}</strong><span>Expected renewals among donors called</span><small>Top-scored first. A prediction, not proof the call caused it.</small></div>`;
+ }
+ PL.forEach(p => $('#pl-' + p[0]).addEventListener('input', planRun));
+ $('#pl-reset').addEventListener('click', () => { PL.forEach(p => { $('#pl-' + p[0]).value = p[5]; }); planRun(); });
+ planRun();
+
  /* ---------- Donor profile ---------- */
  const DN = [
   {flow:['Employer match: how it moves',[['Employee gives $2,500','done'],['Match form verified','done'],['Company pays','done'],['Post with soft credit','done'],['Thank Alex for the match','done']]], id:'10-48213', name:'Alex Rivera ’09', sal:'Alex', tags:['Alumni ’09','School of the Arts','Monthly donor'], fr:'Annual Giving', sol:'Email only',
@@ -2892,7 +3116,7 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
  $('#dplist').innerHTML = DN.map((p, i) => `<button role="tab" data-dn="${i}" aria-selected="${i === 0}"><span class="av sm">${initials(p.name)}</span><span><strong>${esc(p.name)}</strong><small>${esc(p.shows)}</small></span></button>`).join('');
  function donor(i) {
   const p = DN[i], x = DX[p.id], ok = p.checks.filter(c => c[1] === 'ok').length;
-  $$('#dplist button').forEach(b => b.setAttribute('aria-selected', +b.dataset.dn === i));
+  $$('[data-dn]').forEach(b => { if (b.closest('#subindex')) return; b.setAttribute('aria-selected', +b.dataset.dn === i); });
   $('#dp').innerHTML = `<div class="card dphead"><span class="av">${initials(p.name)}</span><div><p class="eyebrow">Record ${p.id} · synthetic</p><h3>${esc(p.name)}</h3><p class="dptags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</p></div>
    <dl class="dpmeta"><dt>Salutation</dt><dd>${esc(p.sal)}</dd><dt>Fundraiser</dt><dd>${esc(p.fr)}</dd><dt>Contact</dt><dd>${esc(p.sol)}</dd></dl></div>
   <div class="card mt journey"><div class="sechead"><h3>${esc(p.flow[0])}</h3><p class="sub">Where this gift is right now.</p></div>
@@ -2910,6 +3134,32 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
  }
  donor(0);
  window.__EM_donor = donor;
+
+ /* ---------- Sub-index: donors, and dropdowns under the three main tabs ---------- */
+ (() => { const nav = document.createElement('div'); nav.className = 'subnav'; nav.dataset.panel = 'donor'; nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'Donors');
+  nav.innerHTML = '<span class="sublab">Donor profile</span>' + DN.map((p, i) => `<button role="tab" data-sub="${i}" data-dn="${i}" aria-selected="${i === 0}"><b>${i + 1}</b>${esc(p.name)}</button>`).join('');
+  nav.hidden = true; $('#subbar').appendChild(nav);
+  nav.addEventListener('click', e => { const b = e.target.closest('button[data-sub]'); if (b) { try { history.replaceState(null, '', '#donor/' + b.dataset.sub); } catch (x) {} } }); })();
+ SUBS.donor = DN.map(p => [p.name, []]);
+ function openMain(m) {
+  const k = m.dataset.main; let items;
+  if (k === 'exec') items = SUBS.exec.map((sb, i) => ['exec', i, sb[0]]);
+  else if (k === 'donor') items = DN.map((p, i) => ['donor', i, p.name + ' · ' + p.shows]);
+  else items = $$('.tab').map(t => [t.getAttribute('aria-controls'), 0, panelName(t.getAttribute('aria-controls'))]);
+  const cur = ($('.panel.on') || {}).id, activeSub = [...document.querySelectorAll(`.subnav[data-panel="${cur}"] button`)].findIndex(b => b.getAttribute('aria-selected') === 'true');
+  subindex.innerHTML = `<p class="dh">Sub-index · ${esc(m.textContent)}</p>` + items.map((x, i) => `<button role="menuitem" data-pid="${x[0]}" data-sub="${x[1]}"${x[0] === 'donor' ? ` data-dn="${x[1]}"` : ''} aria-current="${k === 'full' ? x[0] === cur : x[0] === cur && x[1] === activeSub}"><b>${String(i + 1).padStart(2, '0')}</b><span>${esc(x[2])}</span></button>`).join('');
+  subindex.hidden = false;
+  $$('.mtab').forEach(t => t.setAttribute('aria-expanded', String(t === m)));
+  const r = m.getBoundingClientRect(), w = Math.min(340, innerWidth - 32);
+  subindex.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + 'px';
+  subindex.style.top = (r.bottom + 6) + 'px';
+ }
+ $$('.mtab').forEach(m => {
+  m.setAttribute('aria-haspopup', 'true'); m.setAttribute('aria-expanded', 'false');
+  m.addEventListener('pointerenter', () => { clearTimeout(subindexTimer); openMain(m); });
+  m.addEventListener('pointerleave', () => { subindexTimer = setTimeout(closeSubindex, 200); });
+  m.addEventListener('focus', () => openMain(m));
+ });
 
  /* ---------- Popups ---------- */
  document.addEventListener('click', e => {
