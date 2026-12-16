@@ -901,7 +901,7 @@ main.wrap.fading,#dp.fading{opacity:0}
  <div>
   <p class="eyebrow">Work sample · Director, Advancement Services, Emerson College</p>
   <h1>Advancement Services Operations Hub</h1>
-  <p class="for">Every gift from receipt to the General Ledger, in three views: the <b>Executive view</b> for the Senior Associate Vice President, <b>Advancement Services</b> for the team’s daily work, and the <b>Donor profile</b>, one page per donor record.</p>
+  <p class="for">Every gift from receipt to the General Ledger, in three views: the <b>Executive view</b> for the Senior Associate Vice President, <b>Advancement Services</b> for the team’s daily work, and the <b>Donor profile</b>, one page per donor record, shown the way each role is allowed to see it. Team messages, automatic backup coverage and a demo donor portal show how the work runs day to day.</p>
   <span class="asof">Synthetic data · as of December 14, 2026</span>
  </div>
  <div class="who"><strong>Narissara Khomkhai</strong><a href="mailto:Narissa.K9@proton.me">Narissa.K9@proton.me</a><br><a href="career-profile.html" class="cp-link" aria-haspopup="dialog">Career profile ↗</a></div>
@@ -941,6 +941,7 @@ main.wrap.fading,#dp.fading{opacity:0}
 <!-- ================= DONOR PROFILE ================= -->
 <section class="panel" id="donor" role="tabpanel" aria-labelledby="m-donor">
  <div class="ph"><div><p class="eyebrow">Donor profile</p><h2>One page per donor, the way Advancement Services keeps the record</h2></div><p>Where each gift is, the prospect and pledge picture, the full giving history, and what the record needs next. Five synthetic donors, each showing a different kind of gift.</p></div>
+ <div id="dpRole"></div>
  <div class="dpwrap"><div class="dplist" id="dplist" role="tablist" aria-label="Donors"></div><div id="dp"></div></div>
 </section>
 
@@ -1251,9 +1252,24 @@ main.wrap.fading,#dp.fading{opacity:0}
   <div class="scroll" id="coverage"></div>
  </div>
  <div class="card mt">
+  <h3>Automatic backup coverage</h3>
+  <p class="sub">When someone is out, their tasks and messages go to the named backup for those days, and come back when they return.</p>
+  <div id="em-cover"></div>
+ </div>
+ <div class="card mt">
+  <h3>Team messages, kept with the gift or donor</h3>
+  <p class="sub">Handoffs between coordinators, gift officers, Finance and campus partners happen here. Email is the further step, only when a receipt, close or year-end date is at risk.</p>
+  <div id="em-msgs"></div>
+ </div>
+ <div class="card mt">
   <h3>Communication rhythm</h3>
   <p class="sub">Department meetings, one-on-ones and email, on a schedule everyone can count on.</p>
   <div class="scroll" id="rhythm"></div>
+ </div>
+ <div class="card mt">
+  <h3>Access by role and assignment</h3>
+  <p class="sub">The role sets what kind of work someone does. The assignment sets which records they see.</p>
+  <div id="em-access"></div>
  </div>
  <div class="g12 mt">
   <div class="card">
@@ -1918,9 +1934,9 @@ $('#dupes').innerHTML = DUP.map(x => `<div class="prob"><button data-open="dup:$
  $('#errtrend').innerHTML = s + '</svg><p class="note">Errors are reviewed with the person who made them, privately, within a week. Rates are reported for the team, not by name.</p>';
 })();
 
-const ACC_COLS = ['Advancement Services','Frontline fundraisers','Alumni Relations and events','Campus partners','Finance'];
-const ACC = [['Gift amounts by donor','F F R S S'],['Wealth and capacity ratings','R F N N N'],['Contact reports','R F R N N'],['Student records (Banner, then Workday Student)','R R R N N'],['Payment card numbers','N N N N N']];
-const ACCL = {F:['Full','pass'],R:['Read','pass'],S:['Summary','flag'],N:['None','none']};
+const ACC_COLS = ['Advancement Services','Frontline fundraisers','Alumni Relations and events','Campus partners','Finance','The donor'];
+const ACC = [['Gift amounts by donor','F F R S S O'],['Wealth and capacity ratings','R P N N N N'],['Contact reports','R P R N N N'],['Student records (Banner, then Workday Student)','R R R N N N'],['Payment card numbers','N N N N N N']];
+const ACCL = {F:['Full','pass'],R:['Read','pass'],P:['Own portfolio','pass'],O:['Own record','pass'],S:['Summary','flag'],N:['None','none']};
 $('#access').innerHTML = `<table class="tbl mtx"><thead><tr><th scope="col">Data</th>${ACC_COLS.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${ACC.map(r => `<tr><th scope="row">${r[0]}</th>${r[1].split(' ').map(v => `<td><span class="st ${ACCL[v][1]}">${ACCL[v][0]}</span></td>`).join('')}</tr>`).join('')}</tbody></table><p class="note">Student data follows FERPA and Emerson’s data policies. Card payments are processed by the payment provider, and only the last four digits reach Raiser’s Edge.</p>`;
 
 const POL = [['Gift acceptance policy','Emerson policy','Who may accept a gift, and when the President reviews it. Advancement Services applies it at entry.','https://emerson.edu/policies/gift-acceptance-policy/'],['Confidentiality agreement','Proposed','Signed by every Raiser’s Edge user each year, renewed with the access review.'],['Donor privacy and anonymous gifts','Proposed','Anonymous donors are hidden in every report, list and weekly gift report.'],['Data request rules','Proposed','Each request names a purpose, the least data needed and an approver.'],['Records retention','Proposed','Gift documents kept seven years, and gift agreements for the life of the fund.'],['AI tools and donor data','Proposed','No donor data in public AI tools, following AI@Emerson guidance. A person reviews every AI-assisted draft.']];
@@ -2580,7 +2596,7 @@ const SUBS = {
  quality:[['Record health and errors',['health','pareto']],['Duplicates',['dupes']],['Training and access',['errtrend','access']],['Confidentiality and policies',['policies']],['Partner data requests',['dreq']]],
  reports:[['Goal progress and forecast',['progress']],['Weekly report and catalog',['weekly','catalog']],['Lapsed donor renewal',['lybunt']],['Portfolio health',['portfolio']]],
  lab:[['Donor behavior',['flow','behav']],['Cohorts and segments',['cohort','conc','rfm','kmeans']],['Timing and geography',['calendar','tilemap']],['Forecast models',['fcast','mape','season']],['Renewal models',['roc','calib','thresh']],['AI for data quality',['anom','nb']],['Model governance',['models']],['Decisions and scenarios',['m2d','planner']]],
- team:[['Coverage',['coverage']],['Communication rhythm',['rhythm']],['Workload and partners',['workload','partners']],['Budget and year-end staffing',['budget','yestaff']],['Training and task forces',['training','taskforce']],['First 90 days',['ninety']]],
+ team:[['Coverage',['coverage','em-cover']],['Messages and rhythm',['em-msgs','rhythm']],['Access by role',['em-access']],['Workload and partners',['workload','partners']],['Budget and year-end staffing',['budget','yestaff']],['Training and task forces',['training','taskforce']],['First 90 days',['ninety']]],
  projects:[['Portfolio',['pm-portfolio']],['Prioritization',['pm-prioritize']],['Workday charter',['pm-charter']],['RAID and gates',['pm-raid','pm-gates']],['Benefits',['pm-benefits']]],
  evidence:[['Duty coverage',['ev-coverage']],['Sample reports',['ev-reports']],['Day 30 readiness',['ev-ready']],['Decision rights',['ev-rights']]]
 };
@@ -3079,7 +3095,7 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
  };
  const FCOL = ['var(--accent)', 'var(--gold)', 'var(--slate)'];
  function prospectCard(x) { const pr = x.pr;
-  return `<div class="card"><div class="sechead"><h3>Prospect</h3><p class="sub">${esc(pr.port)}</p></div>
+  return `<div class="card" data-see="as go" data-what="Prospect ratings and contact history"><div class="sechead"><h3>Prospect</h3><p class="sub">${esc(pr.port)}</p></div>
    <ol class="pstage">${STG.map((s, k) => `<li class="${k < pr.stage ? 'done' : k === pr.stage ? 'now' : ''}"><i></i><span>${s}</span></li>`).join('')}</ol>
    <dl class="pdl"><dt>Capacity rating</dt><dd><b>${esc(pr.cap)}</b></dd><dt>Inclination</dt><dd>${esc(pr.incl)}</dd><dt>Last contact</dt><dd><b>${pr.last[0]}</b> ${esc(pr.last[1])}</dd><dt>Next move</dt><dd><b>${pr.next[0]}</b> ${esc(pr.next[1])}</dd></dl>
    ${pr.prop ? `<div class="pprop"><strong>${pr.prop[0]}</strong><span><b>${esc(pr.prop[1])}</b><small>${esc(pr.prop[2])} · ${esc(pr.prop[3])}</small></span></div>` : '<p class="muted pnone">No open proposal.</p>'}
@@ -3091,9 +3107,9 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
     <dl class="plnums"><div><dt>Pledged</dt><dd>${usd(pl.total)}</dd></div><div><dt>Paid</dt><dd>${usd(pl.paid)}</dd></div><div><dt>Balance</dt><dd>${usd(pl.total - pl.paid)}</dd></div></dl></div>`; }
   else if (pl.kind === 'rec') body = `<dl class="plnums"><div><dt>Each year</dt><dd>${pl.tot[0]}</dd></div><div><dt>FY27</dt><dd>${pl.tot[1]}</dd></div></dl>`;
   const sched = pl.sched ? `<ol class="plsched">${pl.sched.map(s => `<li class="${s[2]}"><span>${s[0]}</span><b>${s[1]}</b><small>${{paid:'Paid', next:'Due', tbd:'Scheduled'}[s[2]]}</small></li>`).join('')}</ol>` : '';
-  return `<div class="card"><div class="sechead row"><div><h3>${pl.kind === 'beq' ? 'Planned gift' : pl.kind === 'rec' ? 'Recurring gift' : 'Pledge'}</h3><p class="sub">${esc(pl.title)}</p></div><span class="sw3 ${SW[pl.status[1]][1]}">${esc(pl.status[0])}</span></div>${body}${sched}<p class="plnote">${B(pl.note)}</p></div>`; }
+  return `<div class="card" data-see="as go fin don" data-what="Pledge and payment schedule"><div class="sechead row"><div><h3>${pl.kind === 'beq' ? 'Planned gift' : pl.kind === 'rec' ? 'Recurring gift' : 'Pledge'}</h3><p class="sub">${esc(pl.title)}</p></div><span class="sw3 ${SW[pl.status[1]][1]}">${esc(pl.status[0])}</span></div>${body}${sched}<p class="plnote">${B(pl.note)}</p></div>`; }
  function historyCard(x) { const tot = x.fund.reduce((a, f) => a + f[1], 0);
-  return `<div class="card mt"><div class="sechead"><h3>Giving history in detail</h3><p class="sub">Every fiscal year, with hard and soft credit kept apart. Fiscal year runs July to June.</p></div>
+  return `<div class="card mt" data-see="as go fin don" data-what="Giving history by fiscal year"><div class="sechead"><h3>Giving history in detail</h3><p class="sub">Every fiscal year, with hard and soft credit kept apart. Fiscal year runs July to June.</p></div>
    <div class="g12x"><div class="scroll"><table class="tbl ghist"><thead><tr><th>Fiscal year</th><th>Hard credit</th><th>Soft credit</th><th>Gifts</th><th>Largest</th><th>Funds</th></tr></thead><tbody>${x.gh.map(g => `<tr><th scope="row">${g[0]}</th><td><b>${usd(g[1])}</b></td><td>${g[2] ? usd(g[2]) : '—'}</td><td>${g[3]}</td><td>${g[4]}</td><td>${esc(g[5])}</td></tr>`).join('')}</tbody>
     <tfoot><tr><th scope="row">Lifetime</th><td><b>${usd(x.gh.reduce((a, g) => a + g[1], 0))}</b></td><td>${usd(x.gh.reduce((a, g) => a + g[2], 0))}</td><td>${x.gh.reduce((a, g) => a + g[3], 0)}</td><td></td><td></td></tr></tfoot></table></div>
    <div class="fundmix"><h4 class="h4">Lifetime by fund</h4><div class="fbar">${x.fund.map((f, k) => `<i style="flex:${f[1]};background:${FCOL[k]}" title="${esc(f[0])}: ${usd(f[1])}"></i>`).join('')}</div><ul>${x.fund.map((f, k) => `<li><i style="background:${FCOL[k]}"></i><span>${esc(f[0])}</span><b>${usd(f[1])}</b><small>${Math.round(f[1] / tot * 100)}%</small></li>`).join('')}</ul></div></div></div>`; }
@@ -3119,21 +3135,24 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
   $$('[data-dn]').forEach(b => { if (b.closest('#subindex')) return; b.setAttribute('aria-selected', +b.dataset.dn === i); });
   $('#dp').innerHTML = `<div class="card dphead"><span class="av">${initials(p.name)}</span><div><p class="eyebrow">Record ${p.id} · synthetic</p><h3>${esc(p.name)}</h3><p class="dptags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</p></div>
    <dl class="dpmeta"><dt>Salutation</dt><dd>${esc(p.sal)}</dd><dt>Fundraiser</dt><dd>${esc(p.fr)}</dd><dt>Contact</dt><dd>${esc(p.sol)}</dd></dl></div>
-  <div class="card mt journey"><div class="sechead"><h3>${esc(p.flow[0])}</h3><p class="sub">Where this gift is right now.</p></div>
+  <div class="card mt journey" data-see="as go fin don sp"><div class="sechead"><h3>${esc(p.flow[0])}</h3><p class="sub">Where this gift is right now.</p></div>
    <ol class="steps">${p.flow[1].map(s => `<li class="${s[1]}"><span class="stc">${STEP[s[1]][0] ? ic(STEP[s[1]][0]) : ''}</span><b>${esc(s[0])}</b><small>${STEP[s[1]][1]}</small></li>`).join('')}</ol></div>
-  <div class="dpsum mt">${p.sum.map((s, k) => `<div class="${k === 0 ? 'lead' : ''}"><strong>${esc(s[1])}</strong><span>${esc(s[0])}</span></div>`).join('')}</div>
+  <div class="dpsum mt" data-see="as go fin don">${p.sum.map((s, k) => `<div class="${k === 0 ? 'lead' : ''}"><strong>${esc(s[1])}</strong><span>${esc(s[0])}</span></div>`).join('')}</div>
   <div class="g2 mt">${prospectCard(x)}${pledgeCard(x)}</div>
-  <div class="g12 mt"><div class="card"><div class="sechead row"><div><h3>Gift timeline</h3><p class="sub">Circle size shows the amount. <i class="lg-dot acc"></i>hard credit <i class="lg-dot gold"></i>soft credit <i class="lg-dot pend"></i>not posted yet</p></div><button class="enlbtn" data-exo="g:${i}">${ic('enl')}<span>Receipts and credit</span></button></div>${giftLine(p.gifts)}</div>
+  <div class="g12 mt" data-see="as go fin don" data-what="Gift timeline and giving by year"><div class="card"><div class="sechead row"><div><h3>Gift timeline</h3><p class="sub">Circle size shows the amount. <i class="lg-dot acc"></i>hard credit <i class="lg-dot gold"></i>soft credit <i class="lg-dot pend"></i>not posted yet</p></div><button class="enlbtn" data-exo="g:${i}">${ic('enl')}<span>Receipts and credit</span></button></div>${giftLine(p.gifts)}</div>
    <div class="card"><h3>Giving by year</h3><p class="sub">FY27 in gold is the year to date.</p>${histSvg(p.hist)}</div></div>
   ${historyCard(x)}
-  <div class="callout mt">${ic('alert')}<div><b>${esc(p.plan[0])}</b><span>${B(esc(p.plan[1]))}</span></div></div>
-  <div class="g3 mt"><div class="card"><div class="chkhead">${ring(ok, p.checks.length)}<div><h3>Record checks</h3><p class="sub">${ok} of ${p.checks.length} clean</p></div></div><ul class="dpchk">${p.checks.map(c => `<li class="ck-${c[1]}"><i aria-hidden="true">${ic(c[1] === 'ok' ? 'check' : c[1] === 'warn' ? 'alert' : 'x')}</i><span><b>${esc(c[0])}</b>${esc(c[2])}</span></li>`).join('')}</ul></div>
-   <div class="card"><h3>Stewardship</h3><ol class="vtl">${p.stew.map(s => `<li><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join('')}</ol></div>
-   <div class="card"><h3>What Advancement Services does next</h3><ol class="nextl">${p.next.map((n, k) => `<li><b class="nn">${k + 1}</b><span>${esc(n[0])}<small><span class="who">${esc(n[1])}</span> by <b>${esc(n[2])}</b></small></span></li>`).join('')}</ol>
+  <div class="callout mt" data-see="as go fin don">${ic('alert')}<div><b>${esc(p.plan[0])}</b><span>${B(esc(p.plan[1]))}</span></div></div>
+  <div class="g3 mt"><div class="card" data-see="as" data-what="Record checks" data-chk="${i}"><div class="chkhead">${ring(ok, p.checks.length)}<div><h3>Record checks</h3><p class="sub">${ok} of ${p.checks.length} clean</p></div></div><ul class="dpchk">${p.checks.map(c => `<li class="ck-${c[1]}"><i aria-hidden="true">${ic(c[1] === 'ok' ? 'check' : c[1] === 'warn' ? 'alert' : 'x')}</i><span><b>${esc(c[0])}</b>${esc(c[2])}</span></li>`).join('')}</ul></div>
+   <div class="card" data-see="as go sp" data-what="Internal stewardship log"><h3>Stewardship</h3><ol class="vtl">${p.stew.map(s => `<li><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join('')}</ol></div>
+   <div class="card" data-see="as go" data-what="Next steps for staff"><h3>What Advancement Services does next</h3><ol class="nextl">${p.next.map((n, k) => `<li><b class="nn">${k + 1}</b><span>${esc(n[0])}<small><span class="who">${esc(n[1])}</span> by <b>${esc(n[2])}</b></small></span></li>`).join('')}</ol>
    <p class="dpdefs">Terms: ${p.defs.map(k => `<button class="linkbtn" data-def="${k}">${esc(DEFS[k][0])}</button>`).join(' · ')}</p></div></div>`;
+  if (window.EMOPS) EMOPS.afterDonor(i);
  }
  donor(0);
  window.__EM_donor = donor;
+ /* shared with em-ops.js: donor data and the hub's dialog, for roles, messages, the donor portal and record changes */
+ window.__EMD = {DN, DX, COV, COV_COLS, PLG, RECON, BATCH, SOP, CX, SLA, PIPE, TODAY, openDlg, esc, ic, initials, usd, B, showSub};
 
  /* ---------- Sub-index: donors, and dropdowns under the three main tabs ---------- */
  (() => { const nav = document.createElement('div'); nav.className = 'subnav'; nav.dataset.panel = 'donor'; nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'Donors');
@@ -3238,5 +3257,6 @@ try { if (window.top !== window.self) $$('.cp-link').forEach(a => { a.hidden = t
 })();
 
 </script>
+<script src="em-ops.js"></script>
 </body>
 </html>
