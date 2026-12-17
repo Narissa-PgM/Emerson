@@ -200,6 +200,9 @@
 #eoPane{position:fixed;top:0;right:0;bottom:0;z-index:90;width:min(640px,100vw);background:#fff;border-left:1px solid #cfc6b6;box-shadow:-16px 0 40px rgba(29,12,58,.22);display:flex;flex-direction:column;font:16px/1.5 var(--serif);color:#1c1622;transform:translateX(105%);transition:transform .18s ease,width .18s ease;visibility:hidden}
 #eoPane.wide{width:min(980px,94vw)}
 #eoPane.on{transform:none;visibility:visible}
+#eoPane [hidden]{display:none!important}
+#eoPane .ax-tabs{display:flex;gap:4px;margin:10px 0 2px;border-bottom:2px solid #e0d8c8}#eoPane .ax-tabs button{font:600 15px Inter,system-ui,sans-serif;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:8px 14px;color:#4a4158;cursor:pointer}#eoPane .ax-tabs button[aria-selected=true]{color:#331467;border-bottom-color:#5F249F}#eoPane .ax-tabs button:focus-visible{outline:3px solid #F2A900;outline-offset:1px}
+#eoPane .ax-n{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:#5F249F;color:#fff;font-size:12px;line-height:20px;text-align:center}#eoPane .ax-mh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}#eoPane .ax-mb{display:flex;gap:6px;flex-wrap:wrap}#eoAxM .eo-tiles{margin:6px 0 10px}
 #eoPane .h{padding:14px 20px 12px;border-bottom:1px solid #e0d8c8;background:#faf7f0}
 #eoPane .hx{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#eoPane .hx>b{font-size:21px;color:#331467}#eoPane .hs{font-size:14px;color:#3d3548}
 #eoPane .tools{margin-left:auto;display:flex;gap:6px}#eoPane .tools button{font:600 14px Inter,system-ui,sans-serif;border:1.5px solid #5F249F;background:#fff;color:#5F249F;border-radius:999px;padding:5px 12px;cursor:pointer}#eoPane .tools button:hover{background:#5F249F;color:#fff}#eoPane .tools .x{border-color:#331467;color:#331467}
@@ -484,7 +487,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
     el.innerHTML = `<div class="eo-bar"><b class="lab">Viewing as</b><select id="eoViewer" aria-label="Viewing as">${VIEWERS.map((x, i) => `<option value="${i}"${x[0] === k && x[2] === (VIEW.who || '') ? ' selected' : ''}>${E(x[1])}</option>`).join('')}</select>
       <span class="eo-note">${k === 'dir' || k === 'sav' ? '🔒 Sees <b>every message</b>, for oversight.' : `🔒 Sees only messages on <b>${E(VIEW.who || WHO[k])}</b>’s own assignments${k === 'c' ? ', plus any they cover for an absent colleague' : ''}.`}</span>
       <span style="margin-left:auto"></span><button type="button" class="eo-btn ghost" data-eo-rules>When we email</button><button type="button" class="eo-btn" data-eo-new>＋ New message</button></div>
-      <div class="eo-tiles"><div><b>${mine.length}</b><span>for you</span></div><div><b>${mine.filter(m => !m.read).length}</b><span>not opened yet</span></div><div><b>${sent.length}</b><span>you sent, waiting</span></div><div class="${hot.length ? 'hot' : ''}"><b>${hot.length}</b><span>at risk: email unlocked</span></div></div>
+      <div class="eo-tiles"><div><b>${mine.length}</b><span>for you</span></div><div><b>${mine.filter(m => !m.read).length}</b><span>not opened yet</span></div><div><b>${sent.length}</b><span>you sent, waiting</span></div><div class="${hot.length ? 'hot' : ''}"><b>${hot.length}</b><span>at risk: escalation suggested</span></div></div>
       <h4 class="h4">For ${E(VIEW.who || WHO[k])}</h4>${mine.length ? `<div class="eo-list">${mine.map(row).join('')}</div>` : '<p class="eo-note">Nothing waiting.</p>'}
       <h4 class="h4">Sent, waiting for an answer</h4>${sent.length ? `<div class="eo-list">${sent.map(row).join('')}</div>` : '<p class="eo-note">Nothing waiting on others.</p>'}
       <h4 class="h4">Pending: on hold, waiting on the donor</h4>${pend.length ? `<div class="eo-list">${pend.map(row).join('')}</div><p class="eo-note">Still open and counted as open. The answer-needed date pauses while we wait; each shows its follow-up date.</p>` : '<p class="eo-note">Nothing on hold.</p>'}
@@ -496,8 +499,8 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
   const RULES = `<p class="eyebrow">Messages</p><h3 id="dlg-title">When Advancement Services uses email</h3><table class="eo-tbl"><thead><tr><th>Level</th><th>What it means</th><th>Email?</th></tr></thead><tbody>
     <tr><td>${chip({k: 'ok', t: 'On track'})}</td><td>3 or more spare working days after the steps that follow the answer.</td><td>No. Stays in the hub.</td></tr>
     <tr><td>${chip({k: 'tight', t: 'Tight'})}</td><td>1 or 2 spare working days.</td><td>No. A reminder in the hub.</td></tr>
-    <tr><td>${chip({k: 'delay', t: 'Answer today'})} ${chip({k: 'delay', t: 'Will be late'})}</td><td>Without an answer today the date slips: a receipt past 2 business days, a close past business day 6, a year-end deadline.</td><td><b>Yes, unlocked.</b> The email only points to the hub.</td></tr>
-    <tr><td>${chip({k: 'late', t: 'Too late'})}</td><td>The due date has passed.</td><td><b>Yes</b>, and tell the Director.</td></tr></tbody></table>
+    <tr><td>${chip({k: 'delay', t: 'Answer today'})} ${chip({k: 'delay', t: 'Will be late'})}</td><td>Without an answer today the date slips: a receipt past 2 business days, a close past business day 6, a year-end deadline.</td><td><b>Escalation email suggested.</b> It only points to the hub.</td></tr>
+    <tr><td>${chip({k: 'late', t: 'Too late'})}</td><td>The due date has passed.</td><td><b>Yes</b>, and tell the Director.</td></tr></tbody></table><p class="eo-note">These levels decide only when an <b>escalation</b> email is suggested. To ask someone for something at any time, open the request and use <b>✉ Draft email</b>.</p>
     <p class="eo-note">Working days skip weekends and federal holidays (Oct 12, Nov 11, Thanksgiving Nov 26, Dec 25, Jan 1, Jan 18, Feb 15). Emerson’s own closures, such as the day after Thanksgiving and the winter closure, are to confirm. December business day 6 for the close: <b>${nice(nthWorkday('2026-12-01', 6))}</b>. January: <b>${nice(nthWorkday('2027-01-01', 6))}</b>.</p>`;
   function newForm() {
     H.openDlg(`<div class="eo-wrap"><p class="eyebrow">Messages</p><h3 id="dlg-title">New message</h3><p class="eo-note">Stays with the gift or donor in the hub. Email only if the risk indicator unlocks it.</p>${SYN}<div class="eo-f">
@@ -671,22 +674,56 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
     const chips = k => AUD[k][1].map(c => `<button type="button" data-eo-axq="${E(c)}">${E(c)}</button>`).join('');
     const FS = [16, 18, 20, 22]; let fs = Math.min(3, Math.max(0, LS.get('em-axfs-v1', 1))), wide = !!LS.get('em-axw-v1', false);
     pane.innerHTML = `<div class="h"><div class="hx"><b>Team helper</b><span class="hs">Institutional Advancement</span><span class="tools"><button type="button" data-eo-axfs="-1" aria-label="Smaller text">A−</button><button type="button" data-eo-axfs="1" aria-label="Larger text">A+</button><button type="button" data-eo-axw aria-pressed="${wide}">Wider</button><button class="x" type="button" data-eo-axx>Close</button></span></div>
-      <p class="scope"><span id="eoAxScope"></span></p>
+      <div class="ax-tabs" role="tablist" aria-label="Team helper"><button type="button" role="tab" id="eoTabAsk" data-eo-axtab="ask" aria-selected="true" aria-controls="eoAxR">Ask</button><button type="button" role="tab" id="eoTabMsgs" data-eo-axtab="msgs" aria-selected="false" aria-controls="eoAxM">Messages <span class="ax-n" id="eoAxMn"></span></button><button type="button" role="tab" id="eoTabMeet" data-eo-axtab="meet" aria-selected="false" aria-controls="eoAxT">Meetings</button></div>
+      <div class="ax-ask"><p class="scope"><span id="eoAxScope"></span></p>
       <form data-eo-axf><input id="eoAxI" type="search" autocomplete="off" placeholder="Ask about a donor, a gift or a procedure" aria-label="Ask a question"><button class="go" type="submit">Ask</button></form>
-      <details class="sugg" open><summary>Suggested questions</summary><div class="eo-seg" role="group" aria-label="I work in">${Object.entries(AUD).map(([k, v], i) => `<button type="button" data-eo-axaud="${k}" aria-pressed="${i === 0}">${E(v[0])}</button>`).join('')}</div><div class="chips" id="eoAxChips">${chips('go')}</div></details></div>
-      <div class="r" id="eoAxR" aria-live="polite"><div class="ax-empty"><b>Answers appear here, in large type.</b><p>Ask in your own words, or open <b>Suggested questions</b>. Answers come from the hub’s records, procedures and policy register, limited to what your role may see.</p></div></div>
+      <details class="sugg" open><summary>Suggested questions</summary><div class="eo-seg" role="group" aria-label="I work in">${Object.entries(AUD).map(([k, v], i) => `<button type="button" data-eo-axaud="${k}" aria-pressed="${i === 0}">${E(v[0])}</button>`).join('')}</div><div class="chips" id="eoAxChips">${chips('go')}</div></details></div></div>
+      <div class="r" id="eoAxM" role="tabpanel" aria-labelledby="eoTabMsgs" hidden></div><div class="r" id="eoAxT" role="tabpanel" aria-labelledby="eoTabMeet" hidden></div>
+      <div class="r" id="eoAxR" role="tabpanel" aria-labelledby="eoTabAsk" aria-live="polite"><div class="ax-empty"><b>Answers appear here, in large type.</b><p>Ask in your own words, or open <b>Suggested questions</b>. Answers come from the hub’s records, procedures and policy register, limited to what your role may see.</p></div></div>
       <div class="foot"><b>For everyone on the Advancement team</b>: gift officers, Annual Giving, Advancement Services, Finance and School partners. Donors never use this hub. Runs in your browser on synthetic data; no AI service is called, and a person reviews every action.</div>`;
     const applyView = () => { pane.style.setProperty('--axfs', FS[fs] + 'px'); pane.classList.toggle('wide', wide); const w = pane.querySelector('[data-eo-axw]'); if (w) { w.setAttribute('aria-pressed', wide); w.textContent = wide ? 'Narrower' : 'Wider'; } };
     applyView();
     pane.addEventListener('click', e => { const f = e.target.closest && e.target.closest('[data-eo-axfs]'); if (f) { fs = Math.min(3, Math.max(0, fs + +f.dataset.eoAxfs)); LS.set('em-axfs-v1', fs); applyView(); return; } if (e.target.closest && e.target.closest('[data-eo-axw]')) { wide = !wide; LS.set('em-axw-v1', wide); applyView(); } });
     document.body.appendChild(btn); document.body.appendChild(pane);
     pane.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-eo-axaud]'); if (!a) return; $$('[data-eo-axaud]', pane).forEach(b => b.setAttribute('aria-pressed', b === a)); $('#eoAxChips').innerHTML = chips(a.dataset.eoAxaud); });
-    btn.onclick = () => { pane.classList.toggle('on'); $('#eoAxScope').textContent = scopeLine(); if (pane.classList.contains('on')) setTimeout(() => $('#eoAxI').focus(), 50); };
+    btn.onclick = () => { pane.classList.toggle('on'); $('#eoAxScope').textContent = scopeLine(); paneTab(AXTAB); if (pane.classList.contains('on') && AXTAB === 'ask') setTimeout(() => $('#eoAxI').focus(), 50); };
+    paneCount();
   }
+  /* Messages and Meetings inside the Team helper, so nobody has to close it to read or answer a message */
+  let AXTAB = LS.get('em-axtab-v1', 'ask'); if (!['ask', 'msgs', 'meet'].includes(AXTAB)) AXTAB = 'ask';
+  function paneTab(k) {
+    const pane = document.getElementById('eoPane'); if (!pane) return; AXTAB = k; LS.set('em-axtab-v1', k);
+    $$('[data-eo-axtab][role=tab]', pane).forEach(b => b.setAttribute('aria-selected', String(b.dataset.eoAxtab === k)));
+    pane.querySelector('.ax-ask').hidden = k !== 'ask'; $('#eoAxR').hidden = k !== 'ask'; $('#eoAxM').hidden = k !== 'msgs'; $('#eoAxT').hidden = k !== 'meet';
+    if (k === 'msgs') paneMsgs(); if (k === 'meet') paneMeet(); paneCount();
+  }
+  function paneCount() { const n = document.getElementById('eoAxMn'); if (!n) return; const k = VIEW.k, c = all().filter(m => sees(m) && m.to === k && isOpen(m) && !onHoldOf(m) && !m.read).length; n.textContent = c ? c : ''; n.hidden = !c; }
+  function paneMsgs() {
+    const el = document.getElementById('eoAxM'); if (!el) return;
+    const k = VIEW.k, L = all().filter(m => sees(m)).sort(order), open = m => isOpen(m) && !onHoldOf(m);
+    const mine = L.filter(m => m.to === k && open(m)), sent = L.filter(m => m.from === k && m.to !== k && open(m)), pend = L.filter(m => onHoldOf(m) && (m.to === k || m.from === k || k === 'dir' || k === 'sav')), done = L.filter(m => !isOpen(m) && (m.to === k || m.from === k));
+    const over = (k === 'dir' || k === 'sav') ? all().filter(m => m.to !== k && m.from !== k && isOpen(m)).sort(order) : [], hot = L.filter(m => open(m) && risk(m).email);
+    el.innerHTML = `<div class="ax-mh"><span class="eo-note">Messages for <b>${E(VIEW.who || WHO[k])}</b>. Select one to read and reply; closing it brings you back here.</span><span class="ax-mb"><button type="button" class="eo-btn" data-eo-new>＋ New message</button><button type="button" class="eo-btn ghost" data-eo-rules>When we email</button></span></div>
+      <div class="eo-tiles"><div><b>${mine.length}</b><span>for you</span></div><div><b>${mine.filter(m => !m.read).length}</b><span>not opened yet</span></div><div><b>${sent.length}</b><span>you sent, waiting</span></div><div class="${hot.length ? 'hot' : ''}"><b>${hot.length}</b><span>at risk</span></div></div>
+      <h4 class="h4">For you</h4>${mine.length ? `<div class="eo-list">${mine.map(row).join('')}</div>` : '<p class="eo-note">Nothing waiting.</p>'}
+      <h4 class="h4">Sent, waiting for an answer</h4>${sent.length ? `<div class="eo-list">${sent.map(row).join('')}</div>` : '<p class="eo-note">Nothing waiting on others.</p>'}
+      ${pend.length ? `<h4 class="h4">On hold, waiting on the donor</h4><div class="eo-list">${pend.map(row).join('')}</div>` : ''}
+      ${over.length ? `<details><summary><b>Every other open message (${over.length})</b>: oversight</summary><div class="eo-list">${over.map(row).join('')}</div></details>` : ''}
+      ${done.length ? `<details><summary>Resolved (${done.length})</summary><div class="eo-list">${done.map(row).join('')}</div></details>` : ''}
+      <p class="eo-note">The full Messages page, with Service turnaround, stays in Team → Messages and meetings.</p>`;
+  }
+  function paneMeet() {
+    const el = document.getElementById('eoAxT'); if (!el) return; const src = document.getElementById('rhythm');
+    el.innerHTML = `<h4 class="h4" style="margin-top:0">Team meetings</h4><p class="eo-note">Department meetings, one-on-ones and email, on a schedule everyone can count on.</p><div class="scroll">${src ? src.innerHTML : ''}</div>
+      <p class="eo-note">Working with the other Advancement teams has its own shared calendar: Director view → 4 · Partners → Advancement teams.</p>`;
+  }
+  addEventListener('em-ops', () => { paneCount(); const p = document.getElementById('eoPane'); if (p && p.classList.contains('on') && AXTAB === 'msgs') paneMsgs(); });
+  addEventListener('em-act', () => { paneCount(); if (AXTAB === 'msgs') paneMsgs(); });
   function ax(q) {
     axInner(q); const R = document.getElementById('eoAxR'); if (R && window.EMPLUS && EMPLUS.hxLog) EMPLUS.hxLog(q, R.innerHTML);
   }
   function axInner(q) {
+    if (AXTAB !== 'ask') paneTab('ask');
     { const sg = document.querySelector('#eoPane .sugg'); if (sg) sg.open = false; const r = document.getElementById('eoAxR'); if (r) r.scrollTop = 0; }
     const R = $('#eoAxR'); if (!R) return; if (window.EMPLUS) { const hx = EMPLUS.helperAnswer(q); if (hx) { R.innerHTML = hx; return; } const ta = EMPLUS.teamAnswer(q); if (ta) { R.innerHTML = ta; return; } const pa = EMPLUS.policyAnswer(q, 'staff'); if (pa) { R.innerHTML = pa; return; } } const s = q.toLowerCase(), open = m => isOpen(m), M = all().filter(m => sees(m, ACT) && open(m));
     if (!FULL.includes(ACT.k) && /receipting today|which gifts need|unreconciled|escalat|urgent|who is covering|cover today|record check/.test(s) && !(ACT.k === 'fin' && /unreconciled|close/.test(s))) { R.innerHTML = `<div class="cd">🔒 <b>Not available to ${E(ACTL(ACT))}.</b> This is Advancement Services’ internal queue. Ask the Director in Messages, or use the questions for your role.</div>`; return; }
@@ -814,6 +851,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
     if (t.closest('[data-eo-apprint]') && APL) { const w = window.open('', '_blank'); if (!w) return; w.document.write(SIM.fill(`<!doctype html><html><head><meta charset="utf-8"><title>Audit packet (synthetic)</title><style>body{font:13px Cambria,Georgia,serif;margin:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:5px;text-align:left;vertical-align:top}h1{font-size:20px}</style></head><body><h1>Audit packet: ${APL.length} gifts, built ${nice(TODAY)}</h1><p>Work sample by Narissara Khomkhai. Synthetic data, not Emerson College records.</p><table><tr><th>Gift</th><th>Receipt</th><th>Documents</th><th>Reconciled in</th><th>Changes</th><th>Status</th></tr>${APL.map(x => `<tr><td>${E(x.donor)}<br>${E(x.date)} ${E(x.amt)} ${E(x.type)}</td><td>${E(x.rcpt)}</td><td>${x.docs.map(E).join('<br>')}</td><td>${E(x.recon)}</td><td>${E(x.hist.join('; ') || 'None')}</td><td>${E(x.status)}</td></tr>`).join('')}</table></body></html>`)); w.document.close(); setTimeout(() => { try { w.print(); } catch (x) {} }, 400); return; }
     /* staff Ask */
     if (t.closest('[data-eo-axx]')) return $('#eoPane').classList.remove('on');
+    const axt = t.closest('[data-eo-axtab]'); if (axt) { const p = $('#eoPane'); if (p && !p.classList.contains('on')) { p.classList.add('on'); $('#eoAxScope').textContent = scopeLine(); } paneTab(axt.dataset.eoAxtab); const r = document.getElementById(axt.dataset.eoAxtab === 'msgs' ? 'eoAxM' : axt.dataset.eoAxtab === 'meet' ? 'eoAxT' : 'eoAxR'); if (r) r.scrollTop = 0; return; }
     const aq = t.closest('[data-eo-axq]'); if (aq) { $('#eoAxI').value = aq.dataset.eoAxq; return ax(aq.dataset.eoAxq); }
     const ad = t.closest('[data-eo-axdn]'); if (ad) { const pp = DN[+ad.dataset.eoAxdn], cs = canSee(pp); if (cs === 'none') { H.openDlg(`<div class="eo-wrap"><h3 id="dlg-title">Not in your assignment</h3><p>🔒 ${E(ACTL(ACT))} cannot open this donor’s record.</p></div>`); return; }
       DR = Object.assign(DR, ACT.k === 'go' ? {k: 'go', go: ACT.who} : ACT.k === 'sp' ? {k: 'sp', sp: ACT.who} : ACT.k === 'fin' ? {k: 'fin'} : {k: 'as'}); LS.set(DRK, DR); $('#eoPane').classList.remove('on'); const mt = document.getElementById('m-donor'); if (mt) mt.click(); setTimeout(() => window.__EM_donor && window.__EM_donor(+ad.dataset.eoAxdn), 250); return; }
