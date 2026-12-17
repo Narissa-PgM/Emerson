@@ -28,10 +28,11 @@ No build step and no server code: GitHub Pages serves the files as they are.
 - Email addresses use `example.edu` and `example.org`. A guard blocks card, bank and Social Security numbers and real-looking email addresses in every field.
 - **One role context.** The simulated role (Director, a coordinator, a gift officer, Finance or a campus partner) is chosen on screen and shown as “Acting as …” in the suite row. The team helper, search, Full index, donor profile, Team view, Staff view and report access all read that one setting, and it changes only when the reviewer picks another role or presses **Act as Director**.
 - **One dataset.** Monthly FY27 figures live in one array in `index.html`. The forecast, the reconciliation, the November close report and the Executive total all read it. Totals are calculated from exact dollars and rounded only on display (FY27 to date is $10,130,225, or $10,131,225 once the traced $1,000 gift posts).
+- **Message timestamps.** Every entry in a thread shows sender, date and time (Eastern), including automatic acknowledgments and staff-only notes. Sample threads carry synthetic times; new entries keep their actual capture time. **Service turnaround & continuous improvement** (inside Messages) reports first response, resolution, waiting requests, on-time rate, 90th percentile, request type and weekly trend, by team only, never by person. History for the analytics is 109 synthetic closed requests, Oct 5 to Dec 11.
 - Rules cite their sources with the date they were checked (policy register). Emerson policies are linked, not copied. Service targets (such as receipts in 2 business days) are proposals, not published Emerson standards.
 
 ## How it was verified
 
-- Four automated browser test suites (roles and messages, the five views, the newer modules, and role and figure consistency) run before every delivery.
+- Five automated browser test suites (roles and messages, the five views, the newer modules, role and figure consistency, and timestamps, turnaround analytics and index layout) run before every delivery.
 - Each page is checked at desktop and phone widths for overflow and console errors.
 - Before delivery, every file is scanned in full (scripts, popup data, iframes, embedded files and links) for any other institution’s names, people or content.

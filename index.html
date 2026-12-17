@@ -180,7 +180,7 @@ thead th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(
 dialog{width:min(620px,94vw);max-height:88vh;border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:6px;padding:22px 24px;background:var(--paper);color:var(--ink)}
 dialog::backdrop{background:rgba(20,26,30,.6)}
 dialog h3{font-size:22px;margin:4px 0 4px}
-dialog .close{float:right;border:1px solid var(--line);background:var(--paper);border-radius:4px;padding:4px 10px;font-size:13px}
+dialog .close{float:right;position:sticky;top:-10px;z-index:3;border:1px solid var(--line);background:var(--paper);border-radius:4px;padding:4px 10px;font-size:13px}
 dialog .chk{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
 dialog .chk li{display:grid;grid-template-columns:22px 1fr;font-size:14.5px}
 dialog .chk li::before{content:'✓';color:var(--green);font-weight:700}
@@ -468,6 +468,8 @@ dialog.wide{width:min(1060px,95vw)}
 .ixg ol button:hover{background:var(--pale)}
 .ixg ol span{color:var(--accent);font-weight:700;font-size:12.5px}
 @media(max-width:1000px){.ixgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#dlg-body .ep-ixs{position:sticky;top:-22px;z-index:2;background:var(--paper);padding:10px 92px 8px 0;margin-top:-4px;box-shadow:0 8px 8px -8px rgba(31,42,48,.18)}
+body:has(dialog[open]) #eoAx{visibility:hidden}
 @media(max-width:700px){.ixgrid{grid-template-columns:1fr}.subbar .subnav{flex-wrap:nowrap;overflow-x:auto}.sublab{display:none}}
 @media print{.subbar,.index-btn{display:none}}
 
@@ -476,7 +478,9 @@ dialog.wide{width:min(1060px,95vw)}
 .sbw{position:relative}
 .tab[aria-haspopup="true"]::after{content:'▾';font-size:9px;margin-left:4px;color:var(--muted);vertical-align:2px}
 .tab[aria-expanded="true"]::after{color:var(--accent)}
-.subindex{position:fixed;right:auto;top:0;z-index:100;width:min(320px,calc(100vw - 32px));background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--accent);box-shadow:0 12px 28px rgba(31,42,48,.16);padding:8px}
+.subindex[hidden]{display:none!important}
+.subindex.two{display:grid;grid-template-columns:1fr 1fr;column-gap:6px;align-content:start}.subindex.two .dh{grid-column:1/-1}
+.subindex{position:fixed;right:auto;top:0;z-index:100;width:min(320px,calc(100vw - 32px));overflow-y:auto;overscroll-behavior:contain;background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--accent);box-shadow:0 12px 28px rgba(31,42,48,.16);padding:8px}
 .subindex .dh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700;padding:4px 8px 7px}
 .subindex button{display:grid;grid-template-columns:24px 1fr;gap:8px;width:100%;text-align:left;border:0;background:none;padding:7px 8px;font-size:13.5px;color:var(--ink)}
 .subindex button:hover,.subindex button:focus-visible{background:var(--pale)}
@@ -2699,10 +2703,18 @@ function openSubindex(pid) {
  subindex.innerHTML = `<p class="dh">Sub-index · ${esc(panelName(pid))}</p>` + subs.map((sb, i) => `<button role="menuitem" data-pid="${pid}" data-sub="${i}" aria-current="${i === active}"><b>${String(i + 1).padStart(2, '0')}</b><span>${esc(sb[0])}</span></button>`).join('');
  subindex.hidden = false;
  $$('.tab').forEach(t => t.setAttribute('aria-expanded', String(t === tab)));
- const r = tab.getBoundingClientRect();
- const w = Math.min(320, innerWidth - 32);
+ placeSub(tab.getBoundingClientRect());
+}
+/* keep the whole sub-index on screen: two columns for long lists, and never past the bottom edge */
+function placeSub(r) {
+ const n = subindex.querySelectorAll('button').length, top = r.bottom + 6, room = innerHeight - top - 12;
+ const two = innerWidth >= 760 && n > 6 && n * 36 + 40 > room;
+ subindex.classList.toggle('two', two);
+ const w = two ? Math.min(620, innerWidth - 32) : Math.min(340, innerWidth - 32);
+ subindex.style.width = w + 'px';
  subindex.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + 'px';
- subindex.style.top = (r.bottom + 6) + 'px';
+ subindex.style.top = top + 'px';
+ subindex.style.maxHeight = Math.max(180, room) + 'px';
 }
 $$('.tab').forEach(tab => {
  tab.setAttribute('aria-haspopup', 'true');
@@ -3225,9 +3237,7 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
   subindex.innerHTML = `<p class="dh">Sub-index · ${esc(m.textContent)}</p>` + items.map((x, i) => `<button role="menuitem" data-pid="${x[0]}" data-sub="${x[1]}"${x[0] === 'donor' ? ` data-dn="${x[1]}"` : ''} aria-current="${k === 'full' ? x[0] === cur : x[0] === cur && x[1] === activeSub}"><b>${String(i + 1).padStart(2, '0')}</b><span>${esc(x[2])}</span></button>`).join('');
   subindex.hidden = false;
   $$('.mtab').forEach(t => t.setAttribute('aria-expanded', String(t === m)));
-  const r = m.getBoundingClientRect(), w = Math.min(340, innerWidth - 32);
-  subindex.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + 'px';
-  subindex.style.top = (r.bottom + 6) + 'px';
+  placeSub(m.getBoundingClientRect());
  }
  $$('.mtab').forEach(m => {
   m.setAttribute('aria-haspopup', 'true'); m.setAttribute('aria-expanded', 'false');
@@ -3314,7 +3324,7 @@ try { if (window.top !== window.self) $$('.cp-link').forEach(a => { a.hidden = t
 })();
 
 </script>
-<script src="em-ops.js?v=2026-12-16-r9"></script>
-<script src="em-plus.js?v=2026-12-16-r9"></script>
+<script src="em-ops.js?v=2026-12-16-r10"></script>
+<script src="em-plus.js?v=2026-12-16-r10"></script>
 </body>
 </html>
