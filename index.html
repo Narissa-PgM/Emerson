@@ -906,6 +906,7 @@ main.wrap.fading,#dp.fading{opacity:0}
  </div>
  <div class="who"><strong>Narissara Khomkhai</strong><a href="mailto:Narissa.K9@proton.me">Narissa.K9@proton.me</a><br><a href="career-profile.html" class="cp-link" aria-haspopup="dialog">Career profile ↗</a></div>
 </div></header>
+<div id="ep-suite" aria-label="Suite"></div>
 
 <nav class="tabs" aria-label="Hub sections"><div class="wrap mains" role="tablist" aria-label="Main views"><button class="mtab" role="tab" id="m-exec" data-main="exec" aria-controls="exec" aria-selected="true">SAVP view</button><button class="mtab" role="tab" id="m-full" data-main="full" aria-selected="false" tabindex="-1">This role</button><button class="mtab" role="tab" id="m-staff" data-main="staff" aria-controls="staff" aria-selected="false" tabindex="-1">Staff view</button><button class="mtab" role="tab" id="m-teamv" data-main="teamv" aria-controls="teamv" aria-selected="false" tabindex="-1">Team view</button><button class="mtab" role="tab" id="m-donor" data-main="donor" aria-controls="donor" aria-selected="false" tabindex="-1">Donor profile</button></div><div class="rolebar" id="rolebar" hidden><div class="wrap" role="tablist" aria-label="Areas of this role">
  <button class="tab" role="tab" id="t-overview" aria-controls="overview" aria-selected="false" tabindex="-1">Overview</button>
@@ -1006,6 +1007,7 @@ main.wrap.fading,#dp.fading{opacity:0}
    <ul class="klist" id="context"></ul>
   </div>
  </div>
+ <div class="card mt" id="ep-gap"></div>
 </section>
 
 <!-- ================= EMERSON 2030 ================= -->
@@ -1103,6 +1105,9 @@ main.wrap.fading,#dp.fading{opacity:0}
   <p class="sub">Open commitments by status. Write-offs need the documented approval before Finance books them.</p>
   <div class="g2"><div id="pledges"></div><div id="writeoffs"></div></div>
  </div>
+ <div class="card mt" id="ep-rcpt"></div>
+ <div class="card mt" id="ep-pledge"></div>
+ <div class="card mt" id="ep-auto"></div>
 </section>
 
 <!-- ================= 2 CLOSE ================= -->
@@ -1186,6 +1191,7 @@ main.wrap.fading,#dp.fading{opacity:0}
   <p class="sub">Written procedures for each Raiser’s Edge workflow, with an owner and a review date. Select one to read it.</p>
   <div class="scroll"><table class="tbl"><thead><tr><th scope="col">Procedure</th><th scope="col">Owner</th><th scope="col">Last reviewed</th><th scope="col">Status</th></tr></thead><tbody id="sops"></tbody></table></div>
  </div>
+ <div class="card mt" id="ep-sops"></div>
 </section>
 
 <!-- ================= 4 QUALITY ================= -->
@@ -1231,6 +1237,8 @@ main.wrap.fading,#dp.fading{opacity:0}
   <p class="sub">Biographical, gift and engagement data shared with campus leaders, each with a purpose and an approval.</p>
   <div class="scroll"><table class="tbl"><thead><tr><th scope="col">Partner</th><th scope="col">Request</th><th scope="col">Data</th><th scope="col">Approved by</th><th scope="col">Status</th></tr></thead><tbody id="dreq"></tbody></table></div>
  </div>
+ <div class="card mt" id="ep-pol"></div>
+ <div class="card mt" id="ep-rec"></div>
 </section>
 
 <!-- ================= 5 REPORTS ================= -->
@@ -1265,6 +1273,7 @@ main.wrap.fading,#dp.fading{opacity:0}
   <p class="sub">Assigned prospects contacted in the last 12 months, and prospects with a next step on the calendar.</p>
   <div id="portfolio"></div>
  </div>
+ <div class="card mt" id="ep-rpts"></div>
 </section>
 
 <!-- ================= 6 TEAM ================= -->
@@ -2613,14 +2622,14 @@ const SUBS = {
  staff:[['My day',['st-day']],['Nightly checks and reminders',['st-auto']],['Procedures helper',['st-sop']],['Procedures library',['st-lib']],['Practice mode',['st-practice']]],
  teamv:[['What needs you',['tv-needs']],['What you will hear, and when',['tv-hear']],['Shared calendar',['tv-cal']],['Messages',['tv-msgs']],['Ask Advancement Services',['tv-req']]],
  exec:[['Briefing',['ex-hero','ex-nums']],['Four questions',['ex-q4']],['How the operation works',['ex-map']],['Operations',['ex-ops','ex-teamops']],['Decisions',['ex-dec']],['Reports on a schedule',['ex-rpt']],['Management rhythm',['ex-rhythm']],['Risks and Emerson 2030',['ex-risk','ex-2030']]],
- overview:[['At a glance',['surge','actions']],['Scorecard',['scorecard']],['Year wheel',['wheel']],['Gift lifecycle',['life']],['Duties in the posting',['dutymap']],['Emerson context',['context']]],
+ overview:[['At a glance',['surge','actions']],['Scorecard',['scorecard']],['Year wheel',['wheel']],['Gift lifecycle',['life']],['Duties in the posting',['dutymap']],['Emerson context',['context']],['Best-practice check',['ep-gap']]],
  emerson:[['Mission and values',['mission','values']],['Priorities and initiatives',['prio','initiatives']],['Recent milestones',['gday','milestones']],['Sources',['sources']]],
  areas:[['All six areas',['area-grid']]],
- gifts:[['Pipeline',['pipe']],['Batch board',['batches']],['Complex gifts and receipts',['complex','rcpt']],['Biographical updates',['bio']],['Gift entry standards',['standards']],['Pledges and write-offs',['pledges']]],
+ gifts:[['Pipeline',['pipe']],['Batch board',['batches']],['Complex gifts and receipts',['complex','rcpt']],['Biographical updates',['bio']],['Gift entry standards',['standards']],['Pledges and write-offs',['pledges']],['Receipting rules',['ep-rcpt']],['Pledge collection and reminders',['ep-pledge']],['Automation runs',['ep-auto']]],
  close:[['Monthly reconciliation',['recon']],['October bridge and close calendar',['waterfall','closecal']],['Audit and gift or grant',['audit','giftgrant','em-audit']],['Year-end close',['yearend']]],
- crm:[['System map and feeds',['sysmap','feeds']],['Release and change log',['changes']],['Blackbaud watch',['bbsrc','bbkb']],['Procedures',['sops']]],
- quality:[['Record health and errors',['health','pareto']],['Duplicates',['dupes']],['Training and access',['errtrend','access']],['Confidentiality and policies',['policies']],['Partner data requests',['dreq']]],
- reports:[['Goal progress and forecast',['progress']],['Weekly report and catalog',['weekly','catalog']],['Lapsed donor renewal',['lybunt']],['Portfolio health',['portfolio']]],
+ crm:[['System map and feeds',['sysmap','feeds']],['Release and change log',['changes']],['Blackbaud watch',['bbsrc','bbkb']],['Procedures',['sops','ep-sops']]],
+ quality:[['Record health and errors',['health','pareto']],['Duplicates',['dupes']],['Training and access',['errtrend','access']],['Confidentiality and policies',['policies','ep-pol']],['Partner data requests',['dreq']],['Records, archive and admin changes',['ep-rec']]],
+ reports:[['Goal progress and forecast',['progress']],['Weekly report and catalog',['weekly','catalog']],['Lapsed donor renewal',['lybunt']],['Portfolio health',['portfolio']],['Sample reports, master format',['ep-rpts']]],
  lab:[['Donor behavior',['flow','behav']],['Cohorts and segments',['cohort','conc','rfm','kmeans']],['Timing and geography',['calendar','tilemap']],['Forecast models',['fcast','mape','season']],['Renewal models',['roc','calib','thresh']],['AI for data quality',['anom','nb']],['Model governance',['models']],['Decisions and scenarios',['m2d','planner']]],
  team:[['Coverage',['coverage','em-cover']],['Messages and rhythm',['em-msgs','rhythm']],['Access by role',['em-access']],['Workload and partners',['workload','partners']],['Budget and year-end staffing',['budget','yestaff']],['Training and task forces',['training','taskforce']],['First 90 days',['ninety']]],
  projects:[['Portfolio',['pm-portfolio']],['Prioritization',['pm-prioritize']],['Workday charter',['pm-charter']],['RAID and gates',['pm-raid','pm-gates']],['Benefits',['pm-benefits']]],
@@ -3284,6 +3293,7 @@ try { if (window.top !== window.self) $$('.cp-link').forEach(a => { a.hidden = t
 })();
 
 </script>
-<script src="em-ops.js"></script>
+<script src="em-ops.js?v=2026-12-16-2330"></script>
+<script src="em-plus.js?v=2026-12-16-2330"></script>
 </body>
 </html>
