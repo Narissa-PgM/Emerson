@@ -37,7 +37,7 @@
   const ADDR = {dir: 'as-director@example.edu', sav: 'ia-savp@example.edu', c: 'gifts-data@example.edu', go: 'gift-officers@example.edu', fin: 'finance-close@example.edu', sp: 'school-partners@example.edu'};
   const COORDS = ['Coordinator A', 'Coordinator B', 'Coordinator C'];
   const OFFICERS = [...new Set(DN.map(p => p.fr))];
-  const SCHOOLS = ['School of the Arts', 'School of Communication', 'Emerson Prison Initiative'];
+  const SCHOOLS = ['School of the Arts', 'School of Communication', 'WERS', 'ArtsEmerson', 'Emerson Prison Initiative', 'Athletics', 'Media & Arts Ventures', 'Research & Creative Scholarship'];
   const fundOf = g => g[3] || '';
   const KIND = {ask: 'Question', handoff: 'Handoff', approve: 'Approval', confirm: 'Confirmation', note: 'Message', doc: 'Document', addr: 'New address', emp: 'Employer for matching', anon: 'Honor roll listing', name: 'Name or salutation', pref: 'Contact preference', rcpt: 'Receipt copy'};
 
@@ -227,6 +227,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
   }
   function threadHTML(m, viewer) {
     const staff = viewer !== 'don', cli = isClient(m), life = !!lifeOf(m);
+    if (['go', 'fin', 'sp'].includes(viewer)) m = Object.assign({}, m, {thread: m.thread.filter(t => !t.int)});
     if (!staff) { if (!cli) return '<p class="eo-note">This message is not available on your page.</p>'; m = Object.assign({}, m, {thread: m.thread.filter(t => !t.int)}); }
     const r = risk(m), canAct = staff && !DONE.includes(m.st);
     const stuSt = () => { const L = lifeOf(m); return m.st === 'held' ? 'Already received' : m.st === 'answered' ? 'Answered' : !L || L === 'received' ? 'Received' : ['review', 'validated', 'approval'].includes(L) ? 'Being checked' : L === 'processed' ? 'Updated on your record' : 'Done'; };
@@ -266,18 +267,34 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
 
   /* ---------- 2. Team messages ---------- */
   const VK = 'em-view-v1';
-  const VIEWERS = [['dir', 'Director, Advancement Services', ''], ['sav', 'Senior Associate VP', '']].concat(COORDS.map(c => ['c', c, c]), OFFICERS.map(o => ['go', 'Gift officer: ' + o, o]), [['fin', 'Finance', '']], SCHOOLS.map(s => ['sp', 'School partner: ' + s, s]));
+  const VIEWERS = [['dir', 'Director, Advancement Services', ''], ['sav', 'Senior Associate VP', '']].concat(COORDS.map(c => ['c', c, c]), OFFICERS.map(o => ['go', 'Gift officer: ' + o, o]), [['fin', 'Finance', '']], SCHOOLS.map(s => ['sp', 'Campus partner: ' + s, s]));
   let VIEW = LS.get(VK, {k: 'dir', who: ''});
+  /* one acting-as context for the whole hub: the last role chosen in Team view, Staff view, Messages or the donor role bar.
+     The team helper, search, donor profile, exports and messages all follow it. */
+  const ACTK = 'em-act-v1';
+  let ACT = LS.get(ACTK, {k: 'dir', who: ''});
+  const ACTL = a => ({dir: 'Director, Advancement Services', sav: 'Senior Associate VP', as: 'Advancement Services', c: a.who || 'Gifts & Data Coordinator', go: a.who || 'Gift officer', fin: 'Finance', sp: 'Campus partner: ' + (a.who || '')})[a.k] || a.k;
+  function setAct(a) { ACT = {k: a.k, who: a.who || ''}; LS.set(ACTK, ACT); const sc = document.getElementById('eoAxScope'); if (sc) sc.textContent = scopeLine(); try { dispatchEvent(new CustomEvent('em-act')); } catch (x) {} }
+  const FULL = ['dir', 'sav', 'as', 'c'];
+  /* what this role may see of a donor: full, gifts (giving only), unit (gifts to its own funds) or none */
+  function canSee(p, a = ACT) {
+    if (!p) return 'none'; if (FULL.includes(a.k)) return 'full'; if (a.k === 'fin') return 'gifts';
+    if (a.k === 'go') return p.fr === a.who ? 'full' : 'none';
+    if (a.k === 'sp') return (p.gifts || []).some(g => fundOf(g).includes(a.who)) ? 'unit' : 'none';
+    return 'none';
+  }
+  const scopeLine = () => '🔒 ' + (['dir', 'sav'].includes(ACT.k) ? 'Acting as ' + ACTL(ACT) + ': oversight, searching everything.' : 'Acting as ' + ACTL(ACT) + ': only the records this role and assignment allow.') + ' Change it in Team view, Staff view or Messages.';
   const sees = (m, v = VIEW) => {
     if (v.k === 'dir' || v.k === 'sav') return true;
     if (v.k === 'c') return (m.to === 'c' || m.from === 'c') && (!m.ow || owNow(m.ow) === v.who);
-    if (v.k === 'go') return (m.to === 'go' || m.from === 'go') && (!m.fr || m.fr === v.who);
-    if (v.k === 'fin') return m.to === 'fin' || m.from === 'fin';
-    if (v.k === 'sp') return (m.to === 'sp' || m.from === 'sp') && (!m.sch || m.sch === v.who);
+    if (v.k === 'as') return true;
+    if (v.k === 'go') return ((m.to === 'go' || m.from === 'go') && (!m.fr || m.fr === v.who)) || (isClient(m) && (DNP(m.dn) || {}).fr === v.who);
+    if (v.k === 'fin') return !isClient(m) && (m.to === 'fin' || m.from === 'fin');
+    if (v.k === 'sp') return !isClient(m) && (m.to === 'sp' || m.from === 'sp') && (!m.sch || m.sch === v.who);
     return false;
   };
   const order = (a, b) => { const R = {late: 0, delay: 1, tight: 2, ok: 3, done: 4}; return R[risk(a).k] - R[risk(b).k] || String(a.due || '9').localeCompare(String(b.due || '9')); };
-  const row = m => { const r = risk(m), last = m.thread.filter(t => VIEW.k !== 'don' || !t.int).slice(-1)[0] || {}; return `<button type="button" class="eo-row k-${r.k}" data-eo-open="${m.id}">${chip(r)}<span><b>${E(m.subj)}</b><small>${E(lab(m.from, m))} → ${E(lab(m.to, m))}${m.dn ? ' · ' + E((DNP(m.dn) || {}).name) : ''}${isClient(m) ? ' · donor correspondence' : ''}</small><small>“${E((last.t || '').slice(0, 110))}${(last.t || '').length > 110 ? '…' : ''}”${last.int ? ' (staff note)' : ''}</small></span><span class="when">${m.due ? `due <b>${nice(m.due)}</b>` : `sent ${nice(m.sent)}`}<br>${E(m.id)}</span></button>`; };
+  const row = m => { const r = risk(m), last = m.thread.filter(t => !['don', 'go', 'fin', 'sp'].includes(VIEW.k) || !t.int).slice(-1)[0] || {}; return `<button type="button" class="eo-row k-${r.k}" data-eo-open="${m.id}">${chip(r)}<span><b>${E(m.subj)}</b><small>${E(lab(m.from, m))} → ${E(lab(m.to, m))}${m.dn ? ' · ' + E((DNP(m.dn) || {}).name) : ''}${isClient(m) ? ' · donor correspondence' : ''}</small><small>“${E((last.t || '').slice(0, 110))}${(last.t || '').length > 110 ? '…' : ''}”${last.int ? ' (staff note)' : ''}</small></span><span class="when">${m.due ? `due <b>${nice(m.due)}</b>` : `sent ${nice(m.sent)}`}<br>${E(m.id)}</span></button>`; };
   function renderMsgs() {
     const el = document.getElementById('em-msgs'); if (!el) return;
     const k = VIEW.k, L = all().filter(m => sees(m)).sort(order), open = m => !DONE.includes(m.st) && !['processed', 'confirmed'].includes(m.st);
@@ -324,7 +341,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
   }
 
   /* ---------- 4. Access by role and assignment ---------- */
-  const ROLES = ['Director and Senior Associate VP', 'Gifts & Data Coordinators', 'Gift officers and Annual Giving', 'Finance', 'School partners', 'The donor'];
+  const ROLES = ['Director and Senior Associate VP', 'Gifts & Data Coordinators', 'Gift officers and Annual Giving', 'Finance', 'Campus partners', 'The donor'];
   const MATRIX = [
     ['Executive reporting', '<b>✓</b> All', 'Their queue', 'Their portfolio', 'Close and revenue', 'Own School’s funds', '—'],
     ['Gift processing and receipts', 'Oversight', 'Assigned batches', '—', 'Deposits and tie-out', '—', 'Own receipts'],
@@ -353,7 +370,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
   /* ---------- 1. Donor profile: who sees what ---------- */
   const DRK = 'em-drole-v1', DRL_OK = k => ['as', 'go', 'fin', 'sp'].includes(k);
   let DR = LS.get(DRK, {k: 'as', go: 'MGO 1', sp: 'School of the Arts'}); if (!DRL_OK(DR.k)) DR.k = 'as';
-  const DRL = {as: 'Advancement Services', go: 'Gift officer', fin: 'Finance', sp: 'School partner'};
+  const DRL = {as: 'Advancement Services', go: 'Gift officer', fin: 'Finance', sp: 'Campus partner'};
   const curDonor = () => { const b = $('#dplist [data-dn][aria-selected="true"]'); return b ? +b.dataset.dn : 0; };
   function renderRoleBar() {
     const el = document.getElementById('dpRole'); if (!el) return;
@@ -474,10 +491,11 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
       <div class="r" id="eoAxR" aria-live="polite"></div><div class="foot">Runs in your browser on synthetic data. No AI service is called. Policy and procedure answers come from the hub’s written procedures; a person reviews every action.</div>`;
     document.body.appendChild(btn); document.body.appendChild(pane);
     pane.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-eo-axaud]'); if (!a) return; $$('[data-eo-axaud]', pane).forEach(b => b.setAttribute('aria-pressed', b === a)); $('#eoAxChips').innerHTML = chips(a.dataset.eoAxaud); $('#eoAxR').innerHTML = ''; });
-    btn.onclick = () => { pane.classList.toggle('on'); $('#eoAxScope').textContent = '🔒 ' + (VIEW.k === 'dir' || VIEW.k === 'sav' ? 'Searching everything: oversight view.' : `Searching as ${VIEW.who || WHO[VIEW.k]}: their own assignments.`); if (pane.classList.contains('on')) setTimeout(() => $('#eoAxI').focus(), 50); };
+    btn.onclick = () => { pane.classList.toggle('on'); $('#eoAxScope').textContent = scopeLine(); if (pane.classList.contains('on')) setTimeout(() => $('#eoAxI').focus(), 50); };
   }
   function ax(q) {
-    const R = $('#eoAxR'); if (!R) return; if (window.EMPLUS) { const ta = EMPLUS.teamAnswer(q); if (ta) { R.innerHTML = ta; return; } const pa = EMPLUS.policyAnswer(q, 'staff'); if (pa) { R.innerHTML = pa; return; } } const s = q.toLowerCase(), open = m => !DONE.includes(m.st) && !['processed', 'confirmed'].includes(m.st), M = all().filter(m => sees(m) && open(m));
+    const R = $('#eoAxR'); if (!R) return; if (window.EMPLUS) { const ta = EMPLUS.teamAnswer(q); if (ta) { R.innerHTML = ta; return; } const pa = EMPLUS.policyAnswer(q, 'staff'); if (pa) { R.innerHTML = pa; return; } } const s = q.toLowerCase(), open = m => !DONE.includes(m.st) && !['processed', 'confirmed'].includes(m.st), M = all().filter(m => sees(m, ACT) && open(m));
+    if (!FULL.includes(ACT.k) && /receipting today|which gifts need|unreconciled|escalat|urgent|who is covering|cover today|record check/.test(s) && !(ACT.k === 'fin' && /unreconciled|close/.test(s))) { R.innerHTML = `<div class="cd">🔒 <b>Not available to ${E(ACTL(ACT))}.</b> This is Advancement Services’ internal queue. Ask the Director in Messages, or use the questions for your role.</div>`; return; }
     const cd = c => `<div class="cd">${c}</div>`;
     if (/receipt/.test(s)) { const w = PIPE.find(x => /Posted/.test(x[0])), r = PIPE.find(x => /receipt/i.test(x[0])), held = BATCH.filter(b => b[6] !== 'Posted'), docs = M.filter(m => isClient(m));
       R.innerHTML = `<h4>Receipts: the 2-business-day rule</h4>${cd(`<b>${(w[2] - r[2]).toLocaleString()}</b> posted gifts are waiting for a receipt this week (${w[2]} posted, ${r[2]} receipted).`)}${held.map(b => cd(`<b>${E(b[0])}</b> ${E(b[1])}: ${b[2]} gifts, ${H.usd(b[3])} · <b>${E(b[6])}</b> · ${E(b[4])}`)).join('')}${docs.length ? `<h4>Donor requests in progress</h4>${docs.map(m => cd(`<b>${E(m.subj)}</b> · ${E(LIFE_T[lifeOf(m)] || risk(m).t)} · ${E(m.id)}`)).join('')}` : ''}`; return; }
@@ -490,7 +508,8 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
       R.innerHTML = `<h4>Needs escalation</h4><p class="eo-note">The rule: a message at Answer today or later, a batch held past 2 business days, a pledge past due over 90 days, or a record issue blocking a mailing.</p>${hot.map(m => cd(`${chip(risk(m))} <b>${E(m.subj)}</b> · ${E(m.id)}`)).join('') || cd('No messages at risk.')}${held.map(b => cd(`<b>${E(b[0])}</b> ${E(b[1])} is held`)).join('')}${cd(`<b>${PLG[3][1]}</b> pledges past due over 90 days (${H.usd(PLG[3][2])})`)}${recs.map(([p, c]) => cd(`Record check: <b>${E(p.name)}</b>, ${E(c.n)}`)).join('')}`; return; }
     const sop = SOP.find(x => s.split(/\W+/).filter(w => w.length > 3).some(w => x[0].toLowerCase().includes(w)));
     if (sop && /how|process|procedure|steps|do i/.test(s)) { R.innerHTML = `<h4>${E(sop[0])}</h4><div class="cd">Owner: <b>${E(sop[1])}</b> · reviewed ${E(sop[2])}<ol>${sop[3].map(t => `<li>${E(stepT(t))}</li>`).join('')}</ol></div>`; return; }
-    const hits = DN.filter(p => s.split(/\s+/).some(w => w.length > 2 && p.name.toLowerCase().includes(w)));
+    const named = DN.filter(p => s.split(/\s+/).some(w => w.length > 2 && p.name.toLowerCase().includes(w))), hits = named.filter(p => canSee(p) !== 'none');
+    if (named.length && !hits.length) { R.innerHTML = `<div class="cd">🔒 No donor in <b>${E(ACTL(ACT))}</b>’s assignment matches. Records outside your role and assignment are not shown.</div>`; return; }
     if (hits.length) { R.innerHTML = `<h4>Donors</h4>${hits.map(p => cd(`<b>${E(p.name)}</b> · ${E(p.id)} · ${E(p.fr)}<br>${E(p.shows)}<br><button type="button" class="linkbtn" data-eo-axdn="${DNI(p.id)}">Open the donor profile</button>`)).join('')}`; return; }
     if (window.EMPLUS) { const sa = EMPLUS.scnAnswer(q); if (sa) { R.innerHTML = sa; return; } }
     R.innerHTML = cd(`No match for “${E(q)}”. Try a donor’s name, or one of the questions above.`);
@@ -544,7 +563,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
     const off = t.closest('[data-eo-off]'); if (off) { const [w, f] = off.dataset.eoOff.split('|'); LS.set(OK_, ooo().filter(o => !(o.who === w && o.from === f))); logEvent(`${w} back in office: tasks return`, '', 'Director'); renderAll(); return; }
     if (t.closest('[data-eo-oadd]')) { const w = val('eoOW'), f = val('eoOF'), to = val('eoOT'); if (!f || !to || to < f) return say('Choose a start and an end date.', 'eoCovMsg'); LS.set(OK_, ooo().concat([{who: w, from: f, to, why: val('eoOY')}])); logEvent(`${w} out ${nice(f)} to ${nice(to)}: tasks to ${backup()[w]}`, val('eoOY'), 'Director'); CD = f; renderAll(); say(`Added. From <b>${nice(f)}</b>, ${E(w)}’s tasks and messages go to <b>${E(backup()[w])}</b>.`, 'eoCovMsg'); return; }
     /* donor profile roles and record checks */
-    const dr = t.closest('[data-eo-dr]'); if (dr) { DR.k = dr.dataset.eoDr; LS.set(DRK, DR); return redrawDonor(); }
+    const dr = t.closest('[data-eo-dr]'); if (dr) { DR.k = dr.dataset.eoDr; LS.set(DRK, DR); setAct(DR.k === 'go' ? {k: 'go', who: DR.go} : DR.k === 'sp' ? {k: 'sp', who: DR.sp} : {k: DR.k}); return redrawDonor(); }
     const rs = t.closest('[data-eo-res]'); if (rs) return resForm(rs.dataset.eoRes);
     const ra = t.closest('[data-eo-rapply]'); if (ra) { const key = ra.dataset.eoRapply, [dn, name] = key.split('|'), p = DNP(dn), c = checksFor(p).find(x => x.key === key), v2 = val('eoRv'), ev = val('eoREv');
       if (!v2) return say('Enter the correction first.'); if (!ev) return say('Add the evidence: which source you checked and where the proof is kept.');
@@ -585,7 +604,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
     const ai = t.closest('[data-eo-ai]'); if (ai && CUR.id) return aiRun(ai.dataset.eoAi, get(CUR.id));
     if (t.closest('[data-eo-aiuse]')) { const r = $('#eoReply'), o = $('#eoAIOut'); if (r && o) { r.value = o.dataset.draft || ''; r.focus(); say('Draft placed in the reply box. Read it and change anything before you send.'); } return; }
     /* Team view */
-    const tvb = t.closest('[data-eo-tv]'); if (tvb) { const k = tvb.dataset.eoTv; TV = {k, who: k === 'go' ? 'MGO 1' : k === 'sp' ? SCHOOLS[0] : k === 'ag' ? 'Annual Giving' : ''}; LS.set(TK, TV); return renderTV(); }
+    const tvb = t.closest('[data-eo-tv]'); if (tvb) { const k = tvb.dataset.eoTv; TV = {k, who: k === 'go' ? 'MGO 1' : k === 'sp' ? SCHOOLS[0] : k === 'ag' ? 'Annual Giving' : ''}; LS.set(TK, TV); setAct(tvKey()); return renderTV(); }
     if (t.closest('[data-eo-ics]')) { const cal = CAL.filter(c => c[2].includes(TV.k)), stamp = '20261214T120000Z';
       const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Advancement Services work sample//EN'].concat(cal.flatMap((c, i) => ['BEGIN:VEVENT', `UID:em-${TV.k}-${i}@example.edu`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${c[0].replace(/-/g, '')}`, `SUMMARY:${c[1]}`, 'END:VEVENT']), ['END:VCALENDAR']).join('\r\n');
       return dl(`Advancement-dates-${TV.k}.ics`, ics, 'text/calendar'); }
@@ -594,13 +613,15 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
       say(`Sent as <b>${E(mm.id)}</b>. You can follow it under Messages.`, 'eoTRmsg'); return; }
     /* audit packet */
     if (t.closest('[data-eo-ap]')) { const n = val('eoAPn'); APL = packet(n === 'all' ? 'all' : +n); LS.set('em-audit-v1', {on: TODAY, n: APL.length, ok: APL.filter(x => x.status === 'Complete').length}); logEvent(`Audit packet built: ${APL.length} gifts`, '', 'Director'); renderAudit(APL); renderTeamOps(); return; }
+    if ((t.closest('[data-eo-apcsv]') || t.closest('[data-eo-apprint]')) && !['dir', 'sav', 'as', 'c', 'fin'].includes(ACT.k)) return H.openDlg(`<div class="eo-wrap"><h3 id="dlg-title">Export not available</h3><p>🔒 The audit packet carries gift-level detail. ${E(ACTL(ACT))} cannot export it.</p></div>`);
     if (t.closest('[data-eo-apcsv]') && APL) { const head = ['Donor', 'Record', 'Date', 'Amount', 'Type', 'Fund', 'Receipt', 'Documents', 'Reconciled in', 'Change history', 'Status'];
       return dl('Audit-packet-synthetic.csv', [head].concat(APL.map(x => [x.donor, x.id, x.date, x.amt, x.type, x.fund, x.rcpt, x.docs.join('; '), x.recon, x.hist.join('; '), x.status])).map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv'); }
     if (t.closest('[data-eo-apprint]') && APL) { const w = window.open('', '_blank'); if (!w) return; w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Audit packet (synthetic)</title><style>body{font:13px Cambria,Georgia,serif;margin:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:5px;text-align:left;vertical-align:top}h1{font-size:20px}</style></head><body><h1>Audit packet: ${APL.length} gifts, built ${nice(TODAY)}</h1><p>Work sample by Narissara Khomkhai. Synthetic data, not Emerson College records.</p><table><tr><th>Gift</th><th>Receipt</th><th>Documents</th><th>Reconciled in</th><th>Changes</th><th>Status</th></tr>${APL.map(x => `<tr><td>${E(x.donor)}<br>${E(x.date)} ${E(x.amt)} ${E(x.type)}</td><td>${E(x.rcpt)}</td><td>${x.docs.map(E).join('<br>')}</td><td>${E(x.recon)}</td><td>${E(x.hist.join('; ') || 'None')}</td><td>${E(x.status)}</td></tr>`).join('')}</table></body></html>`); w.document.close(); setTimeout(() => { try { w.print(); } catch (x) {} }, 400); return; }
     /* staff Ask */
     if (t.closest('[data-eo-axx]')) return $('#eoPane').classList.remove('on');
     const aq = t.closest('[data-eo-axq]'); if (aq) { $('#eoAxI').value = aq.dataset.eoAxq; return ax(aq.dataset.eoAxq); }
-    const ad = t.closest('[data-eo-axdn]'); if (ad) { $('#eoPane').classList.remove('on'); const mt = document.getElementById('m-donor'); if (mt) mt.click(); setTimeout(() => window.__EM_donor && window.__EM_donor(+ad.dataset.eoAxdn), 250); return; }
+    const ad = t.closest('[data-eo-axdn]'); if (ad) { const pp = DN[+ad.dataset.eoAxdn], cs = canSee(pp); if (cs === 'none') { H.openDlg(`<div class="eo-wrap"><h3 id="dlg-title">Not in your assignment</h3><p>🔒 ${E(ACTL(ACT))} cannot open this donor’s record.</p></div>`); return; }
+      DR = Object.assign(DR, ACT.k === 'go' ? {k: 'go', go: ACT.who} : ACT.k === 'sp' ? {k: 'sp', sp: ACT.who} : ACT.k === 'fin' ? {k: 'fin'} : {k: 'as'}); LS.set(DRK, DR); $('#eoPane').classList.remove('on'); const mt = document.getElementById('m-donor'); if (mt) mt.click(); setTimeout(() => window.__EM_donor && window.__EM_donor(+ad.dataset.eoAxdn), 250); return; }
   });
   document.addEventListener('submit', e => {
     if (e.target.matches('[data-eo-axf]')) { e.preventDefault(); return ax(val('eoAxI')); }
@@ -609,12 +630,12 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
   });
   document.addEventListener('change', e => {
     const t = e.target;
-    if (t.id === 'eoSV') { SV = {who: t.value}; LS.set(SK, SV); renderStaffWho(); renderStaffDay(); renderAuto(); return; }
+    if (t.id === 'eoSV') { SV = {who: t.value}; LS.set(SK, SV); setAct({k: 'c', who: t.value}); renderStaffWho(); renderStaffDay(); renderAuto(); return; }
     if (t.id === 'eoNAll') { NALL = t.checked; return renderAuto(); }
-    if (t.id === 'eoTVgo' || t.id === 'eoTVsp') { TV.who = t.value; LS.set(TK, TV); return renderTV(); }
-    if (t.id === 'eoViewer') { const x = VIEWERS[+t.value]; VIEW = {k: x[0], who: x[2]}; LS.set(VK, VIEW); renderMsgs(); return; }
-    if (t.id === 'eoDrGo') { DR.go = t.value; LS.set(DRK, DR); return redrawDonor(); }
-    if (t.id === 'eoDrSp') { DR.sp = t.value; LS.set(DRK, DR); return redrawDonor(); }
+    if (t.id === 'eoTVgo' || t.id === 'eoTVsp') { TV.who = t.value; LS.set(TK, TV); setAct(tvKey()); return renderTV(); }
+    if (t.id === 'eoViewer') { const x = VIEWERS[+t.value]; VIEW = {k: x[0], who: x[2]}; LS.set(VK, VIEW); setAct(VIEW); renderMsgs(); return; }
+    if (t.id === 'eoDrGo') { DR.go = t.value; LS.set(DRK, DR); setAct({k: 'go', who: DR.go}); return redrawDonor(); }
+    if (t.id === 'eoDrSp') { DR.sp = t.value; LS.set(DRK, DR); setAct({k: 'sp', who: DR.sp}); return redrawDonor(); }
     if (t.id === 'eoCD') { CD = t.value || TODAY; return renderCover(); }
     if (t.id === 'eoPrev') { $('#eoPrevOut').innerHTML = t.value === '' ? '' : preview(+t.value); return; }
     if (t.id === 'eoPF') { const n = $('#eoPFn'); if (n) n.textContent = t.files[0] ? t.files[0].name : 'No file chosen'; return; }
@@ -789,7 +810,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
   /* ---------- Team view ---------- */
   const TK = 'em-teamv-v1';
   let TV = LS.get(TK, {k: 'go', who: 'MGO 1'});
-  const TEAMS = [['go', 'Gift officers'], ['ag', 'Annual Giving'], ['fin', 'Finance'], ['sp', 'School partners']];
+  const TEAMS = [['go', 'Gift officers'], ['ag', 'Annual Giving'], ['fin', 'Finance'], ['sp', 'Campus partners']];
   const tvKey = () => TV.k === 'ag' ? {k: 'go', who: 'Annual Giving'} : {k: TV.k, who: TV.k === 'go' ? TV.who : TV.k === 'sp' ? TV.who : ''};
   const HEAR = {
     go: [['Weekly', 'Monday 10 a.m.', 'The weekly gift report: every gift to your portfolio, with anonymous donors marked'], ['Within 2 business days', 'Of each gift', 'The receipt goes to the donor; you are told of any leadership gift for a personal thank-you within 5 days'], ['Monthly', 'After the close', 'Pledge balances and payments due in the next 60 days for your donors'], ['As it happens', 'In Messages', 'Any change a donor sends that affects your donor, after it is processed']],
@@ -854,7 +875,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
   function renderAll() { renderMsgs(); renderCover(); renderAccess(); renderViews(); renderSop(); renderLib(); renderAudit(APL); if ($('#dp')) redrawDonor(); }
   addEventListener('em-ops', () => { renderMsgs(); renderAccess(); renderViews(); if (document.body.classList.contains('eo-portal')) { if (document.getElementById('eoPortal') && !$('#eoPortal input:focus,#eoPortal textarea:focus')) portal(); } });
   addEventListener('storage', e => { if (e.key && /^em-/.test(e.key)) { CACHE = null; renderAll(); } });
-  window.EMOPS = {renderAll: () => renderAll(), SOPKW, sopHTML: x => sopHTML(x), WHO, LS, TODAY, addD, nice, night, packet, sopAsk, LIB, REM, aiRun, covering, PRACTICE, afterDonor, all, get, add, risk, sees, owNow, outOn, taskCover, person, checksFor, openThread, ax, answer, FAQ, TYPE, forDonor, scan, workBetween, nthWorkday, setView: v => { VIEW = v; LS.set(VK, v); renderMsgs(); }, setRole: r => { DR = Object.assign(DR, r); LS.set(DRK, DR); redrawDonor(); }};
+  window.EMOPS = {canSee: (p, a) => canSee(p, a), act: () => ACT, setAct: a => setAct(a), actLabel: a => ACTL(a || ACT), SCHOOLS, renderAll: () => renderAll(), SOPKW, sopHTML: x => sopHTML(x), WHO, LS, TODAY, addD, nice, night, packet, sopAsk, LIB, REM, aiRun, covering, PRACTICE, afterDonor, all, get, add, risk, sees, owNow, outOn, taskCover, person, checksFor, openThread, ax, answer, FAQ, TYPE, forDonor, scan, workBetween, nthWorkday, setView: v => { VIEW = v; LS.set(VK, v); renderMsgs(); }, setRole: r => { DR = Object.assign(DR, r); LS.set(DRK, DR); redrawDonor(); }};
   if (PORTAL_DN) { portal(); return; }
   practiceBanner(); staffAsk(); renderAll();
 })();
