@@ -547,7 +547,7 @@
       $$(`.subnav[data-panel="donor"] button[data-sub="${k}"]`).forEach(b => { b.style.display = hide ? 'none' : ''; }); });
   }
   let ADS = 0; new MutationObserver(() => { clearTimeout(ADS); ADS = setTimeout(applyDonorScope, 30); }).observe(document.body, {childList: true, subtree: true});
-  addEventListener('em-act', () => { applyDonorScope(); renderSuite(); renderIntake(); renderPartners(); });
+  addEventListener('em-act', () => { applyDonorScope(); renderSuite(); renderIntake(); renderPartners(); renderTrace(); injectTrace(); });
   const ixBtn = document.getElementById('index-btn'); if (ixBtn) ixBtn.addEventListener('click', () => setTimeout(() => injectSearch(''), 0));
 
   /* =====================================================================
@@ -954,11 +954,13 @@
     ['In the School of the Arts weekly report and the FY27 total', 'Gift officer: thank-you and stewardship', 'Receipted', 'Reconciled'],
     ['Scholarship stewardship letter logged', 'None: complete', 'Receipted', 'Reconciled']];
   const tri = () => LS.get('em-trace-v1', 0);
+  /* the traced gift's donor is named only to roles assigned to that donor */
+  const trDn = () => { const p = (H.DN || []).find(d => d.name === TRG.dn); return !p || O.canSee(p) !== 'none' ? TRG.dn : 'a donor outside your assignment'; };
   const LEDGER0 = (H.FY27 || []).reduce((a, b) => a + b, 0), DEC0 = (H.FY27 || [])[H.CUR] || 0;
   const ledger = () => LEDGER0 + (tri() >= 3 ? TRG.amt : 0);
   const Mfmt = v => '$' + (v / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
   const trStatus = i => i >= 4 ? 'posted and receipted' : i >= 3 ? 'posted, receipt pending' : 'not posted yet';
-  function traceForPartner(name) { const i = tri(); if (name !== 'School of the Arts') return ''; return `<p class="ep-trl"><b>Live gift ${TRG.id}:</b> ${usd(TRG.amt)} from ${E(TRG.dn)} to scholarships · <b>${trStatus(i)}</b> · ${i >= 6 ? '<b>in this week’s report</b>' : i >= 3 ? 'in Monday’s report' : 'not in the report yet'}.</p>`; }
+  function traceForPartner(name) { const i = tri(); if (name !== 'School of the Arts') return ''; return `<p class="ep-trl"><b>Live gift ${TRG.id}:</b> ${usd(TRG.amt)} from ${E(trDn())} to scholarships · <b>${trStatus(i)}</b> · ${i >= 6 ? '<b>in this week’s report</b>' : i >= 3 ? 'in Monday’s report' : 'not in the report yet'}.</p>`; }
   function derived() {
     const R = TX.map(g => rule(Object.assign({ctl: g.type === 'stock' ? g.ctl : true}, g))), exc = R.filter(r => r.k !== 'auto').length, i = tri();
     const L = plgs(), past90 = L.filter(p => !p.cond && age(p) === 'p90p');
@@ -966,8 +968,8 @@
   }
   function renderTrace() {
     const el = $('#ep-trace'); if (!el) return; const i = tri(), d = derived(), d0 = TRD[i];
-    const rows = [['Donor profile', `${E(TRG.dn)}: ${usd(TRG.amt)} on Dec 14 to ${E(TRG.fund)} · <b>${trStatus(i)}</b>`, 'donor', 2], ['Staff view', `Next task: <b>${E(d0[1])}</b>`, 'staff', 0], ['Director view', `<b>${d.exc}</b> exceptions in tonight’s ${TX.length} gifts (${d.excPct}%), <b>${d.past90}</b> pledges past 90 days`, 'overview', 0], ['Finance', `December in Raiser’s Edge to date <b>${usd(d.dec)}</b> · reconciliation: <b>${E(d0[3])}</b>`, 'close', 0], ['Executive view', `FY27 to date <b>${usd(d.fy)}</b> (${Mfmt(d.fy)})${i >= 3 ? ', including this gift' : ''}; open messages <b>${d.msgs}</b>`, 'exec', 0], ['Campus partner report', `School of the Arts: ${i >= 6 ? '<b>in this week’s report</b>' : i >= 3 ? 'posted, in Monday’s report' : 'not in the report yet'}`, 'campus', 1]];
-    el.innerHTML = head('ops', 'One gift through every view', `Follow ${TRG.id}: ${usd(TRG.amt)} from ${E(TRG.dn)} to School of the Arts scholarships. Each step updates the donor profile, the Staff view, the Director’s numbers, Finance, the Executive view and the School’s report.`) +
+    const rows = [['Donor profile', `${E(trDn())}: ${usd(TRG.amt)} on Dec 14 to ${E(TRG.fund)} · <b>${trStatus(i)}</b>`, 'donor', 2], ['Staff view', `Next task: <b>${E(d0[1])}</b>`, 'staff', 0], ['Director view', `<b>${d.exc}</b> exceptions in tonight’s ${TX.length} gifts (${d.excPct}%), <b>${d.past90}</b> pledges past 90 days`, 'overview', 0], ['Finance', `December in Raiser’s Edge to date <b>${usd(d.dec)}</b> · reconciliation: <b>${E(d0[3])}</b>`, 'close', 0], ['Executive view', `FY27 to date <b>${usd(d.fy)}</b> (${Mfmt(d.fy)})${i >= 3 ? ', including this gift' : ''}; open messages <b>${d.msgs}</b>`, 'exec', 0], ['Campus partner report', `School of the Arts: ${i >= 6 ? '<b>in this week’s report</b>' : i >= 3 ? 'posted, in Monday’s report' : 'not in the report yet'}`, 'campus', 1]];
+    el.innerHTML = head('ops', 'One gift through every view', `Follow ${TRG.id}: ${usd(TRG.amt)} from ${E(trDn())} to School of the Arts scholarships. Each step updates the donor profile, the Staff view, the Director’s numbers, Finance, the Executive view and the School’s report.`) +
       `<ol class="ep-trs">${TRS.map((t, k) => `<li class="${k < i ? 'done' : k === i ? 'now' : ''}"><span>${k < i ? '✓' : k + 1}</span><b>${t}</b></li>`).join('')}</ol>
       <div class="eo-acts"><button type="button" class="eo-btn" data-ep-trn ${i >= TRS.length - 1 ? 'disabled' : ''}>Move to ${E(TRS[Math.min(i + 1, TRS.length - 1)])}</button><button type="button" class="eo-btn ghost" data-ep-trr>Start over</button><span class="eo-note">Now: <b>${E(TRS[i])}</b> · ${E(d0[0])}</span></div>
       <div class="scroll"><table class="eo-tbl"><thead><tr><th>View</th><th>What it shows now</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td><td><button type="button" class="linkbtn" data-go="${r[2]}" data-sub="${r[3]}">Open</button></td></tr>`).join('')}</tbody></table></div>
@@ -979,7 +981,7 @@
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (n.nodeValue.includes(from) && !(n.parentElement && n.parentElement.closest('#epTrExec, #ep-trace'))) n.nodeValue = n.nodeValue.split(from).join(to); } LEDSHOWN = v; }
   function injectTrace() {
     const i = tri(), tag = (id, html, target, where) => { let n = document.getElementById(id); const t = typeof target === 'string' ? document.getElementById(target) : target; if (!t) return; if (!n) { n = document.createElement('div'); n.id = id; n.className = 'ep-trl'; t[where || 'prepend'](n); } n.innerHTML = html; };
-    const st = `<b>Live gift ${TRG.id}</b> · ${usd(TRG.amt)} from ${E(TRG.dn)} · stage <b>${E(TRS[i])}</b>`;
+    const st = `<b>Live gift ${TRG.id}</b> · ${usd(TRG.amt)} from ${E(trDn())} · stage <b>${E(TRS[i])}</b>`;
     if (['dir', 'sav', 'as', 'c'].includes(O.act().k)) tag('epTrStaff', `${st} · next: <b>${E(TRD[i][1])}</b>`, 'st-day');
     const dd = derived(); tag('epTrClose', `${st} · December in Raiser’s Edge to date <b>${usd(dd.dec)}</b> · reconciliation: <b>${E(TRD[i][3])}</b>`, document.querySelector('#close .card'), 'prepend');
     const dp = document.getElementById('dp'); if (dp && !/Not in your assignment/.test(dp.textContent.slice(0, 200)) && /Priya Raman/.test((dp.querySelector('h2, h3') || {}).textContent || dp.textContent.slice(0, 400))) tag('epTrDonor', `${st} · gift history: ${usd(TRG.amt)} on 12/14/26 to ${E(TRG.fund)}, <b>${trStatus(i)}</b>`, dp, 'prepend');
