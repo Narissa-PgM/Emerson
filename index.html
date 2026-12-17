@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap">
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Work sample by Narissara Khomkhai for the Director, Advancement Services role at Emerson College Institutional Advancement. An advancement services operations hub with explainable forecasts, using synthetic data.">
 <link rel="icon" href="data:,">
@@ -2708,13 +2710,21 @@ function openSubindex(pid) {
 /* keep the whole sub-index on screen: two columns for long lists, and never past the bottom edge */
 function placeSub(r) {
  const n = subindex.querySelectorAll('button').length, top = r.bottom + 6, room = innerHeight - top - 12;
- const two = innerWidth >= 760 && n > 6 && n * 36 + 40 > room;
+ const up = room < 260 && r.top - 18 > room, avail = up ? r.top - 18 : room;
+ const two = innerWidth >= 760 && n > 6 && n * 36 + 40 > avail;
  subindex.classList.toggle('two', two);
  const w = two ? Math.min(620, innerWidth - 32) : Math.min(340, innerWidth - 32);
  subindex.style.width = w + 'px';
  subindex.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + 'px';
- subindex.style.top = top + 'px';
- subindex.style.maxHeight = Math.max(180, room) + 'px';
+ const above = r.top - 18;
+ if (up) {   /* not enough room below: open upward */
+  subindex.style.maxHeight = above + 'px';
+  const h = Math.min(subindex.scrollHeight, above);
+  subindex.style.top = Math.max(12, r.top - 6 - h) + 'px';
+ } else {
+  subindex.style.top = top + 'px';
+  subindex.style.maxHeight = Math.max(120, room) + 'px';
+ }
 }
 $$('.tab').forEach(tab => {
  tab.setAttribute('aria-haspopup', 'true');
@@ -3324,7 +3334,150 @@ try { if (window.top !== window.self) $$('.cp-link').forEach(a => { a.hidden = t
 })();
 
 </script>
-<script src="em-ops.js?v=2026-12-16-r10"></script>
-<script src="em-plus.js?v=2026-12-16-r10"></script>
+<script src="em-ops.js?v=2026-12-16-r11"></script>
+<script src="em-plus.js?v=2026-12-16-r11"></script>
+<style id="em-brand">
+/* ===== Emerson brand layer =====
+   Colors from Emerson's Brand Resource Center (core: Emerson Purple #5F249F, Midnight Purple #331467, Taupe #F4EDD9;
+   secondary used sparingly: Emerson Gold #FFB81C, Bright Purple #9B55FF, Bright Teal #22A0A0, Vermilion #E8321F).
+   Type: Emerson's open-source alternatives, Bebas Neue (display), Libre Caslon Text (headings), Inter (labels); Cambria for reading text. */
+:root{
+ --em-purple:#5F249F;--em-midnight:#331467;--em-taupe:#F4EDD9;--em-gold:#FFB81C;--em-bright:#9B55FF;
+ --bg:#ffffff;--paper:#ffffff;--ink:#1c1622;--muted:#5a5266;--line:#e6e0d4;--soft:#f8f5ee;
+ --accent:#5F249F;--accent-dk:#331467;--pale:#f1eaf9;
+ --gold:#8a5a00;--gold-pale:#fdf3dc;--green:#11706f;--green-pale:#e2f3f2;--red:#b8281a;--red-pale:#fde9e6;
+ --display:"Bebas Neue","Oswald","Arial Narrow",Impact,sans-serif;
+ --head:"Libre Caslon Text",Cambria,Georgia,serif;
+ --ui:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+ --radius:10px;
+}
+body{background:var(--bg);font-size:16px}
+::selection{background:#e4d4fb}
+:focus-visible{outline:3px solid var(--em-bright);outline-offset:2px}
+
+/* --- header: the stage --- */
+.head{background:var(--em-midnight);color:#fff;border:0;position:relative;overflow:hidden}
+.head::after{content:"";position:absolute;right:-120px;top:-160px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(155,85,255,.28),rgba(155,85,255,0) 68%);pointer-events:none}
+.head .wrap{padding:34px 0 30px;align-items:end;position:relative;z-index:1}
+.head .eyebrow{font:600 13.5px/1.4 var(--ui);letter-spacing:.01em;text-transform:none;color:#d9c6ff}
+.head h1{font:400 clamp(44px,6.2vw,76px)/.92 var(--display);letter-spacing:.01em;text-transform:uppercase;margin:12px 0 16px;color:#fff;display:inline-block;padding-bottom:10px;border-bottom:5px solid var(--em-gold)}
+.head .for{color:rgba(255,255,255,.86);font-size:16.5px;max-width:78ch}
+.head .for b{color:#fff}
+.asof{font:600 12.5px var(--ui);letter-spacing:.02em;text-transform:none;color:var(--em-gold);border:1px solid rgba(255,184,28,.6);border-radius:999px;padding:3px 11px;margin-top:14px}
+.head .who{color:#fff;font-family:var(--ui);font-size:14px}
+.head .who strong{font:400 26px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;margin-bottom:6px}
+.head .who a{color:#e4d4ff;text-underline-offset:3px}
+.head .who a:hover{color:#fff}
+
+/* --- suite row --- */
+#ep-suite{background:#fff;border-bottom:1px solid var(--line)}
+.ep-sr{padding-top:12px!important;padding-bottom:12px!important;gap:8px!important}
+.ep-srl{font:700 12.5px var(--ui)!important;color:var(--muted)!important;align-self:center}
+.ep-sr>button{background:#fff!important;border:1px solid var(--line)!important;border-left:3px solid var(--em-purple)!important;border-radius:8px!important;padding:7px 12px!important;transition:border-color .15s,box-shadow .15s}
+.ep-sr>button:hover{border-color:var(--em-purple)!important;box-shadow:0 2px 0 var(--em-purple)}
+.ep-sr>button b{font:600 14px var(--ui)!important;color:var(--em-midnight)}
+.ep-sr>button small{font:12px var(--ui)!important}
+.ep-sq input{font:15px var(--ui);border-radius:999px!important;border:1.5px solid var(--em-purple)!important;padding:8px 14px!important}
+.ep-sq button{font:600 14px var(--ui);border-radius:999px!important;background:var(--em-purple)!important;border:0!important;padding:8px 16px!important;color:#fff!important}
+.ep-act{font-family:var(--ui)!important;background:var(--em-taupe)!important;color:var(--ink)}
+.ep-act button{border-color:var(--em-purple)!important;color:var(--em-purple)!important;font-family:var(--ui)!important}
+
+/* --- navigation: main views on the dark band, areas on white --- */
+.tabs{background:#fff;border-bottom:1px solid var(--line);box-shadow:0 6px 14px -12px rgba(51,20,103,.45)}
+.tabs .mains{background:var(--em-midnight);box-shadow:0 0 0 100vmax var(--em-midnight);clip-path:inset(0 -100vmax);padding-top:10px;gap:4px}
+.mtab{font:600 15.5px var(--ui);color:rgba(255,255,255,.78);border:0;border-radius:10px 10px 0 0;padding:12px 22px 13px}
+.mtab:hover{color:#fff;background:rgba(255,255,255,.08)}
+.mtab[aria-selected=true]{background:#fff;color:var(--em-midnight);box-shadow:inset 0 4px 0 var(--em-gold)}
+.mtab[aria-expanded=true]:not([aria-selected=true]){color:#fff}
+.tab{font:600 14px var(--ui);color:var(--muted)}
+.tab:hover{color:var(--em-midnight)}
+.tab[aria-selected=true]{color:var(--em-midnight);border-bottom-color:var(--em-purple)}
+.tab .gn{background:var(--pale);color:var(--em-purple);font:700 11.5px var(--ui)}
+.tab[aria-selected=true] .gn{background:var(--em-purple)}
+.subbar{background:var(--soft);border-top:1px solid var(--line)}
+.subnav button{font:500 13.5px var(--ui);border-radius:999px;background:#fff}
+.subnav button[aria-selected=true]{background:var(--em-purple);border-color:var(--em-purple)}
+.sublab{font:700 12.5px var(--ui)!important;letter-spacing:.01em!important;text-transform:none!important;color:var(--em-purple)!important}
+.index-btn{font:600 13.5px var(--ui);border-radius:999px;border-color:var(--em-purple);color:var(--em-purple);padding:7px 14px}
+.index-btn:hover{background:var(--em-purple);color:#fff}
+.subindex{border-top:4px solid var(--em-gold);border-radius:0 0 10px 10px;font-family:var(--ui)}
+.subindex .dh{font:700 12px var(--ui);letter-spacing:.02em;text-transform:none;color:var(--em-purple)}
+.subindex button{font-family:var(--ui)}
+
+/* --- page headings --- */
+.panel{padding-top:34px}
+.ph{margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.ph h2{font:700 clamp(25px,2.5vw,32px)/1.18 var(--head);color:var(--em-midnight);letter-spacing:-.005em}
+.ph>p{font-size:15px}
+.eyebrow{font:700 13px var(--ui);letter-spacing:.01em;text-transform:none;color:var(--em-purple);display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:18px;height:3px;background:var(--em-purple);border-radius:2px;flex:none}
+.head .eyebrow::before{background:var(--em-gold)}
+h3{font-family:var(--head);color:var(--em-midnight)}
+.card h3{font-size:18px}
+.h4{font-family:var(--head)}
+
+/* --- surfaces --- */
+.card{border-color:var(--line);border-radius:var(--radius)}
+.callout{border-radius:var(--radius);background:var(--gold-pale);border-left-color:var(--em-gold)}
+.callout>.ic{color:var(--gold)}
+.exhero{border-left:0!important;position:relative;background:linear-gradient(90deg,var(--pale),#fff 46%)}
+.exhero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--em-purple);border-radius:var(--radius) 0 0 var(--radius)}
+
+/* --- numbers: Emerson's stat tiles (taupe, big condensed figure, purple rule) --- */
+.xtile{background:var(--em-taupe);border:0;border-radius:var(--radius);padding:16px 16px 14px}
+.xtile:hover{box-shadow:0 0 0 2px var(--em-purple)}
+.xtile strong{font:400 46px/.95 var(--display);letter-spacing:.01em;color:var(--em-midnight);padding-bottom:8px;border-bottom:2px solid var(--em-purple);align-self:flex-start;min-width:56%}
+.xtile.warn strong{color:#8a3a00;border-bottom-color:#e8321f}
+.xtile small{font-family:var(--ui);font-size:12.5px}
+.eo-tiles>div{background:var(--em-taupe)!important;border:0!important;border-radius:var(--radius)}
+.eo-tiles b{font:400 38px/1 var(--display)!important;color:var(--em-midnight)}
+.eo-st{background:var(--em-taupe)!important;border:0!important;border-radius:var(--radius)!important}
+.eo-st:hover,.eo-st:focus-visible{box-shadow:0 0 0 2px var(--em-purple)}
+.eo-st>b{font:400 36px/1 var(--display)!important;color:var(--em-midnight);letter-spacing:.01em}
+.eo-st .l{font-family:var(--ui)!important;font-weight:600;color:var(--ink)!important}
+.eo-st small{font-family:var(--ui)}
+
+.kpi{background:var(--em-taupe);border:0;border-radius:var(--radius);padding:14px 14px 12px}.kpi:hover{box-shadow:0 0 0 2px var(--em-purple)}
+.kpi strong{font:400 40px/.95 var(--display);letter-spacing:.01em;color:var(--em-midnight);display:inline-block;padding-bottom:6px;border-bottom:2px solid var(--em-purple);margin-bottom:6px}
+.kpi.warn strong{color:#8a3a00;border-bottom-color:#e8321f}.kpi span{font:600 13.5px var(--ui)}.kpi small{font-family:var(--ui)}
+.tk b{font:700 12.5px var(--ui)!important;letter-spacing:.01em!important;text-transform:none!important}
+/* small labels: Emerson's indexical sans, sentence case */
+.area-duty .cap,.area-head,.area-swot .lab,.area-swot h4,.chg b,.col h4,.colhead,.cp-eyebrow,.cyc b,.dl b,.dwait i,.ev-report .etag,.ev-step b,.gqbox b,.mr-ctl dt,.plsched li small,.pm-meta b,.proof b,.q4dl dt,.rung b,.steps small,.urg{font-family:var(--ui)!important;text-transform:none!important;letter-spacing:.01em!important}
+/* --- buttons and controls: Emerson's outlined pills --- */
+.eo-btn,.btn2,.enlbtn,.linkbtn.pill{font-family:var(--ui)!important}
+.eo-btn{border-radius:999px!important}
+.enlbtn{border-radius:999px;border-color:var(--em-purple);font-family:var(--ui)}
+.enlbtn:hover{background:var(--em-purple);color:#fff}
+button,select,input,textarea{accent-color:var(--em-purple)}
+
+/* --- tables --- */
+.tbl thead th,.eo-tbl thead th{font:700 12.5px var(--ui);letter-spacing:.01em;text-transform:none;color:var(--em-midnight);background:var(--soft)}
+.tbl tbody tr:hover td,.tbl tbody tr:hover th{background:#fbf9f4}
+
+/* --- dialog --- */
+dialog{border:0;border-top:6px solid var(--em-purple);border-radius:14px;box-shadow:0 30px 70px -20px rgba(51,20,103,.55)}
+dialog::backdrop{background:rgba(29,12,58,.55);backdrop-filter:blur(2px)}
+dialog .close{font-family:var(--ui);border-radius:999px}
+#dlg-title{font-family:var(--head);color:var(--em-midnight)}
+
+/* --- floating helper --- */
+#eoAx{background:var(--em-midnight)!important;font-family:var(--ui)!important;box-shadow:0 10px 24px -8px rgba(51,20,103,.6)!important;border:2px solid var(--em-gold)!important}
+
+/* --- footer --- */
+.foot button,.foot .linkbtn{color:#e4d4ff!important;font-family:var(--ui)}.foot button:hover{color:#fff!important}
+.xt-h{font-family:var(--ui);font-size:13px;color:var(--ink);font-weight:600}
+#epTrExec{margin:12px 0}
+.foot{background:var(--em-midnight);color:rgba(255,255,255,.82);border:0;margin-top:48px;padding:26px 0 34px}
+.foot a{color:#e4d4ff}.foot b{color:#fff}
+
+@media(max-width:700px){
+ .head .wrap{padding:24px 0 22px}
+ .head h1{font-size:46px}
+ .head .who{text-align:left}
+ .mtab{padding:10px 14px 11px;font-size:14.5px}
+ .xtile strong{font-size:38px}
+}
+@media (prefers-reduced-motion:reduce){.ep-sr>button{transition:none}}
+</style>
 </body>
 </html>

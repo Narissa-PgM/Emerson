@@ -15,6 +15,10 @@ Live page: https://narissa-pgm.github.io/Emerson/
 
 No build step and no server code: GitHub Pages serves the files as they are.
 
+## Design
+
+The look follows Emerson’s published brand palette (Emerson Purple #5F249F, Midnight Purple #331467, Taupe #F4EDD9, Emerson Gold #FFB81C as an accent) and the open-source alternatives Emerson lists for its typefaces: Bebas Neue for the title and figures, Libre Caslon Text for headings and Inter for labels, with Cambria for reading text. Fonts load from Google Fonts; without them the page falls back to system fonts. The brand layer is the `em-brand` style block at the end of `index.html`.
+
 ## Deploying an update
 
 1. Upload the changed files to the `main` branch.
