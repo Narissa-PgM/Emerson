@@ -2,6 +2,44 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* Rolling sample clock. The synthetic story starts Mon, Dec 14, 2026. "Today" follows the real date in Eastern Time,
+   moved back to the last working day on weekends and holidays, from Dec 14 to Dec 30, 2026 (the story ends before year-end).
+   Recent activity moves forward by the same number of working days, so every risk flag and "days left" stays the same.
+   Fixed facts (Dec 31, holidays, closes, policy dates, Giving Day) never move. Add ?asof=YYYY-MM-DD to pin a date. */
+window.__SIM = (() => {
+  const BASE = '2026-12-14', MAXD = '2026-12-30', HOL = ['2026-10-12', '2026-11-11', '2026-11-26', '2026-12-25', '2027-01-01', '2027-01-18', '2027-02-15'];
+  const P = d => new Date(d + 'T12:00:00Z'), ISO = x => x.toISOString().slice(0, 10), add = (d, n) => { const x = P(d); x.setUTCDate(x.getUTCDate() + n); return ISO(x); };
+  const work = d => { const w = P(d).getUTCDay(); return w !== 0 && w !== 6 && !HOL.includes(d); };
+  let real = BASE; try { const f = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(new Date()), g = k => f.find(p => p.type === k).value; real = `${g('year')}-${g('month')}-${g('day')}`; } catch (x) {}
+  try { const q = new URLSearchParams(location.search).get('asof'); if (/^\d{4}-\d\d-\d\d$/.test(q || '')) real = q; } catch (x) {}
+  let sd = real < BASE ? BASE : real > MAXD ? MAXD : real; while (!work(sd) && sd > BASE) sd = add(sd, -1);
+  let n = 0; for (let d = BASE; d < sd;) { d = add(d, 1); if (work(d)) n++; }
+  const cal = Math.round((P(sd) - P(BASE)) / 864e5);
+  const shD = d => { if (!n) return d; if (!work(d)) return add(d, cal); let x = d, k = 0; while (k < n) { x = add(x, 1); if (work(x)) k++; } return x; };
+  const sh = (v, cap) => { if (!v) return v; const s = String(v), d = s.slice(0, 10), t = s.slice(10); let r = shD(d); if (cap && r > cap) r = cap; if (cap && d >= BASE && r < sd) r = sd; return r + t; };
+  const monday = (() => { let x = sd; while (P(x).getUTCDay() !== 1) x = add(x, -1); return x; })(), fri = add(monday, -3), yday = add(sd, -1);
+  const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const fmt = (d, f) => { const x = P(d), m = x.getUTCMonth(), dd = x.getUTCDate(), y = x.getUTCFullYear(), w = WD[x.getUTCDay()];
+    return ({iso: d, md: `${m + 1}/${dd}`, mdy: `${m + 1}/${dd}/${y}`, mdyy: `${m + 1}/${dd}/${String(y).slice(2)}`, mon: `${MO[m]} ${dd}`, monY: `${MO[m]} ${dd}, ${y}`, month: `${MONTH[m]} ${dd}`, full: `${MONTH[m]} ${dd}, ${y}`,
+      wmon: `${w}, ${MO[m]} ${dd}`, wmd: `${w} ${m + 1}/${dd}`, wmdy: `${w} ${m + 1}/${dd}/${y}`, wfull: `${w}, ${MONTH[m]} ${dd}, ${y}`})[f] || d; };
+  const val = (a, cap) => a === 'T' ? sd : a === 'Y' ? yday : a === 'W' ? monday : a === 'WF' ? fri : sh(a, cap);
+  const TK = /⟦([A-Z]{1,2}|\d{4}-\d\d-\d\d)\|([a-zA-Z]+)(?:\|(\d{4}-\d\d-\d\d))?⟧/g;
+  const fill = s => String(s).replace(TK, (m, a, f, cap) => fmt(val(a, cap), f));
+  const deep = o => { if (typeof o === 'string') return o.includes('⟦') ? fill(o) : o; if (Array.isArray(o)) { o.forEach((v, i) => { o[i] = deep(v); }); return o; } if (o && typeof o === 'object' && Object.getPrototypeOf(o) === Object.prototype) { Object.keys(o).forEach(k => { o[k] = deep(o[k]); }); } return o; };
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { if (root.nodeValue.includes('⟦')) { root.nodeValue = fill(root.nodeValue); } return; }
+    if (root.nodeType !== 1 || root.tagName === 'SCRIPT' || root.tagName === 'STYLE') return;
+    ['aria-label', 'title', 'placeholder', 'value'].forEach(a => { const v = root.getAttribute && root.getAttribute(a); if (v && v.includes('⟦')) root.setAttribute(a, fill(v)); });
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT); let x;
+    while ((x = w.nextNode())) { if (x.nodeType === 3) { if (x.nodeValue.includes('⟦')) x.nodeValue = fill(x.nodeValue); } else ['aria-label', 'title'].forEach(a => { const v = x.getAttribute(a); if (v && v.includes('⟦')) x.setAttribute(a, fill(v)); }); }
+  }
+  function watch() { walk(document.body); new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') { if (m.target.nodeValue.includes('⟦')) m.target.nodeValue = fill(m.target.nodeValue); } else m.addedNodes.forEach(walk); })).observe(document.body, {childList: true, subtree: true, characterData: true}); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+  return {BASE, sd, n, cal, sh, fmt, fill, deep, monday, fri, yday, pinned: real !== sd || /asof=/.test(location.search), label: fmt(sd, 'wfull')};
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap">
@@ -909,7 +947,7 @@ main.wrap.fading,#dp.fading{opacity:0}
   <p class="eyebrow">Work sample · Director, Advancement Services, Emerson College</p>
   <h1>Advancement Services Operations Hub</h1>
   <p class="for">Every gift from receipt to the General Ledger, in five views: the <b>Executive view</b> for the Senior Associate Vice President, with the Board reports, <b>Director view</b> for the Director, the <b>Staff view</b> for the Gifts &amp; Data Coordinators, with a procedures helper for covering and new hires, the <b>Team view</b> for gift officers, Annual Giving, Finance and the Schools, and the <b>Donor profile</b>, shown the way each role is allowed to see it.</p>
-  <span class="asof">Synthetic data · as of December 14, 2026</span>
+  <span class="asof">Synthetic data · as of ⟦T|full⟧</span>
  </div>
  <div class="who"><strong>Narissara Khomkhai</strong><a href="mailto:Narissa.K9@proton.me">Narissa.K9@proton.me</a><br><a href="career-profile.html" class="cp-link" aria-haspopup="dialog">Career profile ↗</a></div>
 </div></header>
@@ -949,7 +987,7 @@ main.wrap.fading,#dp.fading{opacity:0}
  <div class="card mt" id="ex-board"></div>
  <div class="card mt" id="ex-rhythm"></div>
  <div class="g12 mt"><div class="card" id="ex-risk"></div><div class="card" id="ex-2030"></div></div>
- <p class="note mt">Synthetic data, as of December 14, 2026. The figures match the rest of the hub.</p>
+ <p class="note mt">Synthetic data, as of ⟦T|full⟧. The figures match the rest of the hub.</p>
 </section>
 
 <!-- ================= DONOR PROFILE ================= -->
@@ -1292,7 +1330,7 @@ main.wrap.fading,#dp.fading{opacity:0}
  </div>
  <div class="card mt">
   <h3>LYBUNT and SYBUNT: who to bring back this year</h3>
-  <p class="sub"><b>LYBUNT</b>: gave <b>L</b>ast <b>Y</b>ear (FY26) <b>B</b>ut <b>U</b>nfortunately <b>N</b>ot <b>T</b>his year (FY27) yet. <b>SYBUNT</b>: gave <b>S</b>ome <b>Y</b>ear before FY26, but not FY26 and not yet FY27. Counts as of <b>Mon, Dec 14</b>, from the same synthetic donor file as the donor flow.</p>
+  <p class="sub"><b>LYBUNT</b>: gave <b>L</b>ast <b>Y</b>ear (FY26) <b>B</b>ut <b>U</b>nfortunately <b>N</b>ot <b>T</b>his year (FY27) yet. <b>SYBUNT</b>: gave <b>S</b>ome <b>Y</b>ear before FY26, but not FY26 and not yet FY27. Counts as of <b>⟦T|wmon⟧</b>, from the same synthetic donor file as the donor flow.</p>
   <div id="lysy"></div>
   <h4 class="h4 mt">Which LYBUNT donors are most likely to give again this year</h4>
   <p class="sub">Ranked by an explainable renewal score. Select a donor for the reasons and the suggested next step.</p>
@@ -1389,7 +1427,7 @@ main.wrap.fading,#dp.fading{opacity:0}
    </tbody>
   </table></div>
   <h3 class="mt">Portfolio at a glance</h3>
-  <p class="sub">Status as of December 14, 2026. The year-end peak and close outrank every project date.</p>
+  <p class="sub">Status as of ⟦T|full⟧. The year-end peak and close outrank every project date.</p>
   <div class="scroll"><table class="tbl pm-table">
    <thead><tr><th>Project</th><th>Sponsor / lead</th><th>Phase</th><th>Status</th><th>Next gate</th><th>Benefit</th></tr></thead>
    <tbody>
@@ -1749,7 +1787,7 @@ main.wrap.fading,#dp.fading{opacity:0}
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const TODAY = new Date('2026-12-14T12:00:00');
+const TODAY = new Date((window.__SIM ? __SIM.sd : '2026-12-14') + 'T12:00:00'), DATA = new Date('2026-12-14T12:00:00');   /* TODAY moves with the sample clock; DATA keeps the FY27 dollar snapshot and its pace math */
 const DAY = 864e5;
 const d = s => new Date(s + 'T12:00:00');
 const iso = x => new Date(x).toISOString().slice(0, 10);
@@ -1791,7 +1829,7 @@ const WKPLAN = {
  4:'Thanksgiving week. Calendar year-end appeal lands in mailboxes. Clear all open batches by Wednesday.',
  5:'Giving Tuesday, December 1: 1,180 donors and $418,600, all balanced to the GiveCampus settlement the same day. One coordinator stayed on online gifts.',
  6:'Normal week. Pre-print receipt stock and confirm the December receipt template with Finance.',
- 7:'Temporary entry help started December 14: two staff, checks only, 35 hours a week each. Coordinators verify, never the person who entered.',
+ 7:'Temporary entry help started ⟦T|month⟧: two staff, checks only, 35 hours a week each. Coordinators verify, never the person who entered.',
  8:'Holiday week. Lockbox deposits still arrive. A rota covers December 24 to 31 with a daily receipt run.',
  9:'Peak week. Mailed checks with a December postmark keep a 2026 gift date. Wires and stock transfers are dated when Emerson gains control.',
  10:'Second peak as late mail arrives. Calendar year-end summary to leadership by January 15.',
@@ -1959,7 +1997,7 @@ $('#sops').innerHTML = SOP.map((p, i) => `<tr class="rowbtn" data-open="sop:${i}
 
 /* ================= QUALITY ================= */
 const HEALTH = [['Preferred address valid',95.6,95],['Email deliverable',89.4,90],['Deceased check within 90 days',100,100],['Alumni class year present',99.1,99],['Solicit codes present',97.8,98],['Constituent code present',99.6,99.5],['Employer present, for matching gifts',62.0,65]];
-$('#health').innerHTML = HEALTH.map(h => `<div class="gauge" style="grid-template-columns:200px 1fr 54px"><span>${h[0]}</span><div class="t" style="position:relative"><i style="width:${h[1]}%;background:${h[1] >= h[2] ? 'var(--green)' : 'var(--amber)'}"></i><u style="position:absolute;top:-3px;bottom:-3px;left:${h[2]}%;border-left:2px dashed var(--ink)"></u></div><b>${h[1]}%</b></div>`).join('') + '<p class="note"><b>So what:</b> the NCOA run on 12/1 brought addresses back above target. Email is still under target, and the bounce clean-up finishes by 12/18, before the last appeal email.</p>';
+$('#health').innerHTML = HEALTH.map(h => `<div class="gauge" style="grid-template-columns:200px 1fr 54px"><span>${h[0]}</span><div class="t" style="position:relative"><i style="width:${h[1]}%;background:${h[1] >= h[2] ? 'var(--green)' : 'var(--amber)'}"></i><u style="position:absolute;top:-3px;bottom:-3px;left:${h[2]}%;border-left:2px dashed var(--ink)"></u></div><b>${h[1]}%</b></div>`).join('') + '<p class="note"><b>So what:</b> the NCOA run on 12/1 brought addresses back above target. Email is still under target, and the bounce clean-up finishes by ⟦2026-12-18|md|2026-12-23⟧, before the last appeal email.</p>';
 
 (function pareto() {
  const E = [['Wrong fund',14],['Missing soft credit',9],['Wrong gift date',6],['Receipt template',4],['Address not updated',3],['Tribute missing',2]], tot = E.reduce((a, e) => a + e[1], 0);
@@ -2014,8 +2052,8 @@ const FY26 = [1.10,0.90,1.30,1.80,1.90,5.20,1.40,1.20,2.60,1.50,2.30,3.40].map(v
 const FY27 = [1204310,1012775,1398420,2041880,1986540,2486300];
 const GOAL = 25.5e6;
 const MON = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
-const CUR = FY27.length - 1, XNOW = CUR - 1 + TODAY.getDate() / new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 0).getDate();
-const SIM = (() => { const r = rng(2027), out = [], N = 2000, dim = new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 0).getDate(), novRest = FY26[CUR] * ((dim - TODAY.getDate()) / dim);
+const CUR = FY27.length - 1, XNOW = CUR - 1 + DATA.getDate() / new Date(DATA.getFullYear(), DATA.getMonth() + 1, 0).getDate();
+const SIM = (() => { const r = rng(2027), out = [], N = 2000, dim = new Date(DATA.getFullYear(), DATA.getMonth() + 1, 0).getDate(), novRest = FY26[CUR] * ((dim - DATA.getDate()) / dim);
  const gauss = () => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
  const paths = [];
  for (let k = 0; k < N; k++) { const F = 1.05 + .07 * gauss(); let c = FY27.reduce((a, b) => a + b, 0) + novRest * F * Math.exp(.12 * gauss() - .0072); const p = [c];
@@ -2027,7 +2065,7 @@ const SIM = (() => { const r = rng(2027), out = [], N = 2000, dim = new Date(TOD
  const Wd = 1100, H = 380, L = 60, B = 30, T = 22, X = i => L + 24 + i * ((Wd - L - 60) / 11), Y = v => T + (1 - v / 30e6) * (H - T - B);
  const cum = a => a.reduce((o, v, i) => (o.push((o[i - 1] || 0) + v), o), []);
  const c26 = cum(FY26), c27 = cum(FY27);
- let s = `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="FY27 cumulative gift receipts ${musd(c27[CUR])} through December 14 against a goal of ${musd(GOAL)}, with a simulated median of ${musd(SIM.p50)}">`;
+ let s = `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="FY27 cumulative gift receipts ${musd(c27[CUR])} through ⟦T|month⟧ against a goal of ${musd(GOAL)}, with a simulated median of ${musd(SIM.p50)}">`;
  [0, 5, 10, 15, 20, 25, 30].forEach(v => s += `<line class="gr" x1="${L}" x2="${Wd - 6}" y1="${Y(v * 1e6)}" y2="${Y(v * 1e6)}"/><text class="lbl" x="${L - 6}" y="${Y(v * 1e6) + 4}" text-anchor="end">$${v}M</text>`);
  MON.forEach((m, i) => s += `<text class="lbl" x="${X(i)}" y="${H - 9}" text-anchor="middle">${m}</text>`);
  s += `<line x1="${L}" x2="${Wd - 6}" y1="${Y(GOAL)}" y2="${Y(GOAL)}" stroke="var(--accent)" stroke-dasharray="6 4"/><text x="${L + 6}" y="${Y(GOAL) - 6}" font-size="12" fill="var(--accent)" font-weight="700">FY27 goal ${musd(GOAL)}</text>`;
@@ -2085,7 +2123,7 @@ $('#coverage').innerHTML = `<table class="tbl mtx"><thead><tr><th scope="col">Ta
  [0, 2000, 4000, 6000].forEach(v => s += `<line class="gr" x1="${L}" x2="${Wd - 6}" y1="${Y(v)}" y2="${Y(v)}"/><text class="lbl" x="${L - 4}" y="${Y(v) + 4}" text-anchor="end">${v / 1000}k</text>`);
  V.forEach((v, i) => { const x = L + i * bw + 3, f = i > curIx || (i === curIx), over = v > MCAP[i]; s += `<rect x="${x}" y="${Y(v)}" width="${bw - 6}" height="${Y(0) - Y(v)}" fill="${over ? 'var(--amber)' : 'var(--slate)'}" opacity="${i > curIx ? .55 : .95}" rx="2"><title>${MON[i]}: ${Math.round(v).toLocaleString()} gifts, capacity ${Math.round(MCAP[i]).toLocaleString()}</title></rect><line x1="${x - 1}" x2="${x + bw - 5}" y1="${Y(MCAP[i])}" y2="${Y(MCAP[i])}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/><text class="lbl" x="${x + (bw - 6) / 2}" y="${H - 8}" text-anchor="middle">${MON[i][0]}</text>`; if (over) s += `<text x="${x + (bw - 6) / 2}" y="${Y(v) - 4}" font-size="11" font-weight="700" text-anchor="middle">${(v / 1000).toFixed(1)}k</text>`; });
  s += `<text x="${L + 4}" y="${Y(MCAP[0]) - 6}" font-size="11.5" font-weight="700">Capacity about 3,900 a month (900 a week)</text>`;
- $('#workload').innerHTML = s + `</svg><p class="note">Built from the same weekly data as the surge chart: each week’s gifts are spread over its seven days and summed by month. Months up to November are actual, December is part actual, later months are forecast. <b>So what:</b> December needs about ${(Math.round((MV[dec] - MCAP[dec]) / 100) * 100).toLocaleString()} gift entries beyond standard capacity. Two temporary staff for checks from 12/14 to 1/15 cover it.</p>`;
+ $('#workload').innerHTML = s + `</svg><p class="note">Built from the same weekly data as the surge chart: each week’s gifts are spread over its seven days and summed by month. Months up to November are actual, December is part actual, later months are forecast. <b>So what:</b> December needs about ${(Math.round((MV[dec] - MCAP[dec]) / 100) * 100).toLocaleString()} gift entries beyond standard capacity. Two temporary staff for checks from ⟦T|md⟧ to 1/15 cover it.</p>`;
 })();
 
 (() => {
@@ -2118,7 +2156,7 @@ host.innerHTML=kp([[usd(B0),'FY27 operating budget, Advancement Services'],[usd(
 <p class="note">Synthetic figures for this sample, sized to a Director and three coordinators. Budget lines and amounts are assumptions to confirm with Finance.</p>`;
 /* year-end staffing: three options run through a weekly backlog model */
 const WK=VOLW.filter(w=>w[0]>='2026-11-27'&&w[0]<='2027-01-29').map(w=>[+w[0].slice(5,7)+'/'+ +w[0].slice(8),w[1]]);
-const OPT=[{k:'A',n:'Temporary help for checks',add:w=>/^(12\/18|12\/25|1\/1|1\/8|1\/15)$/.test(w)?700:0,cost:2*5*35*32,c:C.green,note:'Two temporary staff, 35 hours a week from December 14 to January 15. They enter checks; coordinators verify.'},
+const OPT=[{k:'A',n:'Temporary help for checks',add:w=>/^(12\/18|12\/25|1\/1|1\/8|1\/15)$/.test(w)?700:0,cost:2*5*35*32,c:C.green,note:'Two temporary staff, 35 hours a week from ⟦T|month⟧ to January 15. They enter checks; coordinators verify.'},
  {k:'B',n:'Overtime only',add:w=>/^(12\/4|12\/11|12\/18|12\/25|1\/1|1\/8|1\/15)$/.test(w)?300:0,cost:3*8*7*45,c:C.gold,note:'Each coordinator works 8 extra hours a week for seven weeks, at time and a half.'},
  {k:'C',n:'No extra help',add:()=>0,cost:0,c:C.red,note:'Standard staffing. The backlog clears only after January.'}];
 const run=o=>{let b=0;return WK.map(([w,v])=>{const cap=CAP+o.add(w);b=Math.max(0,b+v-cap);return {w,b,days:2+b/(cap/5)}})};
@@ -2131,7 +2169,7 @@ function chart(){const w=600,h=230,L=52,B=28,Tt=14,n=WK.length,X=i=>L+i/(n-1)*(w
  return SV(w,h,g,'Gifts waiting to be entered at the end of each week under three staffing options')}
 if(ys){ys.innerHTML=`<div class="g12"><div>${chart()}<p class="note">Weekly model: gifts waiting = last week’s backlog + gifts received − what the team can enter that week. Receipt time is about 2 business days plus the backlog divided by a day’s capacity. Weekly volumes are the year-end forecast on the Overview tab.</p></div>
 <div><ul class="cat">${OPT.map(o=>`<li><strong><span style="color:${o.c}">${o.k}</span> · ${E(o.n)}</strong><span>${usd(o.cost)} · peak ${n0(o.peak)} waiting · worst ${o.worst.toFixed(1)} days · ${n0(o.after)} waiting on 1/15</span><small>${E(o.note)}</small></li>`).join('')}</ul></div></div>
-<p class="note"><b>Recommendation: option A.</b> For ${usd(OPT[0].cost)}, about ${usd(OPT[0].cost-OPT[1].cost)} more than overtime, the worst week stays near ${OPT[0].worst.toFixed(1)} business days to receipt, close to last December’s 4.1, and the backlog is clear by January 15, before donors file taxes. Overtime alone reaches ${OPT[1].worst.toFixed(1)} days and leaves ${n0(OPT[1].after)} gifts waiting on January 15. Option A was approved on 11/24 and started on 12/14. It is already in the budget forecast above.</p>`}
+<p class="note"><b>Recommendation: option A.</b> For ${usd(OPT[0].cost)}, about ${usd(OPT[0].cost-OPT[1].cost)} more than overtime, the worst week stays near ${OPT[0].worst.toFixed(1)} business days to receipt, close to last December’s 4.1, and the backlog is clear by January 15, before donors file taxes. Overtime alone reaches ${OPT[1].worst.toFixed(1)} days and leaves ${n0(OPT[1].after)} gifts waiting on January 15. Option A was approved on 11/24 and started on ⟦T|md⟧. It is already in the budget forecast above.</p>`}
 window.__EB={B0,BF,GIFTS,OPT:OPT.map(o=>({k:o.k,cost:o.cost,peak:o.peak,worst:o.worst,after:o.after}))};
 })();
 const SLA = [['Finance','Signed tie-out by business day 6. Deposit questions answered in 1 business day.'],['The Schools','Weekly gift report Mondays by 10 a.m. Custom lists in 3 business days.'],['Emerson Prison Initiative','Gift summaries for program reports in 3 business days.'],['Media & Arts Ventures','Event attendee matching in 5 business days.'],['Athletics','Team alumni lists in 3 business days, with solicit codes applied.'],['Research & Creative Scholarship','Gift-or-grant review in 2 business days.'],['IT','Access requests in 2 business days. Feed incidents raised the same day.']];
@@ -2151,13 +2189,13 @@ $('#ninety').innerHTML = [['Days 1 to 30','Listen and map',['Meet each coordinat
 /* ================= OVERVIEW CONTENT ================= */
 const c27 = FY27.reduce((a, b) => a + b, 0);
 $('#takeaways').innerHTML = [
- ['','Year-end',`Weekly volume peaks near 2,350 gifts in the week ending 1/1, about 2.6 times standard capacity.`,'Temporary help started today, 12/14. Daily receipt runs since 12/1.','wk:9'],
+ ['','Year-end',`Weekly volume peaks near 2,350 gifts in the week ending 1/1, about 2.6 times standard capacity.`,'Temporary help started today, ⟦T|md⟧. Daily receipt runs since 12/1.','wk:9'],
  ['slate','Close','November tied to the General Ledger on 12/8 with $0 unexplained.','Three reconciling items, each with its evidence.','mo:4'],
- ['amber','Data','Preferred addresses are back above target after the 12/1 NCOA run.','Email is still 0.6 points under target. Bounce clean-up by 12/18.','go:quality']
+ ['amber','Data','Preferred addresses are back above target after the 12/1 NCOA run.','Email is still 0.6 points under target. Bounce clean-up by ⟦2026-12-18|md|2026-12-23⟧.','go:quality']
 ].map(t => `<button class="tk ${t[0]}" data-open="${t[4]}"><b>${t[1]}</b><strong>${t[2]}</strong><span>${t[3]}</span></button>`).join('');
 const KP = [['FY27 receipts to date',musd(c27),`${pct(c27 / GOAL)} of a ${musd(GOAL)} goal`,'go:reports',''],['Gifts last week','905','Week ending Friday 12/11','go:gifts',''],['Receipt timing','1.6 days','Median, target 2','go:gifts',''],['Complex gifts open','7','None blocked','go:gifts',''],['Feeds to review','0','Almabase released 46 records on 12/2','go:crm',''],['Likely duplicates','38','At 90% or more, of 214 scored','go:quality','']];
 $('#kpis').innerHTML = KP.map(k => `<button class="kpi ${k[4]}" data-open="${k[3]}"><strong>${k[1]}</strong><span>${k[0]}</span><small>${k[2]}</small></button>`).join('');
-const ACTS = [['Holiday rota and overtime for 12/24 to 12/31','Surge forecast','12/18','wk:8'],['Year-end gift date rules memo to fundraisers','Year-end close','12/16','go:close'],['Email bounce clean-up before the last appeal email','Record health','12/18','go:quality'],['Weekly merge review, 31 pairs at 90% or more','Duplicates','12/16','go:quality'],['Card update emails to monthly donors with January expiry dates','Gift processing','12/15','go:gifts'],['Calendar year-end summary for IA leadership','Reports','1/15','go:reports'],['December close with Finance','Close calendar','1/11','go:close']];
+const ACTS = [['Holiday rota and overtime for 12/24 to 12/31','Surge forecast','⟦2026-12-18|md|2026-12-23⟧','wk:8'],['Year-end gift date rules memo to fundraisers','Year-end close','⟦2026-12-16|md|2026-12-23⟧','go:close'],['Email bounce clean-up before the last appeal email','Record health','⟦2026-12-18|md|2026-12-23⟧','go:quality'],['Weekly merge review, 31 pairs at 90% or more','Duplicates','⟦2026-12-16|md|2026-12-23⟧','go:quality'],['Card update emails to monthly donors with January expiry dates','Gift processing','⟦2026-12-15|md|2026-12-23⟧','go:gifts'],['Calendar year-end summary for IA leadership','Reports','1/15','go:reports'],['December close with Finance','Close calendar','1/11','go:close']];
 $('#actions').innerHTML = ACTS.map(a => `<li><button class="linkbtn" data-open="${a[3]}">${esc(a[0])}</button><span>${esc(a[1])}</span><span class="due">${a[2]}</span></li>`).join('');
 
 const spark = (vals, good) => { const W = 90, H = 26, mn = Math.min(...vals), mx = Math.max(...vals), rg = mx - mn || 1;
@@ -2192,7 +2230,7 @@ const CAL = [
  ...['2026-10-22','2027-02-11','2027-05-13'].map(x => ({r:1,s:x,n:'Board meeting',who:'Emerson and IA',det:'Board advancement report due a week before. Dates synthetic.',src:'Synthetic'})),
  {r:1,s:'2027-06-30',n:'FY27 ends',who:'Emerson and IA',det:'Last deposit of the year. Cut-off rules sent to fundraisers on 6/1.',src:'Assumption'},
  ...['2026-08-10','2026-09-09','2026-10-08','2026-11-09','2026-12-08','2027-01-11','2027-02-08','2027-03-09','2027-04-08','2027-05-10','2027-06-08'].map(x => ({r:2,s:x,n:'Monthly close signed with Finance',who:'Advancement Services',det:'Business day 6 after month end.',src:'Proposed'})),
- {r:2,s:'2026-12-01',e:'2027-01-15',n:'Year-end processing plan',who:'Advancement Services',det:'Daily receipt runs, temporary help for checks from 12/14, holiday rota.',src:'Proposed'},
+ {r:2,s:'2026-12-01',e:'2027-01-15',n:'Year-end processing plan',who:'Advancement Services',det:'Daily receipt runs, temporary help for checks from ⟦T|md⟧, holiday rota.',src:'Proposed'},
  ...['2026-09-01','2026-12-01','2027-03-01','2027-06-01'].map(x => ({r:2,s:x,n:'NCOA address run',who:'Advancement Services',det:'Quarterly, and always before a large mailing.',src:'Proposed'})),
  {r:2,s:'2027-05-15',e:'2027-06-15',n:'New alumni load from Banner',who:'Advancement Services',det:'Graduates become alumni records with class year and degree. This is the last load from Banner before Workday Student.',src:'Proposed'},
  {r:2,s:'2027-01-18',e:'2027-02-12',n:'Training and procedure review',who:'Advancement Services',det:'Refresher on year-end errors, procedure updates, cross-training.',src:'Proposed'}
@@ -2213,7 +2251,7 @@ function arc(a0, a1, r1, r2) { const [x0, y0] = P2(a0, r2), [x1, y1] = P2(a1, r2
   else { const [cx, cy] = P2(ang(d(ev.s).getTime()), (r1 + r2) / 2); s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" fill="var(--paper)" stroke="${R.c}" stroke-width="3" data-open="cal:${i}" tabindex="0" role="button" aria-label="${esc(ev.n)}"><title>${esc(ev.n)}</title></circle>`; } });
  const at = ang(TODAY.getTime()), [hx, hy] = P2(at, 300), [bx, by] = P2(at, 130);
  s += `<line x1="${bx}" y1="${by}" x2="${hx}" y2="${hy}" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${hx}" cy="${hy}" r="5" fill="var(--ink)"/>`;
- s += `<circle cx="320" cy="320" r="128" fill="var(--paper)"/><text x="320" y="292" font-size="13" text-anchor="middle" fill="var(--muted)" font-weight="700">FISCAL YEAR</text><text x="320" y="318" font-size="22" text-anchor="middle" font-weight="700">FY27</text><text x="320" y="344" font-size="13" text-anchor="middle" fill="var(--muted)">Line marks today, 12/14</text>`;
+ s += `<circle cx="320" cy="320" r="128" fill="var(--paper)"/><text x="320" y="292" font-size="13" text-anchor="middle" fill="var(--muted)" font-weight="700">FISCAL YEAR</text><text x="320" y="318" font-size="22" text-anchor="middle" font-weight="700">FY27</text><text x="320" y="344" font-size="13" text-anchor="middle" fill="var(--muted)">Line marks today, ⟦T|md⟧</text>`;
  RING.forEach((R, i) => s += `<rect x="252" y="${362 + i * 20}" width="12" height="12" rx="2" fill="${R.c}"/><text x="270" y="${372 + i * 20}" font-size="12">${R.n}</text>`);
  $('#wheel').innerHTML = s + '</svg>';
  const end = TODAY.getTime() + 90 * DAY, items = [];
@@ -2332,7 +2370,7 @@ function handle(t) {
  else if (kind === 'sop') { const p = SOP[+id]; openDlg(`<p class="eyebrow">Procedure · owner ${p[1]} · reviewed ${p[2]}</p><h3 id="dlg-title">${p[0]}</h3><ol class="steps">${p[3].map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="note">Short version for this sample. The full procedure includes screenshots and the Raiser’s Edge fields used.</p>`, t); }
  else if (kind === 'dup') { const x = DUP.find(v => v.id === id); openDlg(`<p class="eyebrow">Duplicate pair ${x.id}</p><h3 id="dlg-title">${esc(x.lab)}: ${pct(x.p)} match</h3><p class="muted">${band(x.p)}. Contribution of each feature to the score, before the logistic step. A spouse link counts against a match.</p>${contribHtml(contrib(DW, DFEAT, x.f))}<p class="note">Base score ${DW.b0}. A reviewer always confirms before any merge.</p>`, t); }
  else if (kind === 'ly') { const x = LY.find(v => v.id === id), top = contrib(LW, LFEAT, x.f)[0];
-  const next = x.p >= .7 ? 'Personal note or call from the annual giving officer before December 15.' : x.p >= .4 ? 'Include in the year-end appeal with a personalized message and a Giving Day reminder.' : 'Keep in the general appeal. Invite to an event before asking again.';
+  const next = x.p >= .7 ? 'Personal note or call from the annual giving officer before ⟦2026-12-15|month|2026-12-23⟧.' : x.p >= .4 ? 'Include in the year-end appeal with a personalized message and a Giving Day reminder.' : 'Keep in the general appeal. Invite to an event before asking again.';
   openDlg(`<p class="eyebrow">Lapsed donor ${x.id}</p><h3 id="dlg-title">${esc(x.who)}: ${pct(x.p)} chance to renew this year</h3><p class="muted">Last gift ${x.last}. Biggest factor: ${esc(top[0].toLowerCase())}.</p>${contribHtml(contrib(LW, LFEAT, x.f))}<div class="next"><b>Suggested next step:</b> ${next}</div><p class="note">Base score ${LW.b0}. Synthetic donor.</p>`, t); }
  else if (kind === 'wr') { const p = PART[+id], r = rng(+id + 7), rows = Array.from({length:5}, (_, k) => [md(iso(d('2026-12-07').getTime() + Math.floor(r() * 5) * DAY)), ['Alumna','Alumnus','Parent','Friend','Foundation'][Math.floor(r() * 5)], [25, 50, 100, 250, 500, 1000, 2500][Math.floor(r() * 7)]]);
   openDlg(`<p class="eyebrow">Weekly gift report preview · week ending 12/11</p><h3 id="dlg-title">${p[0]}</h3><dl><dt>Sent to</dt><dd>The ${p[3]}</dd><dt>Gifts this week</dt><dd>${p[2]}</dd><dt>FY27 to date</dt><dd>${usd(p[1])}</dd></dl><table class="tbl"><thead><tr><th scope="col">Date</th><th scope="col">Donor type</th><th scope="col">Amount</th></tr></thead><tbody>${rows.map(x => `<tr><td>${x[0]}</td><td>${x[1]}</td><td>${usd(x[2])}</td></tr>`).join('')}</tbody></table><p class="note">First five gifts shown. Anonymous donors appear as “Anonymous.” Counted to CASE standards. Synthetic.</p>`, t); }
@@ -2394,7 +2432,7 @@ function behavior(y) {
 }
 const BH = [2022, 2023, 2024, 2025, 2026].map(y => [y, behavior(y)]), B26 = BH[4][1];
 
-/* ---------- LYBUNT and SYBUNT, as of Dec 14 (FY27 to date) ----------
+/* ---------- LYBUNT and SYBUNT, as of ⟦T|mon⟧ (FY27 to date) ----------
    FY27 renewals to date are simulated with the same renewal pattern as the donor file, scaled to the share of a year's renewals that usually arrive by mid-December (illustrative: 45%). */
 (function lysy() {
  const el = document.getElementById('lysy'); if (!el) return;
@@ -2425,7 +2463,7 @@ const BH = [2022, 2023, 2024, 2025, 2026].map(y => [y, behavior(y)]), B26 = BH[4
   <div class="callout mt"><div><b>What Advancement Services does before any list goes out</b><span>Pull LYBUNT and SYBUNT lists only <b>after the nightly posting run</b>, so a donor whose gift is received but not yet posted is not asked again. Suppress <b>do-not-solicit</b>, deceased, anonymous-request and bad-address records; donors with an <b>open pledge</b> or a scheduled payment; and donors whose gift came this year through a donor-advised fund, an employer match or a soft credit. Refresh the list the day the appeal goes out.</span></div></div>`;
 })();
 
-/* ---------- Fundraising opportunities, as of Dec 14 (FY27 to date) ----------
+/* ---------- Fundraising opportunities, as of ⟦T|mon⟧ (FY27 to date) ----------
    Pools come from the same synthetic donor file as the donor flow and LYBUNT/SYBUNT.
    Expected dollars use planning assumptions that anyone can change; replace them with Emerson's own response rates. */
 (function opps() {
@@ -2482,7 +2520,7 @@ const BH = [2022, 2023, 2024, 2025, 2026].map(y => [y, behavior(y)]), B26 = BH[4
  function render() {
   const L = OP.map(o => [o, est(o)]), money = L.filter(x => x[1] > 0).sort((p, q) => q[1] - p[1]), mx = money.length ? money[0][1] : 1;
   const soon = OP.filter(o => o.due <= '2026-12-31');
-  el.innerHTML = `<div class="sechead"><h3>Fundraising opportunities in the donor file</h3><p class="sub">Where the next gifts are likely to come from, as of <b>Mon, Dec 14</b>. <b>Advancement Services</b> builds and cleans each list; fundraisers own the ask. Counts come from the synthetic donor file; expected dollars use planning assumptions you can change in each card.</p></div>
+  el.innerHTML = `<div class="sechead"><h3>Fundraising opportunities in the donor file</h3><p class="sub">Where the next gifts are likely to come from, as of <b>⟦T|wmon⟧</b>. <b>Advancement Services</b> builds and cleans each list; fundraisers own the ask. Counts come from the synthetic donor file; expected dollars use planning assumptions you can change in each card.</p></div>
    <div class="op-top"><div class="op-k"><span>Donors in at least one opportunity</span><strong>${n0(uni.size)}</strong><small>counted once, broad screens left out</small></div>
     <div class="op-k"><span>Time-critical</span><strong>Dec 31</strong><small><b>${soon.length}</b> opportunities end with the calendar year</small></div>
     <button type="button" class="op-k op-ch" data-opp-chart><span>Expected this fiscal year, by opportunity</span>${bars(money.slice(0, 6), mx, false)}<small>planning estimate · select to enlarge</small></button></div>
@@ -2517,7 +2555,7 @@ const BH = [2022, 2023, 2024, 2025, 2026].map(y => [y, behavior(y)]), B26 = BH[4
   dlg(t.dataset.opp, t); });
  document.addEventListener('change', e => { const t = e.target; if (!t.dataset || !t.dataset.oppRate) return; const v = Math.max(0, Math.min(100, +t.value || 0)) / 100, R = rates(); R[t.dataset.oppRate] = v; try { localStorage.setItem(RK, JSON.stringify(R)); } catch (x) {} render(); renderExec(); dlg(t.dataset.oppRate); });
  function renderExec() { const ex = document.getElementById('ex-opps'); if (!ex) return; const L = OP.map(o => [o, est(o)]).filter(x => x[1] > 0).sort((p, q) => q[1] - p[1]).slice(0, 3);
-  ex.innerHTML = `<div class="sechead"><h3>Fundraising opportunities that need a decision</h3><p class="sub">From the donor file as of Dec 14. Select one for the detail, or see all in Reports.</p></div>
+  ex.innerHTML = `<div class="sechead"><h3>Fundraising opportunities that need a decision</h3><p class="sub">From the donor file as of ⟦T|mon⟧. Select one for the detail, or see all in Reports.</p></div>
    <ol class="op-dec"><li><b>Approve calendar year-end outreach by Dec 24</b> to ${n0(OP[0].pool.length)} December givers not back yet and ${n0(OP[1].pool.length)} small donors who may now deduct without itemizing. <button type="button" class="linkbtn" data-opp="A">Detail</button></li>
    <li><b>Fund an employer screen for matching gifts</b> in January: the donor file has no employer on most records. <button type="button" class="linkbtn" data-opp="F">Detail</button></li>
    <li><b>Approve an age or class-year append</b> so Gift Planning can invite IRA gifts before next November. <button type="button" class="linkbtn" data-opp="H">Detail</button></li></ol>
@@ -2573,7 +2611,7 @@ const RF = DON.filter(x => { for (let y = 2022; y <= 2026; y++) if (x.amt[kY(y)]
 (function rfm() {
  const ms = RF.map(o => o.m).sort((a, b) => b - a), m80 = ms[Math.floor(ms.length * .2)];
  RF.forEach(o => { o.seg = o.first === 2026 ? 'New donors' : o.rec <= 12 && o.f >= 4 && o.m >= m80 ? 'Champions' : o.rec <= 12 && o.f >= 4 ? 'Loyal' : o.rec <= 12 ? 'Potential loyalists' : o.rec <= 24 && o.f >= 3 ? 'At risk' : o.f === 1 ? 'Sleeping one-off' : 'Lapsing'; });
- const SEGS = ['Champions', 'Loyal', 'Potential loyalists', 'New donors', 'At risk', 'Lapsing', 'Sleeping one-off'], NEXT = {Champions:'Personal stewardship and a leadership-gift conversation with a frontline fundraiser.', Loyal:'Thank and upgrade: a monthly giving or Giving Day challenge ask.', 'Potential loyalists':'A third-gift push: impact report, then a renewal ask before June 30.', 'New donors':'Welcome series within 30 days, and a second ask at six months.', 'At risk':'A personal note or call before December 15.', Lapsing:'Reactivation appeal tied to the program they first supported.', 'Sleeping one-off':'Low-cost email only. Remove from mailed appeals after two non-responses.'};
+ const SEGS = ['Champions', 'Loyal', 'Potential loyalists', 'New donors', 'At risk', 'Lapsing', 'Sleeping one-off'], NEXT = {Champions:'Personal stewardship and a leadership-gift conversation with a frontline fundraiser.', Loyal:'Thank and upgrade: a monthly giving or Giving Day challenge ask.', 'Potential loyalists':'A third-gift push: impact report, then a renewal ask before June 30.', 'New donors':'Welcome series within 30 days, and a second ask at six months.', 'At risk':'A personal note or call before ⟦2026-12-15|month|2026-12-23⟧.', Lapsing:'Reactivation appeal tied to the program they first supported.', 'Sleeping one-off':'Low-cost email only. Remove from mailed appeals after two non-responses.'};
  const tot = RF.reduce((s, o) => s + o.m, 0), data = SEGS.map((sg, i) => { const g = RF.filter(o => o.seg === sg); return {sg, n: g.length, m: g.reduce((s, o) => s + o.m, 0), col: CL[i], next: NEXT[sg], rec: g.reduce((s, o) => s + o.rec, 0) / g.length, f: g.reduce((s, o) => s + o.f, 0) / g.length}; }).sort((a, b) => b.n - a.n);
  LABPOP.seg = (id, t) => { const g = data[+id]; openDlg(`<p class="eyebrow">RFM segment</p><h3 id="dlg-title">${g.sg}</h3><dl><dt>Donors</dt><dd>${n0(g.n)} (${pct(g.n / RF.length)})</dd><dt>Giving, FY22 to FY26</dt><dd>${k1(g.m)} (${pct(g.m / tot)} of the total)</dd><dt>Average recency</dt><dd>${Math.round(g.rec)} months since the last gift</dd><dt>Average frequency</dt><dd>${g.f.toFixed(1)} of the last 5 years</dd></dl><div class="next"><b>Suggested treatment:</b> ${g.next}</div><p class="note">Rules: recency in months, years given out of five, and total giving, with Champions in the top 20% by value. Synthetic donors.</p>`, t); };
  // squarified-lite treemap: recursive binary split
@@ -2645,7 +2683,7 @@ const RF = DON.filter(x => { for (let y = 2022; y <= 2026; y++) if (x.amt[kY(y)]
 (function forecast() {
  const rr = rng(2323), F26 = [1.10, .90, 1.30, 1.80, 1.90, 5.20, 1.40, 1.20, 2.60, 1.50, 2.30, 3.40];
  const ser = []; [.84, .89, .945, 1].forEach((g, yi) => F26.forEach(v => ser.push(v * g * (yi === 3 ? 1 : 1 + .07 * gs(rr))))); // FY23..FY26, $M
- const A27 = FY27.slice(0, CUR).map(v => v / 1e6);   // FY27 actuals from the same ledger dataset as the close and the Executive view: July to November (closed months). December is partial through Dec 14 and stays out of a monthly model.
+ const A27 = FY27.slice(0, CUR).map(v => v / 1e6);   // FY27 actuals from the same ledger dataset as the close and the Executive view: July to November (closed months). December is partial through ⟦T|mon⟧ and stays out of a monthly model.
  const lsq = (Xm, y) => { const p = Xm[0].length, A = Array.from({length: p}, () => new Array(p + 1).fill(0)); Xm.forEach((row, i) => { for (let a = 0; a < p; a++) { for (let b = 0; b < p; b++) A[a][b] += row[a] * row[b]; A[a][p] += row[a] * y[i]; } });
   for (let c = 0; c < p; c++) { let m = c; for (let r2 = c + 1; r2 < p; r2++) if (Math.abs(A[r2][c]) > Math.abs(A[m][c])) m = r2; [A[c], A[m]] = [A[m], A[c]]; for (let r2 = 0; r2 < p; r2++) if (r2 !== c) { const f = A[r2][c] / A[c][c]; for (let k = c; k <= p; k++) A[r2][k] -= f * A[c][k]; } } return A.map((row, i) => row[p] / row[i]); };
  const M = {
@@ -2667,7 +2705,7 @@ const RF = DON.filter(x => { for (let y = 2022; y <= 2026; y++) if (x.amt[kY(y)]
  s += `<polygon points="${hi.map((v, i) => X(24 + i) + ',' + Yv(v)).join(' ')} ${lo.map((v, i) => X(24 + i) + ',' + Yv(v)).reverse().join(' ')}" fill="var(--accent)" opacity=".14"/>`;
  s += `<polyline fill="none" stroke="var(--muted)" stroke-width="2.5" points="${ser.slice(24).map((v, i) => X(i) + ',' + Yv(v)).join(' ')}"/><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4" points="${fc.map((v, i) => X(24 + i) + ',' + Yv(v)).join(' ')}"/>`;
  s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 4" points="${best.p.map((v, i) => X(12 + i) + ',' + Yv(v)).join(' ')}"/>` + A27.map((v, i) => `<circle cx="${X(24 + i)}" cy="${Yv(v)}" r="5" fill="var(--gold)" stroke="#fff"/>`).join('');
- $('#fcast').innerHTML = s + `</svg><div class="legend"><span><i style="background:var(--muted)"></i>Actual, FY25 and FY26</span><span><i style="background:var(--ink)"></i>Backtest: FY26 forecast from FY23 to FY25 only</span><span><i style="background:var(--accent)"></i>FY27 forecast, 80% range shaded</span><span><i style="background:var(--gold)"></i>FY27 actual, July to November (closed months)</span></div><p class="note"><b>So what:</b> ${best.n} forecasts FY27 at ${musd(fcT * 1e6)}, against the ${musd(GOAL)} goal. July to November came in at ${musd(toDate * 1e6)}, ${toDate >= fcToDate ? pct(toDate / fcToDate - 1) + ' ahead of' : pct(1 - toDate / fcToDate) + ' behind'} the forecast for those months. </p><p class="note"><b>One planning baseline:</b> the <b>Monte Carlo forecast</b> in the Executive view and on the Reports tab is the approved planning number, with data through <b>Dec 14, 2026</b>. The models here are <b>challengers</b>: they use closed months only (through <b>Nov 30</b>), so December’s first two weeks are not in them. They differ from the baseline for three reasons: the data window, the method (one monthly curve against thousands of simulated years), and December, which carries the most weight and is only half known. When a challenger beats the baseline on two backtests in a row, it is proposed to replace it.</p>`;
+ $('#fcast').innerHTML = s + `</svg><div class="legend"><span><i style="background:var(--muted)"></i>Actual, FY25 and FY26</span><span><i style="background:var(--ink)"></i>Backtest: FY26 forecast from FY23 to FY25 only</span><span><i style="background:var(--accent)"></i>FY27 forecast, 80% range shaded</span><span><i style="background:var(--gold)"></i>FY27 actual, July to November (closed months)</span></div><p class="note"><b>So what:</b> ${best.n} forecasts FY27 at ${musd(fcT * 1e6)}, against the ${musd(GOAL)} goal. July to November came in at ${musd(toDate * 1e6)}, ${toDate >= fcToDate ? pct(toDate / fcToDate - 1) + ' ahead of' : pct(1 - toDate / fcToDate) + ' behind'} the forecast for those months. </p><p class="note"><b>One planning baseline:</b> the <b>Monte Carlo forecast</b> in the Executive view and on the Reports tab is the approved planning number, with data through <b>⟦T|monY⟧</b>. The models here are <b>challengers</b>: they use closed months only (through <b>Nov 30</b>), so December’s first two weeks are not in them. They differ from the baseline for three reasons: the data window, the method (one monthly curve against thousands of simulated years), and December, which carries the most weight and is only half known. When a challenger beats the baseline on two backtests in a row, it is proposed to replace it.</p>`;
  $('#mape').innerHTML = `<table class="tbl"><thead><tr><th scope="col">Model</th><th scope="col">Monthly error (MAPE)</th><th scope="col">FY26 total error</th></tr></thead><tbody>${res.map(m => `<tr${m === best ? ' class="best"' : ''}><th scope="row">${m.n}${m === best ? ' <span class="st pass">Selected</span>' : ''}</th><td>${(m.mape * 100).toFixed(1)}%</td><td>${(m.yr * 100).toFixed(1)}%</td></tr>`).join('')}</tbody></table><p class="note">Each model was fitted on FY23 to FY25 and scored on FY26, which it never saw. The selected model is refitted on all four years for FY27. Choosing on the yearly total matters most, because leadership watches the total against the goal.</p>`;
  // seasonal index from the regression model on all 48 months
  const idx = Array.from({length: 12}, (_, m) => { const v = [0, 1, 2, 3].map(yv => ser[yv * 12 + m]), avg = [0, 1, 2, 3].map(yv => ser.slice(yv * 12, yv * 12 + 12).reduce((a, b) => a + b, 0) / 12); return v.reduce((s2, x, j) => s2 + x / avg[j], 0) / 4; });
@@ -2730,7 +2768,7 @@ const RF = DON.filter(x => { for (let y = 2022; y <= 2026; y++) if (x.amt[kY(y)]
  // threshold explorer
  const draw = th => { let tp = 0, fp = 0, fn = 0, tn = 0; selM.P.forEach((p, i) => { if (p >= th) Yt[i] ? tp++ : fp++; else Yt[i] ? fn++ : tn++; }); const f = 2840 / Yt.length, calls = Math.round((tp + fp) * f), hits = Math.round(tp * f), miss = Math.round(fn * f);
   $('#thr-out').innerHTML = `<div class="cm"><div class="tp"><b>${n0(Math.round(tp * f))}</b><span>Called, renews</span></div><div class="fp"><b>${n0(Math.round(fp * f))}</b><span>Called, does not renew</span></div><div class="fn"><b>${n0(Math.round(fn * f))}</b><span>Not called, renews anyway</span></div><div class="tn"><b>${n0(Math.round(tn * f))}</b><span>Not called, does not renew</span></div></div><div class="facts4"><div><b>${n0(calls)}</b><span>donors on the call and note list</span></div><div><b>${pct(tp / Math.max(1, tp + fp))}</b><span>of them renew (precision)</span></div><div><b>${pct(tp / Math.max(1, tp + fn))}</b><span>of all renewals are on the list (recall)</span></div><div><b>${n0(miss)}</b><span>renewing donors left to the mailed appeal</span></div></div>`; };
- $('#thresh').innerHTML = `<label class="thr"><span>Score threshold for a personal call or note</span><input type="range" id="thr" min="0.30" max="0.90" step="0.05" value="0.60" aria-describedby="thr-val"><b id="thr-val">60%</b></label><div id="thr-out"></div><p class="note">Counts are scaled to the 2,840 lapsed donors on the Reports tab. A lower threshold reaches more renewals but needs more calls. Annual Giving picks the threshold its staff can actually cover before December 15.</p>`;
+ $('#thresh').innerHTML = `<label class="thr"><span>Score threshold for a personal call or note</span><input type="range" id="thr" min="0.30" max="0.90" step="0.05" value="0.60" aria-describedby="thr-val"><b id="thr-val">60%</b></label><div id="thr-out"></div><p class="note">Counts are scaled to the 2,840 lapsed donors on the Reports tab. A lower threshold reaches more renewals but needs more calls. Annual Giving picks the threshold its staff can actually cover before ⟦2026-12-15|month|2026-12-23⟧.</p>`;
  const sl = $('#thr'); sl.addEventListener('input', () => { $('#thr-val').textContent = Math.round(+sl.value * 100) + '%'; draw(+sl.value); }); draw(.6);
 })();
 
@@ -2906,7 +2944,7 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
  const B = s => String(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
  const raised = FY27.reduce((a, b) => a + b, 0);
  const lastYrSame = FY26.slice(0, FY27.length).reduce((a, b) => a + b, 0);
- const lastYrSameDay = FY26.slice(0, CUR).reduce((a, b) => a + b, 0) + FY26[CUR] * TODAY.getDate() / new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 0).getDate();
+ const lastYrSameDay = FY26.slice(0, CUR).reduce((a, b) => a + b, 0) + FY26[CUR] * DATA.getDate() / new Date(DATA.getFullYear(), DATA.getMonth() + 1, 0).getDate();
  const M = v => v >= 1e6 ? '$' + (v / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : v >= 1e3 ? '$' + (v / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : '$' + Math.round(v);
  const ENL = {};
  const ICO = {
@@ -2934,7 +2972,7 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
   const ticks = [0, 10e6, 20e6].map(v => `<line x1="${L}" x2="${L + w}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" class="vx">${v ? '$' + v / 1e6 + 'M' : '$0'}</text>`).join('');
   const months = MON.map((mm, i) => (big || i % 2 === 0) ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" class="vx">${mm}</text>` : '').join('');
   const end = LB;
-  return `<svg viewBox="0 0 ${W} ${H}" class="vz" role="img" aria-label="Cumulative gifts: ${M(raised)} received by December 14. Forecast for June 30: ${M(SIM.p50)}, 80% range ${M(SIM.p10)} to ${M(SIM.p90)}. Goal ${M(GOAL)}.">
+  return `<svg viewBox="0 0 ${W} ${H}" class="vz" role="img" aria-label="Cumulative gifts: ${M(raised)} received by ⟦T|month⟧. Forecast for June 30: ${M(SIM.p50)}, 80% range ${M(SIM.p10)} to ${M(SIM.p90)}. Goal ${M(GOAL)}.">
    ${ticks}${months}
    <path d="${area}" fill="var(--accent)" opacity=".13"><title>Forecast range, 8 in 10 runs: ${M(end[0])} to ${M(end[2])} by June 30</title></path>
    <path d="${ln(c26.map((v, i) => [x(i), y(v)]))}" fill="none" stroke="var(--slate)" stroke-width="1.6" stroke-dasharray="2 4" opacity=".8"/>
@@ -2952,7 +2990,7 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
 
  $('#ex-hero').innerHTML = `<div class="exhl"><p class="eyebrow">The answer first</p>
    <h3>${B(SIM.pGoal >= .65 ? 'FY27 is **on track**.' : SIM.pGoal >= .5 ? 'FY27 is **on track, but only just**.' : 'FY27 is **behind the goal**.')}</h3>
-   <p class="exsub">${B(`**${musd(raised)}** received by December 14, **${pct(raised / GOAL)}** of the goal, **${pct(raised / lastYrSameDay - 1)} ahead** of last year at this point. In **${pct(SIM.pGoal)}** of 2,000 forecast runs, the year reaches **${M(GOAL)}** by June 30.`)}</p>
+   <p class="exsub">${B(`**${musd(raised)}** received by ⟦T|month⟧, **${pct(raised / GOAL)}** of the goal, **${pct(raised / lastYrSameDay - 1)} ahead** of last year at this point. In **${pct(SIM.pGoal)}** of 2,000 forecast runs, the year reaches **${M(GOAL)}** by June 30.`)}</p>
    <div class="lgd"><span><i class="lg-act"></i>FY27 received</span><span><i class="lg-fc"></i>Forecast, middle and 8-in-10 range</span><span><i class="lg-26"></i>FY26 pattern</span><span><i class="lg-goal"></i>Goal</span></div></div>
   <figure class="exfig"><figcaption><b>Path to ${M(GOAL)}</b>${enlBtn('path', 'Path to the goal')}</figcaption>${pathChart(620, 250)}</figure>`;
 
@@ -2991,7 +3029,7 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
  $('#ex-ops').innerHTML = `
   <div class="card opc"><div class="opc-h"><span class="dot warn"></span><h3>Year-end volume</h3>${enlBtn('wk', 'Year-end volume')}</div>
    <p class="big">${(WK[9][1] / CAP).toFixed(1)}×<small>capacity at the peak, week ending 1/1</small></p>${wkChart(380, 150)}
-   <p class="opn">${B('Temporary help for checks **started today, 12/14**. Daily receipt runs since **12/1**. Faded bars are the forecast.')}</p></div>
+   <p class="opn">${B('Temporary help for checks **started today, ⟦T|md⟧**. Daily receipt runs since **12/1**. Faded bars are the forecast.')}</p></div>
   <div class="card opc"><div class="opc-h"><span class="dot ok"></span><h3>Monthly close with Finance</h3></div>
    <p class="big">5 of 5<small>signed by business day 6</small></p>
    <ol class="streak">${closeM.map(m => `<li class="done">${ic('check')}<span>${m}</span></li>`).join('')}<li class="due">${ic('clock')}<span>Dec<br>1/11</span></li></ol>
@@ -2999,15 +3037,15 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
   <div class="card opc"><div class="opc-h"><span class="dot ${dqOff ? 'warn' : 'ok'}"></span><h3>Data for the year-end appeal</h3></div>
    <p class="big">${dqOff} to fix<small>${3 - dqOff} of 3 at target</small></p>
    <ul class="bullets">${DQ.map(h => `<li><span>${esc(h[0].replace(', for matching gifts', ''))}</span><div class="bt"><i style="width:${h[1]}%;background:${h[1] >= h[2] ? 'var(--green)' : 'var(--amber)'}"></i><u style="left:${h[2]}%"></u></div><b>${h[1]}%</b></li>`).join('')}</ul>
-   <p class="opn">${B('The NCOA run on **12/1** put addresses back above target. Email bounce clean-up by **12/18**.')}</p></div>`;
+   <p class="opn">${B('The NCOA run on **12/1** put addresses back above target. Email bounce clean-up by **⟦2026-12-18|md|2026-12-23⟧**.')}</p></div>`;
 
  /* ---------- Decisions timeline ---------- */
  const DEC = [
-  ['Year-end gift date rules memo to fundraisers', 'You and Finance', '12/16', 'mail',
+  ['Year-end gift date rules memo to fundraisers', 'You and Finance', '⟦2026-12-16|md|2026-12-23⟧', 'mail',
    'Fundraisers keep asking how gifts that arrive after December 31 are dated. One memo, agreed with Finance, answers it before the busiest two weeks.',
-   'Send the memo **12/16**, signed by you and Finance', 'Fundraisers promise donors dates we **can’t honor**',
-   [['Recommended', 'Mailed checks with a **December postmark** keep a 2026 gift date. **Stock and wires** are dated when Emerson gains control. **Online gifts** are dated by the processor’s timestamp. I draft it, Finance and you sign, and it goes out **12/16**.'], ['Wait', 'Questions come one by one during the peak, and answers may differ between fundraisers.']]],
-  ['Approve the holiday rota and overtime, 12/24 to 12/31', 'You', '12/18', 'users',
+   'Send the memo **⟦2026-12-16|md|2026-12-23⟧**, signed by you and Finance', 'Fundraisers promise donors dates we **can’t honor**',
+   [['Recommended', 'Mailed checks with a **December postmark** keep a 2026 gift date. **Stock and wires** are dated when Emerson gains control. **Online gifts** are dated by the processor’s timestamp. I draft it, Finance and you sign, and it goes out **⟦2026-12-16|md|2026-12-23⟧**.'], ['Wait', 'Questions come one by one during the peak, and answers may differ between fundraisers.']]],
+  ['Approve the holiday rota and overtime, 12/24 to 12/31', 'You', '⟦2026-12-18|md|2026-12-23⟧', 'users',
    'Lockbox deposits and online gifts keep arriving over the holidays. The forecast for the week ending **1/1** is **2,350 gifts**.',
    'Two staff each day, a **daily receipt run**', 'Receipts for the year’s biggest week slip past **2 days**',
    [['Recommended', '**Two staff a day** from 12/24 to 12/31, rotating, with overtime for **up to 60 hours** in total. A daily receipt run every working day.'], ['One person a day', 'Covers deposits, but receipts for online gifts wait until **January 4**.'], ['Wait', 'The team plans its time off without knowing what’s covered.']]],
@@ -3018,16 +3056,16 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
  ];
  const DONE = [['Temporary gift entry help approved', '11/24'], ['Almabase class-year mapping agreed, 46 records released', '11/30'], ['$8,000 pledge write-off (WO-01) approved', '12/3']];
  $('#ex-dec').innerHTML = `<div class="sechead"><h3>Decisions I need</h3><p class="sub">In date order. Each has my recommendation. Select one for every option.</p></div>
-  <div class="dtl"><div class="dtl-line"><span class="today">Today 12/14</span></div>
+  <div class="dtl"><div class="dtl-line"><span class="today">Today ⟦T|md⟧</span></div>
   ${DEC.map((x, i) => `<button class="dcard" data-exo="d:${i}"><span class="ddate">${ic('cal')}by <b>${x[2]}</b></span><span class="dicon">${ic(x[3])}</span><strong>${esc(x[0])}</strong><span class="dwho">Decides: <b>${esc(x[1])}</b></span><span class="drec"><i>Recommend</i>${B(x[5])}</span><span class="dwait"><i>If it waits</i>${B(x[6])}</span></button>`).join('')}</div>
   <div class="decdone"><b>${ic('check')}Decided since the last briefing</b><ul>${DONE.map(d => `<li>${esc(d[0])} <span>${d[1]}</span></li>`).join('')}</ul></div>`;
 
  /* ---------- Risk heat map ---------- */
  const RISK = [
-  ['Year-end volume over capacity', 'Temporary help from 12/14, daily receipt runs, holiday rota', 'Director', 'Watching', 'flag', 2, 2],
-  ['Gift dates near December 31', 'Gift date rules memo on 12/16, agreed with Finance', 'Director with Finance', 'Decision needed', 'flag', 1, 2],
+  ['Year-end volume over capacity', 'Temporary help from ⟦T|md⟧, daily receipt runs, holiday rota', 'Director', 'Watching', 'flag', 2, 2],
+  ['Gift dates near December 31', 'Gift date rules memo on ⟦2026-12-16|md|2026-12-23⟧, agreed with Finance', 'Director with Finance', 'Decision needed', 'flag', 1, 2],
   ['Pledge payments past due', `${usd(due)} on ${dueN} pledges. Monthly reminders`, 'Director and fundraisers', 'Watching', 'flag', 1, 1],
-  ['Email bounces before the last appeal email', 'Clean-up by 12/18. Addresses already fixed 12/1', 'Coordinator B', 'Watching', 'flag', 1, 0],
+  ['Email bounces before the last appeal email', 'Clean-up by ⟦2026-12-18|md|2026-12-23⟧. Addresses already fixed 12/1', 'Coordinator B', 'Watching', 'flag', 1, 0],
   ['Unexplained close differences', 'Every reconciling item listed with evidence', 'Director with Finance', 'On target', 'pass', 0, 2]
  ];
  const heat = (() => { const S = 62, O = 34, lv = ['Low', 'Medium', 'High'], tint = (l, i) => ['var(--soft)', 'var(--gold-pale)', 'var(--amber-pale)', 'var(--red-pale)', 'var(--red-pale)'][l + i];
@@ -3054,22 +3092,22 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
    ${[0, 1, 2, 3, 4].map(m => { const x0 = L + m * gw + gw * .18, bw = gw * .3; return `<rect x="${x0}" y="${y(FY26[m])}" width="${bw}" height="${y(0) - y(FY26[m])}" fill="var(--slate)" opacity=".45" rx="2"><title>${MON[m]} FY26: ${M(FY26[m])}</title></rect><rect x="${x0 + bw + 3}" y="${y(FY27[m])}" width="${bw}" height="${y(0) - y(FY27[m])}" fill="var(--accent)" rx="2"><title>${MON[m]} FY27: ${M(FY27[m])}</title></rect><text x="${x0 + bw + 1.5}" y="${H - 8}" text-anchor="middle" class="vx s">${MON[m]}</text>`; }).join('')}</svg>
    <p class="lgd"><span><i class="lg-26b"></i>FY26</span><span><i class="lg-27b"></i>FY27</span></p>`; };
  const RPTS = [
-  {tab:'Weekly gift report', cad:'Mondays, 10 a.m.', id:'EM-GIFT-WK-2026-12-14', iss:'Mon 12/14/2026, 10 a.m.', thru:'Fri 12/11/2026', for:'Deans and campus partners', prep:'Gifts and data coordinator · Director, Advancement Services', dist:'Each Dean and program lead, with their development officer copied', st:'on',
-   bl:'**905 gifts** and **$512,400** came in this week, after Giving Tuesday’s **1,180 donors**. FY27 stands at **$9.84M** through 12/11, ahead of last year at this point.', ask:'Tell Annual Giving by **12/16** about any fund you want named in the last appeal email on **12/29**.',
+  {tab:'Weekly gift report', cad:'Mondays, 10 a.m.', id:'EM-GIFT-WK-2026-12-14', iss:'⟦W|wmdy⟧, 10 a.m.', thru:'⟦WF|wmdy⟧', for:'Deans and campus partners', prep:'Gifts and data coordinator · Director, Advancement Services', dist:'Each Dean and program lead, with their development officer copied', st:'on',
+   bl:'**905 gifts** and **$512,400** came in this week, after Giving Tuesday’s **1,180 donors**. FY27 stands at **$9.84M** through ⟦WF|md⟧, ahead of last year at this point.', ask:'Tell Annual Giving by **⟦2026-12-16|md|2026-12-23⟧** about any fund you want named in the last appeal email on **12/29**.',
    kn:[['905','Gifts this week','on','Giving Tuesday week: 1,210'],['$512,400','Received this week','on',''],['$9.84M','FY27 to date','on','39% of the $25.5M goal'],['94%','Receipted in 2 days','watch','Target 95%. Up from 91% in November']],
    paceT:'FY27 to date by partner, with gifts this week', pace:() => hbars(PART.map(p => [p[0], p[1], p[2] + ' this week']), musd, 'var(--slate)'),
-   chk:['Every batch balanced to its deposit or settlement', 'GiveCampus settlement matched for the week', 'Anonymous donors shown as “Anonymous”', 'Counted to CASE standards', 'Totals match Raiser’s Edge at 6 a.m. on 12/14'],
-   exc:[['Email bounces before the last appeal email', 'Coordinator B', 'Clean-up by 12/18', 'watch'], ['Gift date questions from fundraisers', 'Director with Finance', 'Memo on 12/16', 'watch'], ['November close signed, $0 unexplained', 'Director with Finance', 'For information', 'on']],
-   next:[['12/14', 'Temporary entry help starts, checks only'], ['12/24 to 12/31', 'Holiday rota with a daily receipt run'], ['12/31', 'Calendar year-end. Postmark rule applies to mailed checks.']],
+   chk:['Every batch balanced to its deposit or settlement', 'GiveCampus settlement matched for the week', 'Anonymous donors shown as “Anonymous”', 'Counted to CASE standards', 'Totals match Raiser’s Edge at 6 a.m. on ⟦W|md⟧'],
+   exc:[['Email bounces before the last appeal email', 'Coordinator B', 'Clean-up by ⟦2026-12-18|md|2026-12-23⟧', 'watch'], ['Gift date questions from fundraisers', 'Director with Finance', 'Memo on ⟦2026-12-16|md|2026-12-23⟧', 'watch'], ['November close signed, $0 unexplained', 'Director with Finance', 'For information', 'on']],
+   next:[['⟦W|md⟧', 'Temporary entry help starts, checks only'], ['12/24 to 12/31', 'Holiday rota with a daily receipt run'], ['12/31', 'Calendar year-end. Postmark rule applies to mailed checks.']],
    dec:[]},
   {tab:'Monthly progress and close', cad:'Business day 7', id:'EM-PROG-MO-2026-12-09', iss:'Wed 12/9/2026', thru:'Mon 11/30/2026', for:'Senior Associate Vice President and IA leadership', prep:'Director, Advancement Services · Senior Associate Vice President', dist:'IA leadership team, with Finance copied', st:'on',
-   bl:'November closed with Finance on **12/8**, with **$0 unexplained**. FY27 is at **$7.64M** through November, **9% ahead** of the same point last year.', ask:'Sign the **year-end gift date rules memo** with Finance by **12/16**.',
+   bl:'November closed with Finance on **12/8**, with **$0 unexplained**. FY27 is at **$7.64M** through November, **9% ahead** of the same point last year.', ask:'Sign the **year-end gift date rules memo** with Finance by **⟦2026-12-16|md|2026-12-23⟧**.',
    kn:[['$1.99M','November received','on','November last year: $1.9M'],['$7.64M','FY27 through November','on','30% of the goal'],['+9%','Against last year','on','FY26 through November: $7.0M'],['91%','Receipted in 2 days','watch','Target 95%. Daily runs started 12/1']],
    paceT:'Received by month, FY27 against FY26', pace:pairBars,
    chk:['Raiser’s Edge to General Ledger tie-out signed 12/8', '3 reconciling items listed with evidence, net +$2,365', 'Every deposit balanced', 'Pledge receivable matched to the ledger, including the new $150,000 pledge'],
    exc:[['Stock gift value against sale proceeds, −$212', 'Director with Finance', 'Listed, no action', 'on'], ['October matching gift receivable reversed, −$1,238', 'Finance', 'Closed', 'on'], ['Pledges past due over 90 days, $94,000', 'Fundraisers', 'Reminders sent 12/7', 'watch']],
-   next:[['12/14', 'Temporary entry help starts'], ['12/16', 'Gift date rules memo to fundraisers'], ['1/11', 'December close signed with Finance']],
-   dec:[['Sign the year-end gift date rules memo', 'Senior Associate Vice President and Finance', '12/16'], ['Approve the holiday rota and overtime', 'Senior Associate Vice President', '12/18']]},
+   next:[['⟦W|md⟧', 'Temporary entry help starts'], ['⟦2026-12-16|md|2026-12-23⟧', 'Gift date rules memo to fundraisers'], ['1/11', 'December close signed with Finance']],
+   dec:[['Sign the year-end gift date rules memo', 'Senior Associate Vice President and Finance', '⟦2026-12-16|md|2026-12-23⟧'], ['Approve the holiday rota and overtime', 'Senior Associate Vice President', '⟦2026-12-18|md|2026-12-23⟧']]},
   {tab:'Quarterly Board report', cad:'Quarterly', id:'EM-BOARD-QT-2026-10-20', iss:'Tue 10/20/2026', thru:'Wed 9/30/2026 (Q1)', for:'Board advancement committee, through the Senior Associate Vice President', prep:'Director, Advancement Services · Senior Associate Vice President', dist:'Board advancement committee and the President’s office', st:'on',
    bl:'First-quarter receipts of **$3.62M**, **9% above** the first quarter last year. Scholarships and the Emerson Fund carry most of the growth.', ask:'For information. **No Board decision** this quarter.',
    kn:[['$3.62M','Q1 received','on','Q1 FY26: $3.3M'],['3,140','Donors in Q1','on',''],['$1.85M','New commitments','on','Counted separately from receipts'],['1,212','Alumni donors','watch','4% behind last year']],
@@ -3109,16 +3147,16 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
  const EB = window.__EB || {B0:564000, BF:568400};
  const Q4 = [
   ['Needs attention today', 'alert', [
-   {t:'Temporary help starts today', v:'2 staff', st:'watch', ev:'Two temporary staff start checks-only entry today, **35 hours a week each**, through **1/15**. Coordinators verify every batch.', own:'Director', due:'Today, 12/14', rec:'Pair each temp with a coordinator for the first two batches, then check a 10% sample daily.', out:'Weekly capacity rises from **900 to 1,600 gifts**, and the backlog clears by **1/15**.'},
-   {t:'Gifts waiting to be entered', v:'315', st:'watch', ev:'The week ending 12/4 brought **1,210 gifts** against capacity of **900**. The week ending 12/11 brought **905**.', own:'Coordinators', due:'12/18', rec:'Enter online gifts first, then checks, so Giving Tuesday donors get their receipts first.', out:'Receipts back within **2 business days** by **12/18**.'}]],
+   {t:'Temporary help starts today', v:'2 staff', st:'watch', ev:'Two temporary staff start checks-only entry today, **35 hours a week each**, through **1/15**. Coordinators verify every batch.', own:'Director', due:'Today, ⟦T|md⟧', rec:'Pair each temp with a coordinator for the first two batches, then check a 10% sample daily.', out:'Weekly capacity rises from **900 to 1,600 gifts**, and the backlog clears by **1/15**.'},
+   {t:'Gifts waiting to be entered', v:'315', st:'watch', ev:'The week ending 12/4 brought **1,210 gifts** against capacity of **900**. The week ending ⟦WF|md⟧ brought **905**.', own:'Coordinators', due:'⟦2026-12-18|md|2026-12-23⟧', rec:'Enter online gifts first, then checks, so Giving Tuesday donors get their receipts first.', out:'Receipts back within **2 business days** by **⟦2026-12-18|md|2026-12-23⟧**.'}]],
   ['Decisions for leadership', 'cal', [
-   {t:'Year-end gift date rules memo', v:'by 12/16', st:'act', dec:0},
-   {t:'Holiday rota and overtime', v:'by 12/18', st:'watch', dec:1}]],
+   {t:'Year-end gift date rules memo', v:'by ⟦2026-12-16|md|2026-12-23⟧', st:'act', dec:0},
+   {t:'Holiday rota and overtime', v:'by ⟦2026-12-18|md|2026-12-23⟧', st:'watch', dec:1}]],
   ['At risk in the next 30 days', 'target', [
    {t:'Peak week ending 1/1', v:'2,350 gifts', st:'watch', ev:'Forecast **2,350 gifts**, **2.6 times** standard capacity. Late mail keeps volume high into mid-January.', own:'Director', due:'1/1', rec:'Holiday rota with a daily receipt run, temporary help in place, and no new projects until **1/15**.', out:'Worst week near **4.3 business days** to receipt, close to last December’s **4.1**.'},
-   {t:'Email before the last appeal email', v:'89.4%', st:'watch', ev:'Deliverable email is **89.4%** against a **90%** target. The last appeal email goes out **12/29**.', own:'Coordinator B', due:'12/18', rec:'Clean up bounces and suppress hard bounces before Annual Giving pulls the list.', out:'Fewer bounces in the busiest giving week of the year.'}]],
+   {t:'Email before the last appeal email', v:'89.4%', st:'watch', ev:'Deliverable email is **89.4%** against a **90%** target. The last appeal email goes out **12/29**.', own:'Coordinator B', due:'⟦2026-12-18|md|2026-12-23⟧', rec:'Clean up bounces and suppress hard bounces before Annual Giving pulls the list.', out:'Fewer bounces in the busiest giving week of the year.'}]],
   ['Resources needed', 'users', [
-   {t:'Holiday overtime', v:'up to $2,700', st:'watch', ev:'Up to **60 hours** at **$45 an hour** to cover 12/24 to 12/31 with two staff a day.', own:'Senior Associate Vice President', due:'12/18', rec:'Approve up to 60 hours. Unused hours aren’t spent.', out:'A daily receipt run on every working day of the peak.'},
+   {t:'Holiday overtime', v:'up to $2,700', st:'watch', ev:'Up to **60 hours** at **$45 an hour** to cover 12/24 to 12/31 with two staff a day.', own:'Senior Associate Vice President', due:'⟦2026-12-18|md|2026-12-23⟧', rec:'Approve up to 60 hours. Unused hours aren’t spent.', out:'A daily receipt run on every working day of the peak.'},
    {t:'Budget forecast', v:`+${usd(EB.BF - EB.B0)}`, st:'watch', ev:`Full-year forecast **${usd(EB.BF)}** against a **${usd(EB.B0)}** budget, **${((EB.BF / EB.B0 - 1) * 100).toFixed(1)}% over**. December receipt postage and the email append drive it. The **$6,800** temporary-help underspend is already counted.`, own:'Director', due:'January budget review', rec:'Cover it within Institutional Advancement’s budget, or drop the spring email append.', out:'The year ends within **1%** of budget.'}]]
  ];
  $('#ex-q4').innerHTML = `<div class="sechead"><h3>Four questions, answered first</h3><p class="sub">Select any item for the evidence, owner, deadline, recommendation and expected outcome.</p></div>
@@ -3128,7 +3166,7 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
  const held = SYS.reduce((a, x) => a + x.held, 0);
  const AREAS = [
   {k:'gifts', n:'Gifts and receipts', i:'gift', st:'watch', sig:[['905', 'gifts last week'], ['315', 'waiting']],
-   rows:[['Gifts last week', '905', 'About 900', 'on'], ['Waiting to be entered', '315', 'Clear by 12/18', 'watch'], ['Complex gifts open', '7', 'None blocked', 'on'], ['Receipted in 2 days', KPI[0][2], '95% or more', 'watch']],
+   rows:[['Gifts last week', '905', 'About 900', 'on'], ['Waiting to be entered', '315', 'Clear by ⟦2026-12-18|md|2026-12-23⟧', 'watch'], ['Complex gifts open', '7', 'None blocked', 'on'], ['Receipted in 2 days', KPI[0][2], '95% or more', 'watch']],
    det:() => `<h4 class="h4">Gift processing pipeline, week ending 12/11</h4><ol class="pipeline">${PIPE.map(p => `<li class="${p[3] > p[4] ? 'over' : ''}"><b>${p[2].toLocaleString()}</b><span>${esc(p[0])}</span><small>${p[3]} days, target ${p[4]}</small></li>`).join('')}</ol>`},
   {k:'fin', n:'Finance and audit', i:'ledger', st:'on', sig:[['$0', 'unexplained'], ['5 of 5', 'closed by day 6']],
    rows:[['Unexplained difference', '$0', '$0', 'on'], ['Months closed by day 6', '5 of 5', 'Every month', 'on'], ['Next close', '1/11', 'Business day 6', 'on'], ['Audit requests on time', '5 of 5', 'All', 'on']],
@@ -3172,7 +3210,7 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
    {n:'Data governance review', own:'Director with IT', del:['Access review', 'Policy exceptions', 'Record health trend'], dep:['Access list from IT'], rd:[['Preferred address valid', '95.6%', 'on']]},
    {n:'Risks and benefits review', own:'Director with the Senior AVP', del:['Project status', 'Risk register', 'Benefits realized'], dep:['Updates from project owners'], rd:[['Risks with a named owner', '5 of 5', 'on']]}]],
   ['Annually', 'Year-end, audit, Giving Day and planning', [
-   {n:'Calendar year-end processing', own:'Director', del:['Postmark rule applied', 'Calendar-year receipts by 1/31', 'Year-end summary by 1/15'], dep:['Temporary help', 'Holiday rota', 'Gift date rules memo'], rd:[['Temporary help in place', 'Started 12/14', 'on']], rpt:3},
+   {n:'Calendar year-end processing', own:'Director', del:['Postmark rule applied', 'Calendar-year receipts by 1/31', 'Year-end summary by 1/15'], dep:['Temporary help', 'Holiday rota', 'Gift date rules memo'], rd:[['Temporary help in place', 'Started ⟦T|md⟧', 'on']], rpt:3},
    {n:'Fiscal-year close and audit', own:'Director with Finance', del:['June 30 cut-off', 'Audit samples and confirmations'], dep:['Finance audit calendar'], rd:[['Audit requests delivered on time', '5 of 5', 'on']]},
    {n:'Giving Day, March 25', own:'Annual Giving, with Advancement Services', del:['Live board', 'Same-day balancing'], dep:['GiveCampus designations tested'], rd:[['Designation test', 'Planned for March', 'watch']]},
    {n:'Budget and staffing plan', own:'Director with the Senior AVP', del:['FY28 budget request', 'Peak staffing plan'], dep:['Year-end results', 'Unit cost trend'], rd:[['Cost per gift processed', '$17.88', 'on']]}]]
@@ -3180,7 +3218,7 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
  $('#ex-rhythm').innerHTML = `<div class="sechead"><h3>Management rhythm</h3><p class="sub">What gets managed every day, week, month, quarter and year. Select an item for its deliverables, owner, dependencies, readiness and, where there is one, the sample report.</p></div>
   <div class="rhy">${RHY2.map((r, a) => `<div class="rhr"><div class="rhl"><b>${r[0]}</b><span>${esc(r[1])}</span></div><div class="rhc">${r[2].map((e, b) => `<button data-exo="r:${a}.${b}" class="${e.rd.some(x => x[2] !== 'on') ? 'warn' : ''}">${esc(e.n)}${e.rpt !== undefined ? `<small>${ic('ledger')}Sample report</small>` : ''}</button>`).join('')}</div></div>`).join('')}</div>`;
 
- const areaHtml = x => `<p class="eyebrow">How the operation works</p><h3 id="dlg-title">${esc(x.n)}</h3><table class="tbl"><thead><tr><th>Signal</th><th>Now</th><th>Target</th><th>Status</th></tr></thead><tbody>${x.rows.map(r => `<tr><th scope="row">${esc(r[0])}</th><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td><td>${swc(r[3])}</td></tr>`).join('')}</tbody></table>${x.det()}<p class="note">Synthetic data, as of December 14, 2026.</p>`;
+ const areaHtml = x => `<p class="eyebrow">How the operation works</p><h3 id="dlg-title">${esc(x.n)}</h3><table class="tbl"><thead><tr><th>Signal</th><th>Now</th><th>Target</th><th>Status</th></tr></thead><tbody>${x.rows.map(r => `<tr><th scope="row">${esc(r[0])}</th><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td><td>${swc(r[3])}</td></tr>`).join('')}</tbody></table>${x.det()}<p class="note">Synthetic data, as of ⟦T|full⟧.</p>`;
  const q4Html = x => x.dec !== undefined ? null : `<p class="eyebrow">Four questions</p><h3 id="dlg-title">${esc(x.t)}</h3><dl class="q4dl"><dt>Evidence</dt><dd>${B(x.ev)}</dd><dt>Owner</dt><dd><b>${esc(x.own)}</b></dd><dt>Deadline</dt><dd><b>${esc(x.due)}</b></dd><dt>Recommendation</dt><dd>${B(x.rec)}</dd><dt>Expected outcome</dt><dd>${B(x.out)}</dd></dl>`;
  const rhyHtml = (r, e) => `<p class="eyebrow">Management rhythm · ${r[0]}</p><h3 id="dlg-title">${esc(e.n)}</h3><dl class="q4dl"><dt>Accountable</dt><dd><b>${esc(e.own)}</b></dd><dt>Deliverables</dt><dd><ul>${e.del.map(x => `<li>${esc(x)}</li>`).join('')}</ul></dd><dt>Depends on</dt><dd><ul>${e.dep.map(x => `<li>${esc(x)}</li>`).join('')}</ul></dd><dt>Readiness</dt><dd>${e.rd.map(x => `<div class="rdi"><span>${esc(x[0])}</span><b>${esc(x[1])}</b>${swc(x[2])}</div>`).join('')}</dd></dl>${e.rpt !== undefined ? `<h4 class="h4">Sample report</h4>${rptSheet(e.rpt)}` : ''}`;
  document.addEventListener('click', e => {
@@ -3206,7 +3244,7 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
  $('#m2d').innerHTML = `<div class="scroll"><table class="tbl"><thead><tr><th>Model</th><th>Decision it supports</th><th>Who decides</th><th>Inputs you can change below</th><th>Guardrail</th></tr></thead><tbody>${M2D.map(r => `<tr><th scope="row">${esc(r[0])}</th><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('')}</tbody></table></div>`;
 
  const DEC10 = [72, 59, 48, 39, 31, 24, 18, 13, 9, 6];
- const PL = [['goal', 'Fiscal-year goal', 20, 30, .5, 25.5, v => '$' + v + 'M'], ['staff', 'Coordinators entering gifts', 2, 5, 1, 3, v => v], ['rate', 'Gifts per coordinator a week', 200, 400, 10, 300, v => v], ['temps', 'Temporary staff, 12/14 to 1/15', 0, 3, 1, 2, v => v], ['thr', 'Hours a week per temporary staff', 20, 40, 5, 35, v => v], ['pay', 'Temporary pay per hour', 25, 45, 1, 32, v => '$' + v], ['calls', 'Lapsed-donor calls Annual Giving can make', 0, 2840, 50, 550, v => v.toLocaleString()]];
+ const PL = [['goal', 'Fiscal-year goal', 20, 30, .5, 25.5, v => '$' + v + 'M'], ['staff', 'Coordinators entering gifts', 2, 5, 1, 3, v => v], ['rate', 'Gifts per coordinator a week', 200, 400, 10, 300, v => v], ['temps', 'Temporary staff, ⟦T|md⟧ to 1/15', 0, 3, 1, 2, v => v], ['thr', 'Hours a week per temporary staff', 20, 40, 5, 35, v => v], ['pay', 'Temporary pay per hour', 25, 45, 1, 32, v => '$' + v], ['calls', 'Lapsed-donor calls Annual Giving can make', 0, 2840, 50, 550, v => v.toLocaleString()]];
  $('#planner').innerHTML = `<div class="plan2"><div class="plin">${PL.map(p => `<label><span>${p[1]}</span><input type="range" id="pl-${p[0]}" min="${p[2]}" max="${p[3]}" step="${p[4]}" value="${p[5]}"><output id="po-${p[0]}"></output></label>`).join('')}<button class="enlbtn" id="pl-reset" type="button">Reset to the plan</button></div><div class="plout" id="plout" aria-live="polite"></div></div>`;
  function planRun() {
   const v = {}; PL.forEach(p => { v[p[0]] = +$('#pl-' + p[0]).value; $('#po-' + p[0]).textContent = p[6](v[p[0]]); });
@@ -3235,10 +3273,10 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
    sum:[['Lifetime giving','$7,000'],['Soft credit','$2,500'],['FY27 to date','$2,650'],['FY26','$1,300'],['Years in a row','9'],['First gift','2018']],
    hist:[300,300,550,1000,1300,2650],
    gifts:[['12/1/26','$25','Online, monthly','Emerson Fund','Hard','Emailed 12/2','Posted'],['11/1/26','$25','Online, monthly','Emerson Fund','Hard','Emailed 11/2','Posted'],['10/1/26','$25','Online, monthly','Emerson Fund','Hard','Emailed 10/2','Posted'],['9/30/26','$2,500','Online','Emerson Fund','Hard','Emailed 10/1','Posted'],['9/30/26','$2,500','Employer match','Emerson Fund','Soft (Northbridge Media has hard credit)','To the company','Posted 11/26']],
-   plan:['Recurring gift','**$25 a month** by card through GiveCampus. Next charge **1/1**. The card expires **1/27**, so Annual Giving sends an update email on **12/15**.'],
+   plan:['Recurring gift','**$25 a month** by card through GiveCampus. Next charge **1/1**. The card expires **1/27**, so Annual Giving sends an update email on **⟦2026-12-15|md|2026-12-23⟧**.'],
    stew:[['10/1','Thank-you email with the receipt'],['10/14','Note from the School of the Arts for the $2,500 gift'],['12/1','Giving Tuesday: monthly donors got the thank-you version, not the ask'],['12/2','Thank-you note for the employer match']],
    checks:[['Preferred address','ok','Valid, NCOA checked 9/26'],['Email','ok','Deliverable'],['Employer','ok','Northbridge Media, added from the match form'],['Duplicate check','ok','Merged 11/25: “A. Rivera” combined into this record'],['Solicit codes','ok','Email only'],['Class year','ok','2009']],
-   next:[['Card update email before it expires','Annual Giving','12/15'],['Leadership giving qualification call','Annual Giving','1/15']],
+   next:[['Card update email before it expires','Annual Giving','⟦2026-12-15|md|2026-12-23⟧'],['Leadership giving qualification call','Annual Giving','1/15']],
    defs:['hard','givingtues']},
   {flow:['$150,000 pledge: how it moves',[['Agreement signed','done'],['Payment schedule confirmed','done'],['Book the pledge','done'],['Acknowledge the pledge','done'],['Installment reminders','now']]], id:'40-02215', name:'Okonjo Family Foundation', sal:'Dr. Ada Okonjo, trustee', tags:['Foundation','Emerson Prison Initiative'], fr:'MGO 2', sol:'Through the trustee',
    shows:'A three-year pledge, from signature to booking',
@@ -3258,7 +3296,7 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
    plan:['How the stock is counted','Raiser’s Edge records **$24,180**, the mean of the high and low price on **11/18**. The broker sold the shares on **11/24** for **$23,968**. Finance booked the proceeds, and the **$212 difference** was listed at the November close on **12/8**.'],
    stew:[['11/20','Thank-you call from the School of the Arts'],['Spring','Scholarship report naming the student it supports']],
    checks:[['Valuation','ok','Mean of high and low, 11/18'],['Broker sale confirmation','ok','Sold 11/24, sent to Finance'],['Receipt','ok','Shares described, no value stated'],['Spouse','ok','Linked, joint salutation'],['Employer','warn','Asked 12/5, no reply yet'],['Address','ok','Valid']],
-   next:[['Follow up on the employer, for matching gifts','Coordinator C','12/18'],['Scholarship student meeting','Leadership giving 1','3/2027']],
+   next:[['Follow up on the employer, for matching gifts','Coordinator C','⟦2026-12-18|md|2026-12-23⟧'],['Scholarship student meeting','Leadership giving 1','3/2027']],
    defs:['recitem','case']},
   {flow:['Donor-advised fund grant: how it moves',[['Grant arrives','done'],['Hard credit to the sponsor','done'],['Soft credit to Morgan','done'],['Letters sent','done'],['Posted 11/26','done']]], id:'10-21877', name:'Morgan Ellis ’95', sal:'Morgan', tags:['Alumni ’95','School of Communication','Donor-advised fund'], fr:'MGO 1', sol:'Standard',
    shows:'A donor-advised fund grant and who gets the credit',
@@ -3285,7 +3323,7 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
  const DX = {
   '10-48213':{
    pr:{stage:1, port:'Annual giving pool, referred to Leadership giving', cap:'$25,000 to $49,999', incl:'High: 9 years in a row, monthly donor', last:['12/2', 'Thank-you note for the employer match'], next:['1/15/27', 'Leadership giving qualification call'], prop:null, src:'Wealth screening 3/2026, reviewed by prospect research'},
-   pl:{kind:'rec', title:'$25 a month by card, through GiveCampus', status:['On schedule', 'on'], note:'The card expires **1/27**. Annual Giving emails an update link on **12/15**, before the January charge fails.', sched:[['10/1', '$25', 'paid'], ['11/1', '$25', 'paid'], ['12/1', '$25', 'paid'], ['1/1', '$25', 'next'], ['2/1', '$25', 'tbd']], tot:['$300 a year', '$150 paid in FY27']},
+   pl:{kind:'rec', title:'$25 a month by card, through GiveCampus', status:['On schedule', 'on'], note:'The card expires **1/27**. Annual Giving emails an update link on **⟦2026-12-15|md|2026-12-23⟧**, before the January charge fails.', sched:[['10/1', '$25', 'paid'], ['11/1', '$25', 'paid'], ['12/1', '$25', 'paid'], ['1/1', '$25', 'next'], ['2/1', '$25', 'tbd']], tot:['$300 a year', '$150 paid in FY27']},
    gh:[['FY27 to date', 2650, 2500, 7, '$2,500', 'Emerson Fund'], ['FY26', 1300, 0, 13, '$1,000', 'Emerson Fund'], ['FY25', 1000, 0, 13, '$700', 'Emerson Fund, School of the Arts'], ['FY24', 550, 0, 13, '$250', 'Emerson Fund'], ['FY23', 300, 0, 12, '$25', 'Emerson Fund'], ['FY22', 300, 0, 12, '$25', 'Emerson Fund'], ['FY19 to FY21', 900, 0, 36, '$25', 'Emerson Fund']],
    fund:[['Emerson Fund', 6300], ['School of the Arts', 700], ['Employer match, soft credit', 2500]]},
   '40-02215':{
@@ -3402,13 +3440,13 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
   const [k, n] = t.dataset.exo.split(':'), i = +n;
   if (k === 'enl') {
    const ttl = {path:`Path to ${M(GOAL)}: received, forecast and goal`, wk:'Weekly gifts against team capacity'}[n];
-   openDlg(`<p class="eyebrow">Executive view</p><h3 id="dlg-title">${ttl}</h3><div class="enlfig">${ENL[n]()}</div><p class="note">Synthetic data, as of December 14, 2026. Hover a point for its value.</p>`, t);
+   openDlg(`<p class="eyebrow">Executive view</p><h3 id="dlg-title">${ttl}</h3><div class="enlfig">${ENL[n]()}</div><p class="note">Synthetic data, as of ⟦T|full⟧. Hover a point for its value.</p>`, t);
   } else if (k === 'g') {
    const p = DN[i];
    openDlg(`<p class="eyebrow">Donor profile · ${esc(p.name)}</p><h3 id="dlg-title">Receipts and credit</h3><div class="scroll"><table class="tbl dpt"><thead><tr><th>Date</th><th>Amount</th><th>Type</th><th>Fund</th><th>Credit</th><th>Receipt</th><th>Status</th></tr></thead><tbody>${p.gifts.map(g => `<tr><td>${g[0]}</td><td><b>${g[1]}</b></td><td>${esc(g[2])}</td><td>${esc(g[3])}</td><td>${esc(g[4])}</td><td>${esc(g[5])}</td><td><span class="st ${/Posted/.test(g[6]) ? 'pass' : 'flag'}">${esc(g[6])}</span></td></tr>`).join('')}</tbody></table></div><p class="note">Newest first. Synthetic data.</p>`, t);
   } else if (k === 'n' && i === 0) {
    let cum = 0, cum26 = 0; const live = window.EMPLUS && EMPLUS.ledger ? EMPLUS.ledger() : raised, add = live - raised;
-   const rows = FY27.map((v, m) => { const vv = v + (m === CUR ? add : 0); cum += vv; cum26 += FY26[m]; return `<tr><th scope="row">${MON[m]}${m === CUR ? ' to 12/14' : ''}</th><td>${usd(vv)}</td><td>${usd(cum)}</td><td>${usd(cum26)}</td></tr>`; }).join('');
+   const rows = FY27.map((v, m) => { const vv = v + (m === CUR ? add : 0); cum += vv; cum26 += FY26[m]; return `<tr><th scope="row">${MON[m]}${m === CUR ? ' to ⟦T|md⟧' : ''}</th><td>${usd(vv)}</td><td>${usd(cum)}</td><td>${usd(cum26)}</td></tr>`; }).join('');
    openDlg(`<p class="eyebrow">Executive view</p><h3 id="dlg-title">FY27 received to date: ${musd(live)}</h3><p class="note">Exact ledger total <b>${usd(live)}</b>${add ? ', including the live gift G-3430 traced on this page' : ''}. Rounded only for display.</p><p>${B(`That’s **${pct(live / GOAL)}** of the **${musd(GOAL)}** goal. The same months last year brought in **${musd(lastYrSame)}**.`)}</p><div class="scroll"><table class="tbl"><thead><tr><th>Month</th><th>FY27</th><th>FY27 total</th><th>FY26 total</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Counted under the CASE standards: cash, securities and pledge payments received in the fiscal year. New pledges are counted separately. Synthetic data.</p>`, t);
   } else if (k === 'n' && i === 1) {
    openDlg(`<p class="eyebrow">Executive view</p><h3 id="dlg-title">Forecast for June 30: ${musd(SIM.p50)}</h3><p>${B(`The middle of the forecast is **${musd(SIM.p50)}**. In 8 of 10 runs the year ends between **${musd(SIM.p10)}** and **${musd(SIM.p90)}**, and **${pct(SIM.pGoal)}** of runs reach the **${musd(GOAL)}** goal.`)}</p><div class="enlfig">${pathChart(860, 360, true)}</div><div class="next">How it works: 2,000 runs that follow last year’s month-by-month pattern, scaled to this year’s pace so far, with normal month-to-month swings.</div><p class="note">A planning range, not a promise. I update it after each monthly close. Synthetic data.</p>`, t);
@@ -3472,8 +3510,8 @@ try { if (window.top !== window.self) $$('.cp-link').forEach(a => { a.hidden = t
 })();
 
 </script>
-<script src="em-ops.js?v=2026-12-17-r18"></script>
-<script src="em-plus.js?v=2026-12-17-r18"></script>
+<script src="em-ops.js?v=2026-12-17-r19"></script>
+<script src="em-plus.js?v=2026-12-17-r19"></script>
 <style id="em-brand">
 /* ===== Emerson brand layer =====
    Colors from Emerson's Brand Resource Center (core: Emerson Purple #5F249F, Midnight Purple #331467, Taupe #F4EDD9;
