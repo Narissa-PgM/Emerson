@@ -944,6 +944,7 @@ main.wrap.fading,#dp.fading{opacity:0}
  <div class="g3 mt" id="ex-ops"></div>
  <div class="card mt" id="ex-teamops"></div>
  <div class="card mt" id="ex-dec"></div>
+ <div class="card mt" id="ex-opps"></div>
  <div class="card mt" id="ex-rpt"></div>
  <div class="card mt" id="ex-board"></div>
  <div class="card mt" id="ex-rhythm"></div>
@@ -1297,6 +1298,7 @@ main.wrap.fading,#dp.fading{opacity:0}
   <div class="g12"><div id="lybunt"></div><div class="chart" id="deciles"></div></div>
   <div class="modelcard"><b>Model card.</b> Logistic score on five features: consecutive years of giving, a Giving Day gift last year, event attendance in the last 12 months, email engagement in the last 90 days, and a December giving habit. Fitted on FY25 to FY26 renewals and checked on FY24 to FY25. The score helps fundraisers and annual giving decide whom to contact first. It does not set ask amounts and is never shown to donors.</div>
  </div>
+ <div class="card mt" id="opps"></div>
  <div class="card mt">
   <h3>Portfolio health for frontline fundraisers</h3>
   <p class="sub">Assigned prospects contacted in the last 12 months, and prospects with a next step on the calendar.</p>
@@ -2412,6 +2414,7 @@ const BH = [2022, 2023, 2024, 2025, 2026].map(y => [y, behavior(y)]), B26 = BH[4
   ['Lapsed 5 or more years', sy.filter(x => x.ly < 2022), 'Advancement Services, then Annual Giving', 'Data hygiene first (address and email update), then low-cost digital only.']];
  const fy26n = ly.length + back.length;
  const lyN = document.getElementById('lyN'); if (lyN) lyN.textContent = n0(ly.length);
+ window.__LYD = {ly, back, sy, syBack};
  window.__LYSY = {ly: ly.length, back: back.length, fy26: fy26n, sy: sy.length, lyAmt: sumF(ly), syAmt: sumL(sy), seg: T.map(t => ['LYBUNT · ' + t[0], t[1].length, sumF(t[1]), t[2]]).concat(S.map(t => ['SYBUNT · ' + t[0], t[1].length, sumL(t[1]), t[2]])), top: LY.slice(0, 3).map(x => [x.id, x.who, x.p])};
  el.innerHTML = `<div class="lysy-t"><div class="lysy-k"><span>LYBUNT</span><strong>${n0(ly.length)}</strong><small>of ${n0(fy26n)} FY26 donors not back yet · <b>${usd(sumF(ly))}</b> given in FY26</small><small><b>${n0(back.length)}</b> (${pct(back.length / fy26n)}) already renewed in FY27</small></div>
   <div class="lysy-k sy"><span>SYBUNT</span><strong>${n0(sy.length)}</strong><small>gave before FY26, not since · <b>${usd(sumL(sy))}</b> at their last gift</small><small><b>${n0(syBack.length)}</b> reactivated so far in FY27</small></div></div>
@@ -2420,6 +2423,107 @@ const BH = [2022, 2023, 2024, 2025, 2026].map(y => [y, behavior(y)]), B26 = BH[4
   ${S.map(t => `<tr><th scope="row">SYBUNT · ${t[0]}</th><td>${n0(t[1].length)}</td><td>${usd(sumL(t[1]))} <small class="mute">last gift</small></td><td>${t[2]}</td><td>${t[3]}</td></tr>`).join('')}</tbody></table></div>
   <div class="callout mt"><div><b>What Advancement Services does before any list goes out</b><span>Pull LYBUNT and SYBUNT lists only <b>after the nightly posting run</b>, so a donor whose gift is received but not yet posted is not asked again. Suppress <b>do-not-solicit</b>, deceased, anonymous-request and bad-address records; donors with an <b>open pledge</b> or a scheduled payment; and donors whose gift came this year through a donor-advised fund, an employer match or a soft credit. Refresh the list the day the appeal goes out.</span></div></div>`;
 })();
+
+/* ---------- Fundraising opportunities, as of Dec 14 (FY27 to date) ----------
+   Pools come from the same synthetic donor file as the donor flow and LYBUNT/SYBUNT.
+   Expected dollars use planning assumptions that anyone can change; replace them with Emerson's own response rates. */
+(function opps() {
+ const el = document.getElementById('opps'), D0 = window.__LYD; if (!el || !D0) return;
+ const a = (x, y) => (y >= Y0 && y <= Y1 ? x.amt[kY(y)] : 0) || 0, f26 = x => a(x, 2026);
+ const runTo = (x, y) => { let n = 0; for (let yy = y; yy >= Y0 && a(x, yy) > 0; yy--) n++; return n; };
+ const yrs = x => { let n = 0; for (let y = Y0; y <= 2026; y++) if (a(x, y) > 0) n++; return n; };
+ const last5 = x => [2022, 2023, 2024, 2025, 2026].filter(y => a(x, y) > 0);
+ const life = x => { let s = 0; for (let i = 0; i < NY; i++) s += x.amt[i]; return s; };
+ const avg5 = x => { const L = last5(x); return L.length ? L.reduce((s, y) => s + a(x, y), 0) / L.length : 0; };
+ const RK = 'em-oppr-v1', RD = {A: .35, B: .12, C: .2, D: .3, E: .05, F: .05, G: .03, I: .08, J: .15, K: .25};
+ const rates = () => { try { return Object.assign({}, RD, JSON.parse(localStorage.getItem(RK) || '{}')); } catch (x) { return Object.assign({}, RD); } };
+ const S = {
+  ce: ['Charles Wesley Emerson 1880 Society', 'https://emerson.edu/support-emerson/how-give/planned-giving/charles-wesley-emerson-1880-society'],
+  give: ['Emerson: ways to give (recurring, stock, payroll)', 'https://emerson.edu/support-emerson/give'],
+  gd: ['Emerson Giving Day 2025 on GiveCampus', 'https://www.givecampus.com/9ajctr'],
+  daf: ['Emerson: donor-advised funds', 'https://emerson.edu/donor-advised-funds-succession-plans'],
+  case: ['CASE: charitable provisions in the 2025 tax law', 'https://www.case.org/system/files/media/inline/CASE%20Key%20Charitable%20Giving%20Provisions%20in%20OBBBA%20.pdf'],
+  fid: ['Fidelity Charitable: 2026 changes', 'https://fidelitycharitable.org/articles/obbb-tax-reform.html'],
+  qcd: ['Congressional Research Service: QCDs', 'https://www.everycrsreport.com/files/2026-01-15_IF11377_61619926ac55e159b5cbc639d4891481a4c4f0a1.html'],
+  qcd2: ['2026 QCD limit $111,000', 'https://www.capitalgroup.com/advisor/account-resource-center/qualified-charitable-distributions.html'],
+  dtd: ['Double the Donation: matching gift statistics', 'https://doublethedonation.com/tips/matching-grant-resources/matching-gift-statistics/'],
+  neon: ['Neon One: 2026 Recurring Donor Report', 'https://neonone.com/resources/blog/recurring-giving-statistics/'],
+  pgc: ['PG Calc: loyalty and planned gifts (University of Texas study)', 'https://www.pgcalc.com/sites/default/files/outline2769.pdf'],
+  fep: ['Fundraising Effectiveness Project figures', 'https://rallyup.com/blog/donor-retention-strategies/']};
+ const lyU = D0.ly.filter(x => f26(x) < 25000);
+ const OP = [
+  {k: 'A', sh: 'Year-end', n: 'Calendar year-end: December givers not back yet', when: 'By Dec 31', due: '2026-12-31', own: 'Annual Giving and leadership gift officers', pool: lyU.filter(x => x.dec), base: f26,
+   def: 'LYBUNT donors (gave FY26, not yet FY27) under $25,000 who usually give in December.', why: 'They give in the last two weeks of the calendar year. A gift by Dec 31 counts for their 2026 taxes.', first: 'A personal note or call to leadership donors, an email and text to the rest, before Dec 24.', as: 'Build the list after the nightly posting run; suppress gifts in transit and open pledges; refresh Dec 22 and Dec 29.', src: ['give']},
+  {k: 'B', sh: 'Non-itemizers', n: 'First year of the deduction for donors who do not itemize', when: 'By Dec 31', due: '2026-12-31', own: 'Annual Giving', pool: lyU.filter(x => !x.dec && f26(x) < 1000), base: f26,
+   def: 'LYBUNT donors under $1,000 without a December habit, most likely to take the standard deduction.', why: 'From 2026, people who do not itemize can deduct cash gifts up to $1,000 ($2,000 joint). Gifts through a donor-advised fund do not count for it.', first: 'One plain message: your gift by Dec 31 may now be deductible even if you do not itemize. General information, not tax advice.', as: 'Segment by giving level; suppress donor-advised fund givers for this message; log the message code on each gift.', src: ['case', 'fid'], pol: 'P6'},
+  {k: 'C', sh: 'Bunching', n: 'Leadership donors: bunching with stock or a donor-advised fund', when: 'Dec, then spring', due: '2027-04-30', own: 'Leadership gift officers, with Gift Planning', pool: D0.ly.concat(D0.back).filter(x => f26(x) >= 1000 && f26(x) < 25000), base: f26,
+   def: 'FY26 donors of $1,000 to $24,999, renewed or not.', why: 'From 2026, itemizers deduct only gifts above 0.5% of their income, so some combine two years of giving into one, often with appreciated stock or a donor-advised fund.', first: 'Offer a two-year gift by stock or donor-advised fund grant; send the stock transfer instructions.', as: 'Keep the stock and donor-advised fund procedures ready; value stock at the mean of high and low; receipt within 2 business days.', src: ['fid', 'give', 'daf'], pol: 'P7'},
+  {k: 'D', sh: 'Upgrades', n: 'Upgrade: loyal donors whose giving is rising', when: 'Jan to Mar', due: '2027-03-31', own: 'Annual Giving; leadership officers above $1,000', pool: D0.back.filter(x => runTo(x, 2026) >= 3 && f26(x) > a(x, 2025) && f26(x) < 25000), base: x => f26(x) * .25,
+   def: 'Donors under $25,000 already back in FY27, giving 3 or more years in a row, whose FY26 gift was larger than FY25. Major donors stay with their gift officers.', why: 'Rising, consecutive givers are the most likely to accept a larger ask.', first: 'Ask 25% above last year’s gift in the next appeal, with the reason it matters.', as: 'Add the ask amount to each record; check the upgrade tag after the appeal.', src: []},
+  {k: 'E', sh: 'Monthly', n: 'Monthly giving: convert loyal annual donors', when: 'Jan, after year-end', due: '2027-02-28', own: 'Annual Giving', pool: D0.ly.concat(D0.back).filter(x => last5(x).length >= 4 && avg5(x) < 250), base: x => Math.max(0, 300 - avg5(x)),
+   def: 'Donors who gave in 4 of the last 5 years, averaging under $250 a year.', why: 'Monthly donors renew at about 79%, against about 32% for one-time donors, and stay far longer.', first: 'Invite them to give $25 a month through recurring giving on GiveCampus.', as: 'Set up the recurring gift to the standards; card updater and failed-payment procedure ready.', src: ['neon', 'give'], pol: 'P12'},
+  {k: 'F', sh: 'Matching', n: 'Matching gifts not yet claimed', when: 'Jan to Feb', due: '2027-02-28', own: 'Advancement Services with Annual Giving', pool: D0.ly.concat(D0.back).filter(x => f26(x) >= 50), base: x => Math.min(f26(x), 10000),
+   def: 'FY26 donors of $50 or more. The file has no employer on most records, so this starts with an employer screen.', why: 'An estimated $4 to $7 billion in matching gift funds goes unclaimed each year, and most employees do not know their employer matches.', first: 'Ask for the employer on the gift form and the receipt; screen the file against a matching gift database.', as: 'Add the employer field to every form; record matches with hard credit to the company and soft credit to the employee.', src: ['dtd'], note: 'The rate here is the share of donors assumed to have a match claimed: test it with a screen before planning on it.'},
+  {k: 'G', sh: '1880 Society', n: 'Planned giving: invitations to the 1880 Society', when: 'Spring and fall', due: '2027-06-30', own: 'Gift Planning', pool: DON.filter(x => yrs(x) >= 10 && last5(x).length >= 3 && life(x) >= 2500), base: () => 0, deferred: true,
+   def: 'Donors with 10 or more years of giving, 3 of the last 5 years, and $2,500 or more in lifetime giving.', why: 'Loyalty, recent consistent giving and larger amounts are the best signals of a future bequest.', first: 'A thank-you for their loyalty and an invitation to learn about the Charles Wesley Emerson 1880 Society.', as: 'Flag the pool; record expressed intent and statements of intent with the agreement on file.', src: ['pgc', 'ce']},
+  {k: 'H', sh: 'IRA (QCD)', n: 'IRA gifts (QCDs) from donors 70½ and older', when: 'Nov to Dec each year', due: '2027-12-31', own: 'Gift Planning, with Advancement Services', pool: null, base: () => 0, data: true,
+   def: 'Donors aged 70½ or older. The donor file has no birth or class year, so the first step is a data append.', why: 'In 2026 a donor 70½ or older can give up to $111,000 from an IRA without counting it as income; from 73 it can meet their required distribution.', first: 'Add class year or birth year from alumni records, then invite eligible donors before November.', as: 'Receipt QCDs as IRA distributions with no goods or services; the custodian letter is the source.', src: ['qcd', 'qcd2'], pol: 'P5'},
+  {k: 'I', sh: 'Lapsed 1 year', n: 'Reactivate donors lapsed one year', when: 'Jan to Mar', due: '2027-03-31', own: 'Annual Giving', pool: D0.sy.filter(x => x.ly === 2025), base: x => a(x, 2025),
+   def: 'SYBUNT donors whose last gift was in FY25.', why: 'The longer a donor stays lapsed, the less likely they return; one year is the best time to ask.', first: 'A “we miss you” message that names their last gift and what it supported.', as: 'Update addresses and emails first; suppress anyone who asked not to be contacted.', src: ['fep']},
+  {k: 'J', sh: 'Giving Day', n: 'Giving Day donors not back yet', when: 'Spring Giving Day', due: '2027-03-31', own: 'Annual Giving', pool: D0.ly.filter(x => x.g && f26(x) < 25000), base: f26,
+   def: 'LYBUNT donors under $25,000 with a Giving Day gift in their history: the pool to invite, not past participants.', why: 'Donors with a Giving Day history respond to a day with a clear goal. Emerson’s Giving Day 2025 brought 493 donors and $158,227.', first: 'A personal reminder before Giving Day; ask them to be early donors.', as: 'Tag Giving Day gifts by source code; post the day’s gifts within 2 business days.', src: ['gd']},
+  {k: 'K', sh: 'Second gift', n: 'Second gift from first-time donors', when: 'Within 90 days', due: '2027-03-31', own: 'Annual Giving', pool: D0.ly.filter(x => x.c === 2026 && f26(x) < 25000), base: f26,
+   def: 'Donors whose first gift was in FY26 and who have not given in FY27.', why: 'Most first-time donors do not give a second time; a planned second ask and a fast thank-you change that.', first: 'A thank-you with impact, then a second ask within 90 days of the anniversary of their first gift.', as: 'Make the first receipt and thank-you fast and right; tag first-time donors on entry.', src: ['fep']}];
+ const est = o => { const r = rates()[o.k] || 0; return o.pool ? o.pool.reduce((s, x) => s + o.base(x), 0) * r : 0; };
+ const M = v => v >= 1e6 ? '$' + (v / 1e6).toFixed(2).replace(/0$/, '') + 'M' : v >= 1e3 ? '$' + Math.round(v / 1e3).toLocaleString() + 'K' : '$' + Math.round(v);
+ const uni = new Set(); OP.filter(o => o.pool && !['C', 'F'].includes(o.k)).forEach(o => o.pool.forEach(x => uni.add(x)));
+ window.__OPPS = {list: () => OP.map(o => ({k: o.k, sh: o.sh, n: o.n, when: o.when, own: o.own, count: o.pool ? o.pool.length : null, est: est(o), deferred: !!o.deferred, data: !!o.data, first: o.first})), uniq: uni.size};
+ function render() {
+  const L = OP.map(o => [o, est(o)]), money = L.filter(x => x[1] > 0).sort((p, q) => q[1] - p[1]), mx = money.length ? money[0][1] : 1;
+  const soon = OP.filter(o => o.due <= '2026-12-31');
+  el.innerHTML = `<div class="sechead"><h3>Fundraising opportunities in the donor file</h3><p class="sub">Where the next gifts are likely to come from, as of <b>Mon, Dec 14</b>. <b>Advancement Services</b> builds and cleans each list; fundraisers own the ask. Counts come from the synthetic donor file; expected dollars use planning assumptions you can change in each card.</p></div>
+   <div class="op-top"><div class="op-k"><span>Donors in at least one opportunity</span><strong>${n0(uni.size)}</strong><small>counted once, broad screens left out</small></div>
+    <div class="op-k"><span>Time-critical</span><strong>Dec 31</strong><small><b>${soon.length}</b> opportunities end with the calendar year</small></div>
+    <button type="button" class="op-k op-ch" data-opp-chart><span>Expected this fiscal year, by opportunity</span>${bars(money.slice(0, 6), mx, false)}<small>planning estimate · select to enlarge</small></button></div>
+   <div class="op-grid">${L.map(([o, v]) => `<button type="button" class="op-c${o.due <= '2026-12-31' ? ' hot' : ''}" data-opp="${o.k}"><span class="op-w">${esc(o.when)}</span><b>${esc(o.n)}</b><span class="op-n">${o.pool ? `<strong>${n0(o.pool.length)}</strong> donors` : '<strong>Data first</strong>'}${o.deferred ? ' · future gifts' : o.data ? '' : ` · <strong>${M(v)}</strong> expected`}</span><small>${esc(o.own)}</small></button>`).join('')}</div>
+   <p class="note"><b>Not additive:</b> one donor can be in several opportunities. Tax points are general information, not tax advice; donors should ask their own advisors. Planning assumptions are starting points to replace with Emerson’s own results.</p>`;
+ }
+ function bars(L, mx, big) { const W = big ? 640 : 300, bh = big ? 24 : 12, gap = big ? 10 : 5, lw = big ? 300 : 92;
+  return `<svg viewBox="0 0 ${W} ${L.length * (bh + gap)}" class="op-svg" role="img" aria-label="Expected dollars by opportunity">${L.map(([o, v], i) => { const y = i * (bh + gap), w = Math.max(3, (W - lw - 70) * v / mx); return `<text x="0" y="${y + bh * (big ? .72 : .85)}" class="t">${esc(big ? (o.n.length > 46 ? o.n.slice(0, 44) + '…' : o.n) : o.sh)}</text><rect x="${lw}" y="${y}" width="${w}" height="${bh}" rx="4" class="b"/><text x="${lw + w + 6}" y="${y + bh * .78}" class="v">${M(v)}</text>`; }).join('')}</svg>`; }
+ function dlg(k, trig) {
+  const o = OP.find(x => x.k === k); if (!o) return; const r = rates()[o.k], v = est(o), cnt = o.pool ? o.pool.length : 0, baseSum = o.pool ? o.pool.reduce((s, x) => s + o.base(x), 0) : 0;
+  const tiers = o.pool ? [[0, 100], [100, 1000], [1000, 25000], [25000, Infinity]].map(t => [t, o.pool.filter(x => f26(x) >= t[0] && f26(x) < t[1]).length]).filter(t => t[1]) : [];
+  const days = Math.max(0, Math.round((new Date(o.due + 'T12:00') - TODAY) / 864e5));
+  openDlg(`<p class="eyebrow">Fundraising opportunity ${o.k}</p><h3 id="dlg-title">${esc(o.n)}</h3>
+   <div class="op-dk"><div><span>Donors</span><b>${o.pool ? n0(cnt) : 'Data first'}</b></div><div><span>${o.deferred ? 'Future gifts' : 'Expected this year'}</span><b>${o.deferred ? `about ${n0(Math.round(cnt * r))} intentions` : o.data ? '—' : M(v)}</b></div><div><span>Deadline</span><b>${esc(o.when)}</b><small>${days} days</small></div><div><span>Owner</span><b class="sm">${esc(o.own)}</b></div></div>
+   <p><b>Why now:</b> ${esc(o.why)}</p><p><b>Who is in it:</b> ${esc(o.def)}</p>
+   ${tiers.length ? `<p class="mute">By FY26 gift: ${tiers.map(t => `${t[0][1] === Infinity ? '$' + n0(t[0][0]) + '+' : '$' + n0(t[0][0]) + '–' + n0(t[0][1] - 1)}: <b>${n0(t[1])}</b>`).join(' · ')}</p>` : ''}
+   ${o.data ? '' : `<div class="op-as"><label>Planning assumption: <b>${o.deferred ? 'share who state an intention' : o.k === 'F' ? 'share with a match claimed' : o.k === 'E' ? 'share who convert to monthly' : o.k === 'D' ? 'share who accept a 25% larger ask' : 'share who give'}</b> <input type="number" min="0" max="100" step="1" value="${Math.round(r * 100)}" data-opp-rate="${o.k}" aria-label="Planning assumption, percent">%</label><span class="mute">× ${o.deferred ? n0(cnt) + ' donors' : M(baseSum) + (o.k === 'E' ? ' added per year if all converted' : o.k === 'D' ? ' in 25% increases' : o.k === 'I' ? ' at their last gift' : ' at their FY26 gift')}</span></div>${o.note ? `<p class="mute">${esc(o.note)}</p>` : ''}`}
+   <div class="op-3"><button type="button" class="enlbtn" data-opp-k="${o.k}" data-opp-pop="smarter">SMARTER</button><button type="button" class="enlbtn" data-opp-k="${o.k}" data-opp-pop="swot">SWOT</button><button type="button" class="enlbtn" data-opp-k="${o.k}" data-opp-pop="sop">Steps</button></div><div id="opPop"></div>
+   <table class="tbl mt"><tbody><tr><th scope="row">First step</th><td>${esc(o.first)}</td></tr><tr><th scope="row">Advancement Services’ part</th><td>${esc(o.as)}</td></tr>${o.pol ? `<tr><th scope="row">Policy</th><td><button type="button" class="linkbtn" data-ep-pol="${o.pol}">${o.pol} in the policy register</button></td></tr>` : ''}</tbody></table>
+   ${o.src.length ? `<p class="note">Sources: ${o.src.map(s => `<a href="${S[s][1]}" target="_blank" rel="noopener">${esc(S[s][0])}</a>`).join(' · ')}. Counts are from the synthetic donor file.</p>` : '<p class="note">Counts are from the synthetic donor file.</p>'}`, trig);
+ }
+ function pop(k, which) {
+  const o = OP.find(x => x.k === k), box = document.getElementById('opPop'); if (!o || !box) return; const cnt = o.pool ? o.pool.length : 0, v = est(o);
+  const html = which === 'smarter' ? `<table class="tbl"><tbody><tr><th>Specific</th><td>${esc(o.first)}</td></tr><tr><th>Measurable</th><td>${o.pool ? `${n0(cnt)} donors; ${o.deferred ? 'intentions recorded' : 'gifts tagged with the opportunity code'}${!o.deferred && !o.data ? `, target <b>${M(v)}</b>` : ''}` : 'Share of records with an age or class year, then QCD gifts received'}</td></tr><tr><th>Achievable</th><td>The list comes from Raiser’s Edge; the steps use existing procedures.</td></tr><tr><th>Relevant</th><td>Emerson 2030 needs dependable, growing support for students and programs.</td></tr><tr><th>Time-bound</th><td>${esc(o.when)}</td></tr><tr><th>Evaluate</th><td>Results by opportunity code at the monthly review.</td></tr><tr><th>Readjust</th><td>Replace the planning assumption with the actual rate after the first round.</td></tr></tbody></table>`
+   : which === 'swot' ? `<div class="op-sw"><div><b>Strengths</b><p>The pool comes straight from the donor file, with suppressions applied.</p></div><div><b>Gaps to close</b><p>${o.data || o.k === 'F' ? 'The data needed is missing on most records.' : 'Response rates are assumptions until the first round is measured.'}</p></div><div><b>Opportunities</b><p>${esc(o.why)}</p></div><div><b>Threats</b><p>Too many asks to the same donors; coordinate with the other opportunities they are in.</p></div></div>`
+   : `<ol class="op-st"><li>Advancement Services builds the list: ${esc(o.def)}</li><li>Suppress do-not-solicit, deceased, anonymous-request and bad-address records, open pledges and gifts in transit.</li><li>${esc(o.own)} approve the list and the message.</li><li>${esc(o.first)}</li><li>Tag every gift with the opportunity code; report weekly.</li><li>${esc(o.as)}</li></ol>`;
+  box.innerHTML = `<div class="op-pop">${html}</div>`;
+ }
+ document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-opp],[data-opp-pop],[data-opp-chart]'); if (!t) return;
+  if (t.dataset.oppPop) return pop(t.dataset.oppK, t.dataset.oppPop);
+  if (t.hasAttribute('data-opp-chart')) { const L = OP.map(o => [o, est(o)]).filter(x => x[1] > 0).sort((p, q) => q[1] - p[1]); return openDlg(`<p class="eyebrow">Fundraising opportunities</p><h3 id="dlg-title">Expected this fiscal year, by opportunity</h3>${bars(L, L[0][1], true)}<table class="tbl"><thead><tr><th>Opportunity</th><th>Donors</th><th>Expected</th><th>When</th></tr></thead><tbody>${L.map(([o, v]) => `<tr><td>${esc(o.n)}</td><td>${n0(o.pool.length)}</td><td><b>${M(v)}</b></td><td>${esc(o.when)}</td></tr>`).join('')}</tbody></table><p class="note">Planning estimates from the synthetic donor file, not additive: a donor can be in several opportunities.</p>`, t); }
+  dlg(t.dataset.opp, t); });
+ document.addEventListener('change', e => { const t = e.target; if (!t.dataset || !t.dataset.oppRate) return; const v = Math.max(0, Math.min(100, +t.value || 0)) / 100, R = rates(); R[t.dataset.oppRate] = v; try { localStorage.setItem(RK, JSON.stringify(R)); } catch (x) {} render(); renderExec(); dlg(t.dataset.oppRate); });
+ function renderExec() { const ex = document.getElementById('ex-opps'); if (!ex) return; const L = OP.map(o => [o, est(o)]).filter(x => x[1] > 0).sort((p, q) => q[1] - p[1]).slice(0, 3);
+  ex.innerHTML = `<div class="sechead"><h3>Fundraising opportunities that need a decision</h3><p class="sub">From the donor file as of Dec 14. Select one for the detail, or see all in Reports.</p></div>
+   <ol class="op-dec"><li><b>Approve calendar year-end outreach by Dec 24</b> to ${n0(OP[0].pool.length)} December givers not back yet and ${n0(OP[1].pool.length)} small donors who may now deduct without itemizing. <button type="button" class="linkbtn" data-opp="A">Detail</button></li>
+   <li><b>Fund an employer screen for matching gifts</b> in January: the donor file has no employer on most records. <button type="button" class="linkbtn" data-opp="F">Detail</button></li>
+   <li><b>Approve an age or class-year append</b> so Gift Planning can invite IRA gifts before next November. <button type="button" class="linkbtn" data-opp="H">Detail</button></li></ol>
+   <p class="mute">Largest expected this year: ${L.map(([o, v]) => `${esc(o.n)} (<b>${M(v)}</b>)`).join('; ')}. Planning estimates. <button type="button" class="linkbtn" data-go="reports" data-sub="3">All opportunities</button></p>`; }
+ render(); renderExec();
+})();
+
 
 (function sankey() {
  const Wd = 900, H = 400, nw = 16, gap = 14, L = [['FY25 donors', B26.prior, 'var(--slate)'], ['Lapsed before FY25', B26.Reactivated, 'var(--muted)'], ['First-time donors', B26.New, 'var(--gold)']];
@@ -2681,7 +2785,7 @@ const SUBS = {
  staff:[['My day',['st-day']],['Nightly checks and reminders',['st-auto']],['Procedures helper',['st-sop']],['Procedures library',['st-lib']],['Practice mode',['st-practice']],['Donor requests',['st-intake']]],
 campus:[['Gift or sponsored award',['giftgrant','ep-gga']],['Partner reporting needs',['ep-partners']],['Partner data requests',['dreq']],['Service levels',['partners']]],
  teamv:[['What needs you',['tv-needs']],['What you will hear, and when',['tv-hear']],['Shared calendar',['tv-cal']],['Messages',['tv-msgs']],['Request from Advancement Services',['tv-req']]],
- exec:[['Briefing',['ex-hero','ex-nums']],['Four questions',['ex-q4']],['How the operation works',['ex-map','ep-trace','ep-scen']],['Operations',['ex-ops','ex-teamops']],['Decisions',['ex-dec']],['Reports on a schedule',['ex-rpt']],['Board reports',['ex-board']],['Management rhythm',['ex-rhythm']],['Risks and Emerson 2030',['ex-risk','ex-2030']]],
+ exec:[['Briefing',['ex-hero','ex-nums']],['Four questions',['ex-q4']],['How the operation works',['ex-map','ep-trace','ep-scen']],['Operations',['ex-ops','ex-teamops']],['Decisions',['ex-dec','ex-opps']],['Reports on a schedule',['ex-rpt']],['Board reports',['ex-board']],['Management rhythm',['ex-rhythm']],['Risks and Emerson 2030',['ex-risk','ex-2030']]],
  overview:[['At a glance',['surge','actions']],['Scorecard',['scorecard']],['Year wheel',['wheel']],['Gift lifecycle',['life']],['Duties in the posting',['dutymap']],['Emerson context',['context']],['Best-practice check',['ep-gap']]],
  emerson:[['Mission and values',['mission','values']],['Priorities and initiatives',['prio','initiatives']],['Recent milestones',['gday','milestones']],['Sources',['sources']]],
  areas:[['All six areas',['area-grid']]],
@@ -2689,7 +2793,7 @@ campus:[['Gift or sponsored award',['giftgrant','ep-gga']],['Partner reporting n
  close:[['Monthly reconciliation',['recon']],['October bridge and close calendar',['waterfall','closecal']],['Audit',['audit','em-audit']],['Year-end close',['yearend']]],
  crm:[['System map and feeds',['sysmap','feeds']],['Release and change log',['changes']],['Blackbaud watch',['bbsrc','bbkb']],['Procedures',['sops','ep-sops']]],
  quality:[['Record health and errors',['health','pareto']],['Duplicates',['dupes']],['Training and access',['errtrend','access']],['Confidentiality and policies',['policies','ep-pol']],['Records, archive and admin changes',['ep-rec']]],
- reports:[['Goal progress and forecast',['progress']],['Weekly report and catalog',['weekly','catalog']],['LYBUNT and SYBUNT renewal',['lybunt']],['Portfolio health',['portfolio']],['Sample reports, master format',['ep-rpts']]],
+ reports:[['Goal progress and forecast',['progress']],['Weekly report and catalog',['weekly','catalog']],['LYBUNT and SYBUNT renewal',['lybunt']],['Fundraising opportunities',['opps']],['Portfolio health',['portfolio']],['Sample reports, master format',['ep-rpts']]],
  lab:[['Donor behavior',['flow','behav']],['Cohorts and segments',['cohort','conc','rfm','kmeans']],['Timing and geography',['calendar','tilemap']],['Forecast models',['fcast','mape','season']],['Renewal models',['roc','calib','thresh']],['AI for data quality',['anom','nb']],['Model governance',['models','ep-anl']],['Decisions and scenarios',['m2d','planner']]],
  team:[['Coverage',['coverage','em-cover']],['Messages and rhythm',['em-msgs','rhythm']],['Access by role',['em-access']],['Workload',['workload']],['Budget and year-end staffing',['budget','yestaff']],['Training and task forces',['training','taskforce']],['First 90 days',['ninety']]],
  projects:[['Portfolio',['pm-portfolio']],['Prioritization',['pm-prioritize']],['Workday charter',['pm-charter']],['RAID and gates',['pm-raid','pm-gates']],['Benefits',['pm-benefits']]],
@@ -3367,8 +3471,8 @@ try { if (window.top !== window.self) $$('.cp-link').forEach(a => { a.hidden = t
 })();
 
 </script>
-<script src="em-ops.js?v=2026-12-16-r15"></script>
-<script src="em-plus.js?v=2026-12-16-r15"></script>
+<script src="em-ops.js?v=2026-12-16-r16"></script>
+<script src="em-plus.js?v=2026-12-16-r16"></script>
 <style id="em-brand">
 /* ===== Emerson brand layer =====
    Colors from Emerson's Brand Resource Center (core: Emerson Purple #5F249F, Midnight Purple #331467, Taupe #F4EDD9;
@@ -3478,6 +3582,16 @@ h3{font-family:var(--head);color:var(--em-midnight)}
 .area-duty .cap,.area-head,.area-swot .lab,.area-swot h4,.chg b,.col h4,.colhead,.cp-eyebrow,.cyc b,.dl b,.dwait i,.ev-report .etag,.ev-step b,.gqbox b,.mr-ctl dt,.plsched li small,.pm-meta b,.proof b,.q4dl dt,.rung b,.steps small,.urg{font-family:var(--ui)!important;text-transform:none!important;letter-spacing:.01em!important}
 #lysy td:nth-child(3){white-space:nowrap}.lysy-t{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}.lysy-k{background:var(--em-taupe);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:3px}.lysy-k span{font:700 13px var(--ui);color:var(--em-purple)}.lysy-k strong{font:400 46px/.95 var(--display);color:var(--em-midnight);align-self:flex-start;padding-bottom:6px;border-bottom:2px solid var(--em-purple);margin-bottom:4px}.lysy-k.sy strong{border-bottom-color:var(--em-bright)}.lysy-k small{font:13px/1.45 var(--ui);color:var(--ink)}
 @media(max-width:700px){.lysy-t{grid-template-columns:1fr}}
+.op-top{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:12px;margin:8px 0 14px}.op-k{background:var(--em-taupe);border:0;border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:3px;text-align:left;font:inherit;color:var(--ink)}.op-k span{font:700 13px var(--ui);color:var(--em-purple)}.op-k strong{font:400 42px/.95 var(--display);color:var(--em-midnight);align-self:flex-start;padding-bottom:6px;border-bottom:2px solid var(--em-purple);margin-bottom:4px}.op-k small{font:13px/1.45 var(--ui)}
+.op-ch{cursor:pointer}.op-ch:hover{box-shadow:0 0 0 2px var(--em-purple)}.op-svg{width:100%;height:auto;display:block;margin:4px 0}.op-svg .b{fill:var(--em-purple)}.op-svg .v{font:11px var(--ui);fill:var(--ink)}.op-svg .t{font:12.5px var(--ui);fill:var(--ink)}
+.op-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.op-c{display:flex;flex-direction:column;gap:5px;text-align:left;background:#fff;border:1px solid var(--line);border-top:4px solid var(--em-purple);border-radius:var(--radius);padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer}.op-c:hover{box-shadow:0 0 0 2px var(--em-purple)}.op-c.hot{border-top-color:var(--em-gold)}
+.op-c b{font:700 16px/1.3 var(--head);color:var(--em-midnight)}.op-w{align-self:flex-start;font:700 12px var(--ui);color:var(--em-midnight);background:var(--pale);border-radius:999px;padding:2px 10px}.op-c.hot .op-w{background:#ffe9b8}.op-n{font:14px var(--ui)}.op-n strong{font-weight:700;color:var(--em-midnight)}.op-c small{font:13px var(--ui);color:#3a3244}
+.op-dk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 12px}.op-dk>div{background:var(--em-taupe);border-radius:10px;padding:10px 12px}.op-dk span{display:block;font:700 12.5px var(--ui);color:var(--em-purple)}.op-dk b{font:400 28px/1.05 var(--display);color:var(--em-midnight)}.op-dk b.sm{font:600 14px/1.35 var(--ui)}.op-dk small{display:block;font:12.5px var(--ui)}
+.op-as{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:#faf7f0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}.op-as input{width:64px;font:inherit;padding:3px 6px;border:1.5px solid var(--em-purple);border-radius:6px;margin:0 2px}
+.op-3{display:flex;gap:6px;margin:8px 0}.op-3 .enlbtn{margin-left:0}.op-pop{border:1px solid var(--line);border-left:4px solid var(--em-purple);border-radius:10px;padding:10px 12px;margin:6px 0 10px}.op-sw{display:grid;grid-template-columns:1fr 1fr;gap:8px}.op-sw>div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.op-sw>div:nth-child(2){border-color:#c99a2e}.op-st{margin:0 0 0 1.2em;padding:0}.op-st li{margin:4px 0}
+.op-dec{margin:6px 0 8px 1.2em;padding:0}.op-dec li{margin:6px 0}
+@media(max-width:900px){.op-top{grid-template-columns:1fr 1fr}.op-ch{grid-column:1/-1}.op-grid{grid-template-columns:1fr 1fr}.op-dk{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.op-top,.op-grid,.op-sw{grid-template-columns:1fr}}
 /* --- buttons and controls: Emerson's outlined pills --- */
 .eo-btn,.btn2,.enlbtn,.linkbtn.pill{font-family:var(--ui)!important}
 .eo-btn{border-radius:999px!important}
