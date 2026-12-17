@@ -492,6 +492,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
     if (sop && /how|process|procedure|steps|do i/.test(s)) { R.innerHTML = `<h4>${E(sop[0])}</h4><div class="cd">Owner: <b>${E(sop[1])}</b> · reviewed ${E(sop[2])}<ol>${sop[3].map(t => `<li>${E(stepT(t))}</li>`).join('')}</ol></div>`; return; }
     const hits = DN.filter(p => s.split(/\s+/).some(w => w.length > 2 && p.name.toLowerCase().includes(w)));
     if (hits.length) { R.innerHTML = `<h4>Donors</h4>${hits.map(p => cd(`<b>${E(p.name)}</b> · ${E(p.id)} · ${E(p.fr)}<br>${E(p.shows)}<br><button type="button" class="linkbtn" data-eo-axdn="${DNI(p.id)}">Open the donor profile</button>`)).join('')}`; return; }
+    if (window.EMPLUS) { const sa = EMPLUS.scnAnswer(q); if (sa) { R.innerHTML = sa; return; } }
     R.innerHTML = cd(`No match for “${E(q)}”. Try a donor’s name, or one of the questions above.`);
   }
 
