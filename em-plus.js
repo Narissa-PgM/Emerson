@@ -419,7 +419,7 @@
 10-30016,fr,MGO 2,Portfolio rebalance approved 12/10
 10-30017,hr,Pat and Lee Quinn,Spouse added to honor roll
 10-99999,sol,Email only,Unknown record test
-10-30013,name,R. Hale,Locked field test</textarea><label class="eo-btn ghost" style="cursor:pointer;justify-self:start;display:inline-block;margin-top:6px">Load a .csv file<input type="file" id="epCsvF" accept=".csv,text/csv" style="display:none"></label>${foot}<div class="eo-acts"><button type="button" class="eo-btn" data-ep-apply="csv">${isAdm ? 'Check the file' : 'Send to the Director'}</button><span class="eo-note" id="epAm" role="status"></span></div><div id="epPrev"></div>`;
+10-30013,name,R. Hale,Locked field test</textarea><div class="eo-acts" style="margin-top:6px"><label class="eo-btn ghost" style="cursor:pointer;display:inline-block">Load a .csv or Excel file<input type="file" id="epCsvF" accept=".csv,text/csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none"></label><button type="button" class="eo-btn ghost" data-ep-xltpl>Download the Excel template</button></div><p class="eo-note">Excel files are read in this browser only: nothing is uploaded. The first sheet is used, with the columns <code>id, field, value, reason</code>.</p>${foot}<div class="eo-acts"><button type="button" class="eo-btn" data-ep-apply="csv">${isAdm ? 'Check the file' : 'Send to the Director'}</button><span class="eo-note" id="epAm" role="status"></span></div><div id="epPrev"></div>`;
   }
 
   /* =====================================================================
@@ -1254,7 +1254,17 @@
     if (t.id === 'epAdn') ansFor();
     if (t.id === 'epScAi') { const f = LS.get('em-scnf-v1', {a: 'all', ai: false, q: ''}); f.ai = t.checked; LS.set('em-scnf-v1', f); renderScn(); }
     if (t.id === 'epIty') { const ph = {addr: 'e.g. 14 Example Street, Boston, MA 02116', emp: 'e.g. Northwind Media', pref: 'e.g. Email only', rcpt: 'e.g. $250 on 12/1/2026', doc: 'File name, saved to the gift record', anon: 'Which listings (optional)', ask: 'The question, in short'}[t.value]; $('#epIv').placeholder = ph || ''; }
-    if (t.id === 'epCsvF' && t.files && t.files[0]) { const r = new FileReader(); r.onload = () => { $('#epCsv').value = String(r.result || '').slice(0, 20000); }; r.readAsText(t.files[0]); } });
+    if (t.id === 'epCsvF' && t.files && t.files[0]) { const f = t.files[0], am = $('#epAm');
+      if (/\.xlsx?$/i.test(f.name)) { if (am) am.textContent = 'Reading the Excel file in this browser…'; xlsxLib().then(X => f.arrayBuffer().then(buf => { const wb = X.read(buf, {type: 'array'}), ws = wb.Sheets[wb.SheetNames[0]]; $('#epCsv').value = X.utils.sheet_to_csv(ws, {blankrows: false}).slice(0, 20000); if (am) am.textContent = `Loaded “${f.name}”, sheet “${wb.SheetNames[0]}”. Select Check the file.`; })).catch(() => { if (am) am.textContent = 'The Excel reader could not load. Save the sheet as .csv and load that instead.'; }); return; }
+      const r = new FileReader(); r.onload = () => { $('#epCsv').value = String(r.result || '').slice(0, 20000); }; r.readAsText(f); } });
+  /* Excel support: the reader loads only when someone picks an Excel file or asks for the template */
+  let XLP = null;
+  const xlsxLib = () => window.XLSX ? Promise.resolve(window.XLSX) : XLP || (XLP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; sc.onload = () => window.XLSX ? ok(window.XLSX) : no(); sc.onerror = () => { XLP = null; no(); }; document.head.appendChild(sc); }));
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ep-xltpl]'); if (!b) return;
+    const rows = [['id', 'field', 'value', 'reason'], ['10-30012', 'sol', 'No phone calls', 'Donor request by portal E-120'], ['10-30016', 'fr', 'MGO 2', 'Portfolio rebalance approved']];
+    const help = [['field', 'what it changes', 'rule']].concat(Object.keys(FIELDS).map(k => [k, String(FIELDS[k]), 'Change with a reason; the Director approves'])).concat([['name', 'Donor name', 'Locked: never changed by file'], [], ['One change per row. The id is the constituent ID in Raiser’s Edge.'], ['Synthetic data only. Never enter card, bank or Social Security numbers.']]);
+    xlsxLib().then(X => { const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(rows), 'Changes'); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(help), 'Fields'); X.writeFile(wb, 'Advancement-record-changes-template.xlsx'); })
+      .catch(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], {type: 'text/csv'})); a.download = 'Advancement-record-changes-template.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }); });
 
   function all() { renderEntry(); renderRcpt(); renderPledge(); renderStrat(); renderAuto(); renderPol(); renderRec(); renderSops(); renderRpts(); renderGap(); renderIntake(); renderBoard(); renderMap(); renderScn(); renderGga(); renderPartners(); renderTrace(); renderAnl(); zoomBar(); renderSuite(); injectTrace(); }
   /* =====================================================================
@@ -1523,7 +1533,7 @@
     leadDlg(t.dataset.epLead); });
 
   renderSugg(); renderLead(); try { O.renderAll(); } catch (x) {}
-  window.EMPLUS = {TX, RP, PLG0, LEAD, renderLead, helperAnswer, broadAnswer, hxLog, hxInsights, renderSugg, QA, QAREA, bestSop, ADV, applyDonorScope, ledger, LEDGER0, derived, TRS, ggOutcome, PTN, scnAnswer, SCA, STG, AIK, teamAnswer, CAND, PHASE, ANAT, policyAnswer, POLS, rule, TX, RP, rptHTML, schedule, plgs, recs, ADM, searchAll, all, LADDER, validate, parseCsv};
+  window.EMPLUS = {card, sopCard, sopByName, lixOf, btn, TX, RP, PLG0, LEAD, renderLead, helperAnswer, broadAnswer, hxLog, hxInsights, renderSugg, QA, QAREA, bestSop, ADV, applyDonorScope, ledger, LEDGER0, derived, TRS, ggOutcome, PTN, scnAnswer, SCA, STG, AIK, teamAnswer, CAND, PHASE, ANAT, policyAnswer, POLS, rule, TX, RP, rptHTML, schedule, plgs, recs, ADM, searchAll, all, LADDER, validate, parseCsv};
   all();
   if (O.renderAll) O.renderAll();
   const oad = O.afterDonor; O.afterDonor = i => { oad(i); injectTrace(); };

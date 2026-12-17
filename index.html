@@ -997,7 +997,7 @@ main.wrap.fading,#dp.fading{opacity:0}
  <div class="card"><div id="st-day"></div></div>
  <div class="card"><div id="st-auto"></div></div>
  <div class="card"><div id="st-sop"></div></div>
- <div class="card"><div id="st-lib"></div></div>
+ <div class="card"><div id="st-lib"></div><div id="st-tpl"></div></div>
  <div class="card"><div id="st-practice"></div></div>
  <div class="card mt" id="st-intake"></div>
 </section>
@@ -3478,7 +3478,9 @@ function showNow(id, push = true) {
  if (push) { try { history.replaceState(null, '', '#' + id); } catch (e) {} }
  window.scrollTo({top: 0, behavior: 'instant'});
 }
-function show(id, push = true) { const cur = ($('.panel.on') || {}).id; if (cur === id) { showNow(id, push); return; } fadeEl($('main.wrap'), () => showNow(id, push)); }
+/* the last click always wins: a click made while a fade is running is queued, never lost */
+let SHOWQ = null, SHOWING = false;
+function show(id, push = true) { const cur = ($('.panel.on') || {}).id; if (cur === id && !SHOWING) { showNow(id, push); return; } SHOWQ = {id, push}; if (SHOWING) return; SHOWING = true; fadeEl($('main.wrap'), () => { const q = SHOWQ; SHOWQ = null; SHOWING = false; showNow(q.id, q.push); }); }
 tabs.forEach((t, i) => {
  t.addEventListener('click', () => show(t.getAttribute('aria-controls')));
  t.addEventListener('keydown', e => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); show(n.getAttribute('aria-controls')); });
@@ -3510,8 +3512,9 @@ try { if (window.top !== window.self) $$('.cp-link').forEach(a => { a.hidden = t
 })();
 
 </script>
-<script src="em-ops.js?v=2026-12-17-r19"></script>
-<script src="em-plus.js?v=2026-12-17-r19"></script>
+<script src="em-ops.js?v=2026-12-17-r20"></script>
+<script src="em-plus.js?v=2026-12-17-r20"></script>
+<script src="em-cases.js?v=2026-12-17-r20"></script>
 <style id="em-brand">
 /* ===== Emerson brand layer =====
    Colors from Emerson's Brand Resource Center (core: Emerson Purple #5F249F, Midnight Purple #331467, Taupe #F4EDD9;

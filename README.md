@@ -11,6 +11,7 @@ Live page: https://narissa-pgm.github.io/Emerson/
 | `index.html` | The hub: five views (Executive, Director view, Staff, Team, Donor profile), the seven areas in the posting’s order, styles and the main data |
 | `em-ops.js` | Roles and access, messages, coverage, the team helper, record checks, staff and team views, audit packet |
 | `em-plus.js` | Receipting rules, pledges, automation plan, policy register, records and access, procedures, sample reports, Board reports, the operation flow, 96 scenarios, campus partners, one gift through every view, model-to-action |
+| `em-cases.js` | Resolving requests: the four actions, resolution steps, contact log and follow-ups, 17 message templates, 12 exception procedures, the turnaround split and the helper answers from the smoke-test review |
 | `career-profile.html` | My career profile, kept separate from the work sample |
 
 No build step and no server code: GitHub Pages serves the files as they are.
@@ -43,8 +44,14 @@ The look follows Emerson’s published brand palette (Emerson Purple #5F249F, Mi
 - **How I lead** (Director view → Overview, and Start here): five principles, Empathy, Connection, Clear communication, Strategy and Relationships, each linked to where it shows up in the hub and to how we would know it is working.
 - Rules cite their sources with the date they were checked (policy register). Emerson policies are linked, not copied. Service targets (such as receipts in 2 business days) are proposals, not published Emerson standards.
 
+- **Resolving a request end to end** (r20). Every open request shows four actions: **Draft email**, **Log external contact**, **Schedule follow-up** and **Open procedure**, plus **Mark blocked**. Drafting is always available; the deadline risk only decides when an *escalation* email is suggested. Coordinators and the Director also see ten resolution steps (identify, cause, evidence, contact, wait, confirmation, correct, check, tell the requester, close with a root cause). Calls, Teams messages and outside emails are logged with the time, so waiting on Finance, the donor or IT is counted apart from our own working time.
+- **Message templates.** Seventeen templates (donor, Finance, IT, campus, internal) live in Staff view → Procedures library and inside each request. Opened from a request they fill in the request number, batch, amount, reply-by and follow-up dates (working days only), then check for unfilled fields, donor names in internal email and sensitive numbers. Donor drafts are copied into Raiser’s Edge: the hub never emails donors.
+- **Twelve exception procedures** (P1 and P2), each answering the same eight questions: what to check, what you can resolve yourself, who to contact, what to ask, what evidence to keep, when to follow up, when to escalate and how to confirm it is resolved.
+- **Where the time goes** (Service turnaround): first response, active processing, Finance and donor waiting, blocked time, median and 90th-percentile turnaround, first-contact resolution and reopened rate. The baseline split is a synthetic planning model until contacts are logged; team level only.
+- **Excel.** Admin changes → From a file accepts Excel as well as CSV, read in the browser (nothing is uploaded), and offers an Excel template. The reader loads from cdnjs only when needed. Hosted Raiser’s Edge NXT has no direct SQL access: data comes out through Query and Export or the SKY API.
+
 ## How it was verified
 
-- Ten automated browser test suites (the rolling date checked on Dec 14, 17, 18, 21, 24, 25, 26 and 30 and outside the range, roles and messages, the five views, the newer modules, role and figure consistency, timestamps, turnaround analytics and index layout, reporting cutoff, milestones and clock, status rules with LYBUNT and SYBUNT, every Team helper question for every role, and fundraising opportunities) run before every delivery.
+- Twelve automated browser test suites (the smoke-test review's 13 helper questions and the resolution workflow, Excel file updates, the rolling date checked on Dec 14, 17, 18, 21, 24, 25, 26 and 30 and outside the range, roles and messages, the five views, the newer modules, role and figure consistency, timestamps, turnaround analytics and index layout, reporting cutoff, milestones and clock, status rules with LYBUNT and SYBUNT, every Team helper question for every role, and fundraising opportunities) run before every delivery.
 - Each page is checked at desktop and phone widths for overflow and console errors.
 - Before delivery, every file is scanned in full (scripts, popup data, iframes, embedded files and links) for any other institution’s names, people or content.
