@@ -554,3 +554,146 @@
   window.EMCASE = {panel, kpiHTML, after, tplName: id => (tplById(id) || {}).t || id, TPL, SOPX, SCN, scnOf, caseOf, waitingOn, stepState, stuckList, rq, caseAnswer, tplDlg, ctxOf, fillT};
   O.renderAll();
 })();
+
+/* ---------- Working with each Advancement team (Director view → 4 · Partners) ----------
+   Advancement Services serves every team in Institutional Advancement: it keeps the data, systems and reports they rely on.
+   It does not research or steward donors. Proposed plan, built from the posting and Emerson's public staff directory; role titles only. */
+(() => {
+  const O = window.EMOPS, X = window.EMPLUS, H = window.__EMD || {};
+  if (!O || !X) return;
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const B = s => E(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const T = [
+    {k: 'dev', n: 'Development: gift officers and leadership giving', rel: 'Frontline fundraisers', who: 'Directors of development, gift officers and gift planning', ic: '🤝',
+      get1: 'Portfolio reports, donor briefs, gifts booked fast', give1: 'Contact reports, signed agreements, credit instructions', rh: 'Weekly',
+      need: ['**Portfolio and pipeline report every Monday**: open proposals, asks due, gifts closed', '**Donor brief before a visit**: giving, pledges, soft credits and stewardship touches, from the Donor profile', '**Signed pledges and gifts booked within 2 business days**, with credit as agreed', '**Fundraising opportunity lists** (renewal, upgrade, matching), each with its reasoning'],
+      give: ['**Contact reports** in Raiser’s Edge within 5 business days of a visit', '**Signed pledge or gift agreements** before booking', '**Credit and recognition instructions** for each gift', 'New **biographical details** they learn'],
+      sla: 'Donor brief in **1 business day**. Signed pledge booked in **2 business days**.', data: 'Enters proposals and contact reports. Uses everything else.',
+      rub: [['Contact reports logged late, so activity reports undercount', 'A weekly “missing contact reports” list to each gift officer, with counts only in the leadership report'], ['Gift date questions in late December', 'The year-end gift date rules memo, signed with Finance before the peak']],
+      jd: 'Share data insights with frontline fundraisers to support donor engagement', d90: 'Sit in on one portfolio meeting. Ask each gift officer which report they open first, and which one they ignore.', go: ['reports', 'Portfolio health']},
+    {k: 'pmr', n: 'Prospect Management & Research', rel: 'Sister team, same Senior Associate VP', who: 'Director, Prospect Management & Research', ic: '🔎',
+      get1: 'Clean records, safe screening loads, reliable prospect fields', give1: 'Ratings, research profiles, assignments', rh: 'Monthly',
+      need: ['**Clean records to research**: addresses, employers, relationships, deceased and duplicate checks', '**Screening files loaded safely**: a test load of 50 records and a duplicate check before the full import', '**Prospect fields and codes** in Raiser’s Edge for ratings, capacity, inclination, status and assignments', '**Portfolio coverage reports**: unassigned top prospects, stale ratings, assignment changes'],
+      give: ['**Ratings, capacity and research profiles** (theirs to set)', '**Prospect assignments and portfolio rules**, agreed with Development', '**Screening results** to load', 'Requests for **new fields or codes**'],
+      sla: 'A field change or import is **tested within 5 business days** and released after their sign-off.', data: 'Owns ratings, research notes and assignments. Advancement Services keeps the fields, loads and reports.',
+      rub: [['Ratings and assignments kept in spreadsheets outside Raiser’s Edge', 'One set of prospect codes in Raiser’s Edge with a change log; spreadsheets retired after one month in parallel'], ['Screening imports create duplicate records', 'Test load first, duplicate check, then the full import with a rollback file']],
+      jd: 'Manage Raiser’s Edge workflows and data integrity, and design the systems around the CRM', d90: 'Agree the boundary in week one: they research and rate, we keep the data and fields reliable. List every prospect spreadsheet still outside Raiser’s Edge.', go: ['reports', 'Fundraising opportunities'],
+      line: 'Advancement Services does **not** research donors or set ratings. It keeps the fields, the loads and the reports reliable, and research notes stay visible only to the roles that need them.'},
+    {k: 'dr', n: 'Donor Relations and stewardship', rel: 'Sister team, same Senior Associate VP', who: 'Donor Relations lead', ic: '💌',
+      get1: 'Accurate gift and fund data for every thank-you', give1: 'Fund descriptions, recognition names, stewardship touches', rh: 'Daily',
+      need: ['**New gifts over the thank-you threshold, each morning by 9 a.m.**', '**Gift, fund and pledge data** that match the receipt, for every acknowledgment', '**Fund donor lists** for endowment and named-fund impact reports', '**Anonymous and do-not-contact flags** applied to every honor roll'],
+      give: ['**Fund descriptions and recognition names**', '**Stewardship touches** logged in Raiser’s Edge as actions', '**Honor roll rules**', 'Corrections donors report to them'],
+      sla: 'Daily list by **9 a.m.** Fund donor list in **3 business days**.', data: 'Owns stewardship actions and recognition names. Uses gift and fund data.',
+      rub: [['The acknowledgment names one fund, the receipt another', 'Both pull the fund from the same posted gift; the acknowledgment waits for the posting'], ['An anonymous donor appears on an honor roll', 'The anonymity flag is part of the list query, plus a second-person check on every honor roll']],
+      jd: 'Oversee tax receipts and gift entry standards, and weekly gift reports to partners in Advancement', d90: 'Compare five recent acknowledgments with their receipts. Fix the first mismatch at its source.', go: ['gifts', 'Complex gifts and receipts']},
+    {k: 'ag', n: 'Annual Giving and Giving Day', rel: 'Development', who: 'Director, Annual Giving', ic: '📣',
+      get1: 'Appeal lists with suppressions, daily GiveCampus loads, renewal reports', give1: 'Appeal and source codes, segment rules, Giving Day rules', rh: 'Per appeal',
+      need: ['**Appeal and segment lists** with do-not-solicit, anonymous and deceased removed', '**GiveCampus gifts loaded daily**, and **hourly on Giving Day**', '**LYBUNT and SYBUNT renewal reports**', '**Appeal results by source code**, two weeks after each appeal'],
+      give: ['**Appeal and source codes 10 business days before** each campaign', '**Segment rules and the mailing schedule**', '**Matching and challenge rules** for Giving Day'],
+      sla: 'List pulled **10 business days** before a mailing. Results in **2 weeks**.', data: 'Owns appeal and source codes. Advancement Services sets them up and tests them.',
+      rub: [['Appeal codes created on launch day', 'Codes set up 10 business days ahead and tested on a sample gift'], ['Giving Day gifts double-counted with matches', 'Match and challenge gifts coded apart, with a reconciliation the next morning']],
+      jd: 'Design and maintain systems around the CRM, including GiveCampus', d90: 'Walk through the next appeal calendar together and set every list date backward from the mail date.', go: ['reports', 'LYBUNT and SYBUNT renewal']},
+    {k: 'alum', n: 'Alumni Relations (Alumni Association)', rel: 'Institutional Advancement', who: 'Associate Vice President, Alumni Association', ic: '🎓',
+      get1: 'Current alumni records, synced tools, event and volunteer lists', give1: 'Volunteer roles, attendance, updates alumni share', rh: 'Weekly',
+      need: ['**Alumni records kept current**: class year, degree, address, email, employer', '**PeopleGrove and Almabase synced** with Raiser’s Edge, without duplicates', '**Event and volunteer lists** by region and class', '**Engagement data** that counts events, volunteering and mentoring'],
+      give: ['**Volunteer roles and event attendance**', '**Address and job updates** alumni share', '**Engagement activity** from PeopleGrove and Almabase'],
+      sla: 'Event list **10 business days** before. Attendance loaded **within 5 business days** after.', data: 'Owns volunteer roles and attendance. Advancement Services owns contact-data standards and the sync.',
+      rub: [['Updates made in PeopleGrove or Almabase never reach Raiser’s Edge', 'One system of record per field, written down, and a weekly sync exception report'], ['Event check-ins create new records', 'Match on email and class year first; new records go to the weekly merge review']],
+      jd: 'Design and maintain systems around the CRM, including PeopleGrove and Almabase', d90: 'Map which system is the record for each alumni field, and agree it with Alumni Relations.', go: ['crm', 'System map and feeds']},
+    {k: 'comms', n: 'Advancement Communications and Events', rel: 'Institutional Advancement', who: 'Associate Vice President, Advancement Communications & Special Initiatives', ic: '🗓️',
+      get1: 'Clean Emma lists, invitation lists, figures that match the reports', give1: 'Unsubscribes and bounces, RSVPs and attendance', rh: 'Weekly',
+      need: ['**Email lists for Emma** with solicit codes and unsubscribes honored', '**Invitation lists**, and RSVPs and attendance loaded after each event', '**Gift and donor figures** for stories and campaign messages, matched to the weekly report', '**Honor roll data**, checked with Donor Relations'],
+      give: ['**Emma unsubscribes and bounces, weekly**', '**Event RSVPs and attendance**', '**The publication and event calendar**'],
+      sla: 'Unsubscribes loaded **every week**. Attendance **within 5 business days**.', data: 'Owns publications and events. Uses contact data and preferences that Advancement Services keeps.',
+      rub: [['A figure in a message differs from the official report', 'One source: the weekly gift report, with its as-of date in the copy'], ['An Emma unsubscribe is not applied in Raiser’s Edge', 'The weekly file is loaded and spot-checked']],
+      jd: 'Design and maintain systems around the CRM, including Emma; communicate through meetings and email', d90: 'Set the weekly unsubscribe and bounce load, and agree the as-of rule for public figures.', go: ['quality', 'Confidentiality and policies']},
+    {k: 'lead', n: 'Institutional Advancement leadership', rel: 'The Senior Associate VP and the VP', who: 'Senior Associate Vice President, Advancement Administration', ic: '🧭',
+      get1: 'Goal progress, forecasts, Board reports, risks and decisions', give1: 'Goals, counting rules, priorities and approvals', rh: 'Weekly',
+      need: ['**Goal progress and forecast**, every Monday', '**Board and President’s reports**, quarterly', '**Risks and decisions in one place**, with the date each is needed', '**Advancement Services budget and staffing**'],
+      give: ['**Goals and counting rules**', '**Decisions and approvals**', '**Priorities across teams** when requests compete'],
+      sla: 'Weekly one-on-one. Monthly dashboard. Quarterly Board report.', data: 'Approves counting rules and access. Uses every report.',
+      rub: [['Two teams ask for conflicting work in the same week', 'Requests are ranked at the quarterly data council by deadline and donor impact, and leadership settles ties']],
+      jd: 'Develop and execute reporting structures that support all functions in Institutional Advancement', d90: 'Agree the five numbers leadership sees every Monday, and how each is counted.', go: ['exec', 'Briefing']}];
+  /* who owns what in Raiser's Edge: O owns, E enters or gives, U uses, S Advancement Services sets up and supports */
+  const COLS = [['as', 'Advancement Services'], ['dev', 'Development'], ['pmr', 'Prospect Mgmt & Research'], ['dr', 'Donor Relations'], ['ag', 'Annual Giving'], ['alum', 'Alumni Relations'], ['comms', 'Comms & Events']];
+  const OWN = [['Gifts, pledges and receipts', 'O E U U U · U'], ['Biographical and contact data', 'O E U U U E U'], ['Ratings, capacity and research notes', 'S U O · · · ·'], ['Assignments and portfolios', 'S O O · · · ·'], ['Contact reports and proposals', 'S O U · · · ·'], ['Stewardship actions and recognition names', 'S U · O · · U'], ['Appeal and source codes', 'S · · · O · U'], ['Event attendance and volunteer roles', 'S U · · · O O'], ['Solicit codes and email preferences', 'O U U U U U E']];
+  const LEG = {O: ['Owns', 'ia-o'], E: ['Enters or gives', 'ia-e'], U: ['Uses', 'ia-u'], S: ['Sets up and supports', 'ia-s'], '·': ['', '']};
+  const RHY = [['Weekly', ['**Monday**: gift report to every team and campus partner', 'Portfolio report to gift officers', 'Emma unsubscribes and bounces loaded', 'Sync exceptions for PeopleGrove, Almabase and GiveCampus']], ['Monthly', ['Data review with Prospect Management & Research', 'Fund donor lists to Donor Relations', 'Pipeline review with leadership', 'Close with Finance by **business day 6**']], ['Quarterly', ['**Advancement data council**, hosted by Advancement Services: field changes and report requests, ranked together', 'Appeal calendar with Annual Giving', 'Board report']], ['Yearly', ['Endowment and impact report season with Donor Relations', 'Giving Day readiness, **4 weeks out**', 'Fiscal year-end and the audit', 'Access review for every role']]];
+  const PLAN = [['Days 1 to 30: listen', 'Meet each team lead. Ask what they get from Advancement Services, what they wait for, and what they work around. Write down the boundary with Prospect Management & Research and Donor Relations.'], ['Days 31 to 60: agree', 'One page per team: what they need, what they give, the rhythm and a service level. Data ownership in Raiser’s Edge agreed field by field. One request route: Messages.'], ['Days 61 to 90: run it', 'Host the first Advancement data council. Publish the service levels. Ask every team one question: “Did you get what you needed this month?”']];
+  const KEYS = {
+    smarter: ['SMARTER: working with each team', [['Specific', 'Each of the seven teams has a one-page agreement: needs, gives, rhythm, service level'], ['Measurable', 'Service levels met 95% of the time; requests acknowledged in 1 business day'], ['Achievable', 'Built on the weekly report and Messages already in place'], ['Relevant', 'The posting: reporting structures that support all functions in Institutional Advancement'], ['Time-bound', 'Agreements by day 60, the first data council by day 90'], ['Evaluate', 'A one-question check with each team every month'], ['Readjust', 'The data council re-ranks requests each quarter']]],
+    swot: ['SWOT: working across Institutional Advancement', [['Strengths', 'One CRM and one weekly report every team already reads'], ['Gaps to close', 'Data ownership is not written down; prospect data lives partly in spreadsheets; tool syncs are checked by hand'], ['Opportunities', 'A quarterly data council ranks requests together, so teams stop competing for the same hours'], ['Threats', 'Year-end volume crowds out partner requests; unsynced tools create duplicates']]]};
+  const SOP = {n: 'Work request from an Advancement team', own: 'Director, Advancement Services', trig: 'A team in Institutional Advancement asks for a list, report, field, import or system change', time: 'Acknowledged in 1 business day; delivered by the agreed date', rev: 'proposed', kw: ['request from a team', 'advancement team request', 'new field', 'new report request', 'list request from'], tpl: ['camp-list', 'camp-update', 'int-close'],
+    steps: ['The request arrives in Messages, with its purpose, audience and date needed.', 'Advancement Services acknowledges it within 1 business day, with a delivery date.', 'Lists and reports apply suppressions and role access; field and import changes are tested first.', 'Conflicting requests go to the data council, or to leadership when urgent.', 'Deliver through the approved shared folder, never as an attachment with donor data.', 'Ask: did this give you what you needed?'],
+    chk: 'Delivered by the agreed date, and the requester confirms it worked', esc: 'Two teams need the same hours in the same week: the Senior Associate VP decides',
+    q8: ['The purpose, audience, fields and date needed.', 'Standard lists and reports already in the catalog.', 'The requester; Prospect Management & Research for prospect fields; Finance for fund data.', 'What it is for, who will see it, and what “done” looks like.', 'The request, the approval, and how it was delivered.', 'When the date is at risk, before it slips.', 'Conflicting priorities or a request outside policy.', 'The requester confirms it gave them what they needed.']};
+  if (!O.LIB.some(y => y.n === SOP.n)) O.LIB.push(SOP);
+
+  function teamDlg(k) {
+    const t = T.find(x => x.k === k); if (!t) return '';
+    const sopI = O.LIB.findIndex(y => y.n === SOP.n);
+    return `<div class="eo-wrap ia-d"><p class="eyebrow">${t.ic} Working with ${E(t.n)} · ${E(t.rel)} · proposed</p><h3 id="dlg-title">${E(t.n)}</h3>
+      <div class="sp-top"><div><small>Contact (role)</small><b>${E(t.who)}</b></div><div><small>Rhythm</small><b>${E(t.rh)}</b></div><div><small>Service level</small><b>${B(t.sla)}</b></div></div>
+      ${t.line ? `<p class="ia-line">${B(t.line)}</p>` : ''}
+      <div class="ia-2"><div><h4 class="h4">What they need from us</h4><ul>${t.need.map(x => `<li>${B(x)}</li>`).join('')}</ul></div><div><h4 class="h4">What they give us</h4><ul>${t.give.map(x => `<li>${B(x)}</li>`).join('')}</ul></div></div>
+      <h4 class="h4">Where it rubs, and the fix</h4><table class="eo-tbl"><thead><tr><th>What goes wrong</th><th>The fix</th></tr></thead><tbody>${t.rub.map(r => `<tr><td>${E(r[0])}</td><td>${E(r[1])}</td></tr>`).join('')}</tbody></table>
+      <div class="ia-2"><div><h4 class="h4">Data in Raiser’s Edge</h4><p>${E(t.data)}</p></div><div><h4 class="h4">First 90 days with them</h4><p>${E(t.d90)}</p></div></div>
+      <p class="eo-note"><b>Posting line:</b> ${E(t.jd)}. Proposed: confirm with the team lead in the first 30 days.</p>
+      <div class="eo-acts"><button type="button" class="eo-btn" data-ia-go="${t.go[0]}" data-ia-sub="${E(t.go[1])}">Open: ${E(t.go[1])}</button>${sopI >= 0 ? `<button type="button" class="eo-btn ghost" data-eo-lib="${sopI}">Procedure: ${E(SOP.n)}</button>` : ''}</div></div>`;
+  }
+  const keyDlg = k => { const [h, rows] = KEYS[k]; return `<div class="eo-wrap"><p class="eyebrow">Working with each Advancement team · proposed</p><h3 id="dlg-title">${E(h)}</h3><div class="ia-keys ${k}">${rows.map(r => `<div><b>${E(r[0])}</b><p>${E(r[1])}</p></div>`).join('')}</div></div>`; };
+
+  function render() {
+    const el = document.getElementById('ia-teams'); if (!el) return;
+    el.innerHTML = `<h3>Working with each Advancement team</h3>
+      <p class="sub">Advancement Services serves every team in Institutional Advancement. It <b>does not research or steward donors</b>: it keeps the <b>data, systems and reports</b> those teams rely on accurate and on time. Select a team for what they need, what they give, the rhythm and the fix for what usually goes wrong.</p>
+      <p class="eo-note">Proposed plan, built from the posting and Emerson’s public staff directory. Role titles only; confirm with each team lead in the first 30 days. Campus partners (the Schools, WERS, ArtsEmerson, EPI, Athletics, Finance and IT) are in the next sub-tabs.</p>
+      <div class="ia-kb" role="group" aria-label="Plan keys"><button type="button" data-ia-key="smarter">SMARTER</button><button type="button" data-ia-key="swot">SWOT</button><button type="button" data-eo-lib="${O.LIB.findIndex(y => y.n === SOP.n)}">Procedure: one request route</button></div>
+      <div class="ia-grid">${T.map(t => `<button type="button" class="ia-c" data-ia="${t.k}" aria-haspopup="dialog"><span class="ia-ic" aria-hidden="true">${t.ic}</span><b>${E(t.n)}</b><small class="ia-rel">${E(t.rel)}</small>
+        <span class="ia-r"><i>They get</i> ${E(t.get1)}</span><span class="ia-r"><i>We get</i> ${E(t.give1)}</span><span class="ia-rh">${E(t.rh)}</span></button>`).join('')}</div>
+      <h4 class="h4">Who owns what in Raiser’s Edge</h4>
+      <div class="scroll"><table class="eo-tbl ia-own"><thead><tr><th>Data</th>${COLS.map(c => `<th>${E(c[1])}</th>`).join('')}</tr></thead><tbody>${OWN.map(r => `<tr><td>${E(r[0])}</td>${r[1].split(' ').map(v => `<td>${LEG[v][0] ? `<span class="ia-t ${LEG[v][1]}">${E(LEG[v][0])}</span>` : '<span class="ia-na" aria-label="Not involved">·</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <h4 class="h4">The shared rhythm</h4><div class="ia-rhy">${RHY.map(r => `<div><b>${E(r[0])}</b><ul>${r[1].map(x => `<li>${B(x)}</li>`).join('')}</ul></div>`).join('')}</div>
+      <h4 class="h4">First 90 days with the teams</h4><ol class="ia-plan">${PLAN.map(p => `<li><b>${E(p[0])}</b><p>${E(p[1])}</p></li>`).join('')}</ol>`;
+  }
+  document.addEventListener('click', e => {
+    const t = e.target; if (!t.closest) return;
+    const c = t.closest('[data-ia]'); if (c && H.openDlg) { H.openDlg(teamDlg(c.dataset.ia)); return; }
+    const k = t.closest('[data-ia-key]'); if (k && H.openDlg) { H.openDlg(keyDlg(k.dataset.iaKey)); return; }
+    const g = t.closest('[data-ia-go]'); if (g) { const d = document.getElementById('dlg'); if (d && d.open) d.close(); const subs = (window.__EMD && __EMD.SUBS) || null;
+      const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.go = g.dataset.iaGo;
+      const list = subs && subs[g.dataset.iaGo]; const i = list ? list.findIndex(s => s[0] === g.dataset.iaSub) : -1; if (i >= 0) b.dataset.sub = String(i);
+      document.body.appendChild(b); b.click(); b.remove(); }
+  });
+
+  /* Team helper: how Advancement Services works with each team, and the prospect research boundary */
+  const card = X.card, btn = X.btn;
+  const WHO = [['pmr', /prospect (research|management)|\bresearch team|ratings?|wealth screen/], ['dr', /donor relations|stewardship (team|office)|acknowledg(e)?ment team/], ['ag', /annual giving|giving day/], ['alum', /alumni (relations|association)|peoplegrove|almabase/], ['comms', /communications|events? team|\bemma\b/], ['dev', /gift officers?|development team|frontline|fundraisers/], ['lead', /leadership|senior associate vp|\bsavp\b|\bvp\b/]];
+  function teamAnswer(q) {
+    const s = String(q || '').toLowerCase().replace(/[’']/g, ''); if (/\be-?\d{3}\b/.test(s)) return '';
+    const ask = /(work(ing)? with|partner(ing)? with|need(s)? from (us|advancement services)|hand ?offs? (with|to)|relationship with|support (the )?|other (advancement )?teams|each (advancement )?team|which teams|(do|does|handle|own).{0,30}prospect research|who owns)/.test(s);
+    if (!ask) return '';
+    const hit = WHO.find(w => w[1].test(s)), t = hit && T.find(x => x.k === hit[0]);
+    const open = btn('Open: Working with each Advancement team', 'data-go="campus" data-sub="0"');
+    if (!t) return card({t: 'Working with each Advancement team', ans: `Advancement Services serves <b>seven teams</b> in Institutional Advancement. It keeps their data, systems and reports reliable; it <b>does not research or steward donors</b>.<br>${T.map(x => `${x.ic} <b>${E(x.n)}</b>: they get ${E(x.get1.toLowerCase())}`).join('<br>')}`,
+      next: 'Open the section and select a team', own: 'Director, Advancement Services', when: 'Agreements by day 60, the first data council by day 90 (proposed)', done: 'Every team has a one-page agreement and a service level', src: 'The posting and Emerson’s public staff directory; proposed', acts: [open, btn('Procedure: ' + SOP.n, `data-eo-lib="${O.LIB.findIndex(y => y.n === SOP.n)}"`)]});
+    return card({t: `Working with ${t.n}`, ans: `${t.line ? B(t.line) + '<br>' : ''}<b>They need:</b> ${t.need.slice(0, 3).map(B).join('; ')}.<br><b>They give:</b> ${t.give.slice(0, 3).map(B).join('; ')}.<br><b>Service level:</b> ${B(t.sla)}`,
+      next: t.d90, own: `${t.who}, with the Director, Advancement Services`, when: t.rh, done: 'They get what they need on the agreed date, every time', src: `Posting: ${t.jd}. Proposed.`, acts: [btn('Details: ' + t.n, `data-ia="${t.k}"`), open]});
+  }
+  const base = X.helperAnswer; X.helperAnswer = q => teamAnswer(q) || base(q);
+
+  const css = document.createElement('style'); css.id = 'ia-css';
+  css.textContent = `.ia-kb{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}.ia-kb button{font:600 .85em Inter,system-ui,sans-serif;border:1.5px solid #5F249F;background:#fff;color:#5F249F;border-radius:999px;padding:5px 12px;cursor:pointer}.ia-kb button:hover{background:#f1eafa}
+.ia-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:18px}
+.ia-c{display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;background:#fff;border:1.5px solid #e1d8ee;border-radius:12px;padding:12px 14px;cursor:pointer;color:#1d1430}.ia-c:hover{border-color:#5F249F}.ia-c:focus-visible,.ia-kb button:focus-visible{outline:3px solid #F2A900;outline-offset:2px}
+.ia-c b{color:#331467;line-height:1.25}.ia-ic{font-size:1.25em}.ia-rel{color:#5c5470;font-size:.82em}.ia-r{font-size:.88em}.ia-r i{font-style:normal;font-weight:700;color:#5F249F;margin-right:4px}.ia-rh{align-self:flex-start;margin-top:4px;font:600 .75em Inter,system-ui,sans-serif;background:#eee7f7;color:#331467;border-radius:999px;padding:2px 9px}
+.ia-own td,.ia-own th{text-align:center;font-size:.86em}.ia-own td:first-child,.ia-own th:first-child{text-align:left}.ia-t{display:inline-block;border-radius:6px;padding:1px 7px;font:600 .8em Inter,system-ui,sans-serif;white-space:nowrap}.ia-o{background:#331467;color:#fff}.ia-e{background:#fff3d6;color:#6b4b00}.ia-u{background:#eee7f7;color:#331467}.ia-s{background:#e3f4ea;color:#1b5e36}.ia-na{color:#b7aec6}
+.ia-rhy{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:16px}.ia-rhy>div{background:#fbf9fe;border:1px solid #e4dcef;border-radius:10px;padding:10px 12px}.ia-rhy b{color:#331467}.ia-rhy ul{margin:6px 0 0 18px;padding:0;font-size:.9em}
+.ia-plan{margin:6px 0 0 20px;padding:0}.ia-plan li{margin:0 0 8px}.ia-plan p{margin:2px 0 0}
+.ia-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.ia-2 ul{margin:4px 0 0 18px;padding:0}.ia-line{background:#fff3d6;border-radius:8px;padding:8px 12px}
+.ia-keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.ia-keys div{border:1px solid #e4dcef;border-radius:8px;padding:8px 10px;background:#fbf9fe}.ia-keys b{color:#331467}.ia-keys p{margin:4px 0 0}.ia-keys.swot div:nth-child(2){background:#fff3d6}`;
+  document.head.appendChild(css);
+  render();
+  addEventListener('em-ops', () => { if (!document.querySelector('#ia-teams .ia-grid')) render(); });
+  if (window.EMCASE) Object.assign(window.EMCASE, {IA: T, teamDlg, teamAnswer, renderIA: render});
+})();

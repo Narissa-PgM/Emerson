@@ -960,7 +960,7 @@ main.wrap.fading,#dp.fading{opacity:0}
  <button class="tab" role="tab" id="t-crm" aria-controls="crm" aria-selected="false" tabindex="-1"><b class="gn">1</b>CRM &amp; tech<small id="n-feeds"></small></button>
  <button class="tab" role="tab" id="t-gifts" aria-controls="gifts" aria-selected="false" tabindex="-1"><b class="gn">2</b>Gifts<small id="n-gifts"></small></button>
  <button class="tab" role="tab" id="t-close" aria-controls="close" aria-selected="false" tabindex="-1"><b class="gn">3</b>Reconciliation</button>
- <button class="tab" role="tab" id="t-campus" aria-controls="campus" aria-selected="false" tabindex="-1"><b class="gn">4</b>Campus</button>
+ <button class="tab" role="tab" id="t-campus" aria-controls="campus" aria-selected="false" tabindex="-1"><b class="gn">4</b>Partners</button>
  <button class="tab" role="tab" id="t-reports" aria-controls="reports" aria-selected="false" tabindex="-1"><b class="gn">5</b>Reports</button>
  <button class="tab" role="tab" id="t-quality" aria-controls="quality" aria-selected="false" tabindex="-1"><b class="gn">6</b>Data governance</button>
  <button class="tab" role="tab" id="t-team" aria-controls="team" aria-selected="false" tabindex="-1"><b class="gn">7</b>Team</button>
@@ -1287,8 +1287,9 @@ main.wrap.fading,#dp.fading{opacity:0}
 
 <!-- ================= 4 CAMPUS COLLABORATION ================= -->
 <section class="panel" id="campus" role="tabpanel" aria-labelledby="t-campus">
- <div class="ph"><div><p class="eyebrow">4 · Campus collaboration</p><h2>Gifts and awards recorded the same way across campus, and partners who get what they need</h2></div><p>Gift or sponsored award decisions under Emerson’s published policies, what each campus partner needs from Advancement Services, data requests with a purpose and an approval, and the service each partner can count on.</p></div>
- <div class="card">
+ <div class="ph"><div><p class="eyebrow">4 · Advancement and campus partners</p><h2>Every Advancement team and campus partner gets what it needs, from the same data</h2></div><p>How Advancement Services works with each team in Institutional Advancement, gift or sponsored award decisions under Emerson’s published policies, what each campus partner needs from Advancement Services, data requests with a purpose and an approval, and the service each partner can count on.</p></div>
+ <div class="card" id="ia-teams"></div>
+ <div class="card mt">
   <h3>Gift, sponsored award, or joint review?</h3>
   <p class="sub">Three questions, three outcomes, following Emerson’s Distinguishing Gifts From Sponsored Awards policy. Select a question for the detail.</p>
   <div id="giftgrant"></div>
@@ -1614,6 +1615,7 @@ main.wrap.fading,#dp.fading{opacity:0}
     <tr><td><span class="tag">Gifts</span> Manage the Gifts &amp; Data Coordinators, gift processing, biographical updates, tax receipts and gift entry standards.</td><td>Named owner and backup for every batch, balanced deposit and receipt within two business days.</td><td><button class="linkbtn" data-go="gifts">Gifts tab</button></td></tr>
     <tr><td><span class="tag">Gifts</span> Process complex gifts, commitments and write-offs.</td><td>Every complex gift has a rule, an approval and an audit trail before posting.</td><td><button class="linkbtn" data-go="gifts">Gifts tab</button></td></tr>
     <tr><td><span class="tag">Close</span> Reconcile monthly and yearly closeouts with Finance and support audits.</td><td>Signed tie-out by day 6, reviewed on day 5 with every difference explained and owned.</td><td><button class="linkbtn" data-go="close">Close tab</button></td></tr>
+    <tr><td><span class="tag">Advancement</span> Develop and execute reporting structures that support all functions in Institutional Advancement.</td><td>Each of the seven Advancement teams has a one-page agreement: what they need, what they give, the rhythm and a service level. Data ownership in Raiser’s Edge written down.</td><td><button class="linkbtn" data-go="campus" data-sub="0">Advancement teams</button></td></tr>
     <tr><td><span class="tag">Campus</span> Work with IT, Media &amp; Arts Ventures, Research &amp; Creative Scholarship, Athletics and Finance on gifts and grants.</td><td>One gift-or-grant decision, documented before the award is recorded.</td><td><button class="linkbtn" data-go="campus">Campus tab</button></td></tr>
     <tr><td><span class="tag">Campus</span> Work with campus leaders, including the Schools, EPI and Media &amp; Arts Ventures, on biographical, gift and engagement data.</td><td>A request log with purpose, approval, minimum data and release date.</td><td><button class="linkbtn" data-go="campus">Campus tab</button></td></tr>
     <tr><td><span class="tag">Reports</span> Oversee standard and custom reports, dashboards, list tools and data improvement projects.</td><td>A report catalog with audience, definition, owner and refresh date.</td><td><button class="linkbtn" data-go="reports">Reports tab</button></td></tr>
@@ -2299,7 +2301,7 @@ $('#milestones').innerHTML = MS.map(m => `<li><b>${m[0]}</b><strong>${esc(m[1])}
 const SRC = [['Extraordinary Emerson 2030: mission, vision and values','https://extraordinary.emerson.edu/'],['Strategic priorities and goals','https://extraordinary.emerson.edu/priorities/'],['Strategic initiatives','https://extraordinary.emerson.edu/?p=1980'],['Giving Day 2026 on GiveCampus','https://www.givecampus.com/schools/EmersonCollege/emerson-college-giving-day-2026/pages/scholarships'],['Giving Day 2025 on GiveCampus','https://www.givecampus.com/9ajctr'],['$1M scholarship gift, September 2, 2026','https://emerson.edu/news/1m-scholarship-gift-to-support-film-soc-students/'],['Division of Media and Arts Ventures','https://emerson.edu/news/scott-shiller-97-named-inaugural-leader-of-emersons-new-media-and-arts-ventures-division/'],['Doug Herzog ’81 to chair the Trustees','https://emerson.edu/news/tv-executive-doug-herzog-81-to-chair-emerson-trustees/'],['Workday Training and Guide Center (Workday Student go-live)','https://support.emerson.edu/hc/en-us/articles/50336594483099'],['Content Creation BA for fall 2027, The Hollywood Reporter','https://www.hollywoodreporter.com/business/digital/emerson-college-content-creation-degree-2027-1236745938/'],['Gift acceptance policy','https://emerson.edu/policies/gift-acceptance-policy/']];
 $('#sources').innerHTML = SRC.map(x => `<li><a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])} ↗</a></li>`).join('');
 
-const GROUPS = [['crm','CRM & technology'],['gifts','Gift & data processing'],['close','Financial reconciliation'],['campus','Campus collaboration'],['reports','Reporting & donor intelligence'],['quality','Data governance & training'],['team','Team & institutional engagement']];
+const GROUPS = [['crm','CRM & technology'],['gifts','Gift & data processing'],['close','Financial reconciliation'],['campus','Advancement and campus partners'],['reports','Reporting & donor intelligence'],['quality','Data governance & training'],['team','Team & institutional engagement']];
 const LIFE = [['Received','Mail, lockbox, online, wire, stock','gifts#pipe','Gifts & receipts'],['Batched and balanced','Balanced to the deposit','gifts#batches','Gifts & receipts'],['Entered to standard','Ten gift entry standards','gifts#standards','Gifts & receipts'],['Verified and posted','A second person checks','gifts#pipe,complex','Gifts & receipts'],['Receipted and thanked','Receipt in 2 days','gifts#rcpt','Gifts & receipts'],['Reconciled','Signed with Finance by day 6','close#recon,waterfall','Close & audit'],['Reported','Weekly to campus partners','reports#weekly,catalog','Reports & analytics'],['Kept clean','Audits, merges, training','quality#health,dupes','Data quality']];
 $('#life').innerHTML = LIFE.map((s, i) => `<button class="lstep" data-go="${s[2]}" data-title="${esc(s[0])}" data-group="${esc(s[3])}"><b>${i + 1}</b><strong>${s[0]}</strong><small>${s[1]}</small></button>`).join('');
 
@@ -2310,6 +2312,7 @@ const DUTIES = [
  ['gifts','Manage the Gifts & Data Coordinators, gift processing and biographical updates, tax receipts and gift entry standards','gifts#batches,bio,standards'],
  ['gifts','Process complex gifts, commitments and write-offs','gifts#complex,pledges'],
  ['close','Reconcile monthly and yearly closeouts with Finance, and support audits','close#recon,audit'],
+ ['campus','Develop reporting structures and service for every function in Institutional Advancement: gift officers, Prospect Management & Research, Donor Relations, Annual Giving, Alumni Relations, Communications and Events','campus#ia-teams'],
  ['campus','Work with IT, Media & Arts Ventures, Research & Creative Scholarship, Athletics and Finance on private gifts and private and public grant awards','campus#giftgrant,ep-gga'],
  ['campus','Work with campus leaders, including the Schools, the Emerson Prison Initiative and Media & Arts Ventures, on biographical, gift and engagement data','campus#ep-partners,dreq'],
  ['reports','Oversee standard and custom reports, dashboards and visualizations','reports#progress,catalog'],
@@ -2822,7 +2825,7 @@ $('#models').innerHTML = '<div class="scroll"><table class="tbl"><thead><tr><th 
 /* ================= SUB-INDEX AND EVIDENCE ================= */
 const SUBS = {
  staff:[['My day',['st-day']],['Nightly checks and reminders',['st-auto']],['Procedures helper',['st-sop']],['Procedures library',['st-lib']],['Practice mode',['st-practice']],['Donor requests',['st-intake']]],
-campus:[['Gift or sponsored award',['giftgrant','ep-gga']],['Partner reporting needs',['ep-partners']],['Partner data requests',['dreq']],['Service levels',['partners']]],
+campus:[['Advancement teams',['ia-teams']],['Gift or sponsored award',['giftgrant','ep-gga']],['Partner reporting needs',['ep-partners']],['Partner data requests',['dreq']],['Service levels',['partners']]],
  teamv:[['What needs you',['tv-needs']],['What you will hear, and when',['tv-hear']],['Shared calendar',['tv-cal']],['Messages',['tv-msgs']],['Request from Advancement Services',['tv-req']]],
  exec:[['Briefing',['ex-hero','ex-nums']],['Four questions',['ex-q4']],['How the operation works',['ex-map','ep-trace','ep-scen']],['Operations',['ex-ops','ex-teamops']],['Decisions',['ex-dec','ex-opps']],['Reports on a schedule',['ex-rpt']],['Board reports',['ex-board']],['Management rhythm',['ex-rhythm']],['Risks and Emerson 2030',['ex-risk','ex-2030']]],
  overview:[['At a glance',['ep-lead','surge','actions']],['Scorecard',['scorecard']],['Year wheel',['wheel']],['Gift lifecycle',['life']],['Duties in the posting',['dutymap']],['Emerson context',['context']],['Best-practice check',['ep-gap']]],
@@ -3406,7 +3409,7 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
  donor(0);
  window.__EM_donor = donor;
  /* shared with em-ops.js: donor data and the hub's dialog, for roles, messages, donor requests and record changes */
- window.__EMD = {FY27, CUR, DN, DX, COV, COV_COLS, PLG, RECON, BATCH, SOP, CX, SLA, PIPE, TODAY, openDlg, esc, ic, initials, usd, B, showSub};
+ window.__EMD = {SUBS, FY27, CUR, DN, DX, COV, COV_COLS, PLG, RECON, BATCH, SOP, CX, SLA, PIPE, TODAY, openDlg, esc, ic, initials, usd, B, showSub};
 
  /* ---------- Sub-index: donors, and dropdowns under the three main tabs ---------- */
  (() => { const nav = document.createElement('div'); nav.className = 'subnav'; nav.dataset.panel = 'donor'; nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'Donors');
@@ -3512,9 +3515,9 @@ try { if (window.top !== window.self) $$('.cp-link').forEach(a => { a.hidden = t
 })();
 
 </script>
-<script src="em-ops.js?v=2026-12-17-r20"></script>
-<script src="em-plus.js?v=2026-12-17-r20"></script>
-<script src="em-cases.js?v=2026-12-17-r20"></script>
+<script src="em-ops.js?v=2026-12-17-r21"></script>
+<script src="em-plus.js?v=2026-12-17-r21"></script>
+<script src="em-cases.js?v=2026-12-17-r21"></script>
 <style id="em-brand">
 /* ===== Emerson brand layer =====
    Colors from Emerson's Brand Resource Center (core: Emerson Purple #5F249F, Midnight Purple #331467, Taupe #F4EDD9;
