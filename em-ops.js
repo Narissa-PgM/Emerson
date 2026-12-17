@@ -219,7 +219,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
       s = `<b>In review:</b> both checks are needed before the record can change.${ck('eoC1', F.complete, nf, nf ? 'No file is attached. Ask for it first.' : '')}${ck('eoC2', F.source, nf)}<div class="eo-acts"><button type="button" class="eo-btn" data-eo-life="validated"${nf ? ' disabled' : ''}>Mark validated</button>${nf ? '<button type="button" class="eo-btn ghost" data-eo-life="askfile">Ask them for the file</button>' : ''}<button type="button" class="eo-btn ghost" data-eo-life="holdwait">Hold: waiting for the donor</button></div>`; }
     else if (L === 'validated') s = F.approve ? `<b>Validated</b>${m.chk ? ` by ${E(m.chk.by)}` : ''}. This needs a decision: ${E(F.approve)}.<div class="eo-acts"><button type="button" class="eo-btn" data-eo-life="approval">Send to the Director for approval</button></div>`
       : `<b>Validated</b>${m.chk ? ` by ${E(m.chk.by)}` : ''}. No approval needed for this kind.<div class="eo-acts"><button type="button" class="eo-btn" data-eo-life="processed">Update the record</button></div><p class="eo-note">Writes to the synthetic record: ${E(F.rec)}. Logged with a change ID.</p>`;
-    else if (L === 'approval') s = AUTH.includes(viewer) ? `<b>Approval required.</b>${ck('eoC3', F.approve)}<div class="eo-acts"><button type="button" class="eo-btn" data-eo-life="processed">Approve and update the record</button></div>` : `<b>Waiting for the Director.</b> ${E(F.approve)}. ${E(WHO[viewer] || 'This role')} can follow it here but cannot approve it.`;
+    else if (L === 'approval') s = AUTH.includes(viewer) ? `<b>Approval required.</b>${ck('eoC3', F.approve)}<div class="eo-acts"><button type="button" class="eo-btn" data-eo-life="processed">Approve and update the record</button></div>` : `<b>Waiting for the Director.</b> ${E(F.approve)}. ${E(WHO[viewer] || 'This viewer')} can follow it here but cannot approve it.`;
     else if (L === 'processed') s = `<b>Processed</b> ${nice(m.procOn)}: ${E(F.rec)}${m.recChg ? ` (change <b>${E(m.recChg)}</b>)` : ''}.${m.appr ? ` Approved by ${E(m.appr.by)}.` : ''}<div class="eo-acts"><button type="button" class="eo-btn" data-eo-life="confirmed">Tell the donor</button></div><p class="eo-note">They see: “${E(F.tell(m))}”</p>`;
     else if (L === 'confirmed') s = `<b>Confirmed:</b> the donor was told. Close it with the evidence kept.<div class="eo-f"><label>Evidence note (required)<textarea id="eoEv" rows="2">${E(evidence(m))}</textarea></label></div><div class="eo-acts"><button type="button" class="eo-btn" data-eo-life="closed">Close with evidence</button></div>`;
     else s = `<b>Closed</b>${m.closedBy ? ` by ${E(m.closedBy)}` : ''}. Evidence kept: ${E(m.ev || evidence(m))}`;
@@ -274,7 +274,16 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
   const ACTK = 'em-act-v1';
   let ACT = LS.get(ACTK, {k: 'dir', who: ''});
   const ACTL = a => ({dir: 'Director, Advancement Services', sav: 'Senior Associate VP', as: 'Advancement Services', c: a.who || 'Gifts & Data Coordinator', go: a.who || 'Gift officer', fin: 'Finance', sp: 'Campus partner: ' + (a.who || '')})[a.k] || a.k;
-  function setAct(a) { ACT = {k: a.k, who: a.who || ''}; LS.set(ACTK, ACT); const sc = document.getElementById('eoAxScope'); if (sc) sc.textContent = scopeLine(); try { dispatchEvent(new CustomEvent('em-act')); } catch (x) {} }
+  let TVNONE = false;
+  /* every view reads the same context: Messages viewer, Team view, Staff view and the donor role bar are derived from ACT */
+  function syncFromAct() {
+    VIEW = {k: ACT.k === 'as' ? 'dir' : ACT.k, who: ACT.who};
+    TVNONE = !['go', 'fin', 'sp'].includes(ACT.k);
+    if (ACT.k === 'go') TV = ACT.who === 'Annual Giving' ? {k: 'ag', who: 'Annual Giving'} : {k: 'go', who: ACT.who}; else if (ACT.k === 'fin') TV = {k: 'fin', who: ''}; else if (ACT.k === 'sp') TV = {k: 'sp', who: ACT.who};
+    if (ACT.k === 'c' && ACT.who) SV = {who: ACT.who};
+    DR = Object.assign(DR, FULL.includes(ACT.k) ? {k: 'as'} : ACT.k === 'go' ? {k: 'go', go: ACT.who} : ACT.k === 'sp' ? {k: 'sp', sp: ACT.who} : {k: 'fin'});
+  }
+  function setAct(a) { ACT = {k: a.k, who: a.who || ''}; LS.set(ACTK, ACT); syncFromAct(); const sc = document.getElementById('eoAxScope'); if (sc) sc.textContent = scopeLine(); renderAll(); try { dispatchEvent(new CustomEvent('em-act')); } catch (x) {} }
   const FULL = ['dir', 'sav', 'as', 'c'];
   /* what this role may see of a donor: full, gifts (giving only), unit (gifts to its own funds) or none */
   function canSee(p, a = ACT) {
@@ -380,7 +389,8 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
   }
   const SEE = {as: 'as', go: 'go', fin: 'fin', sp: 'sp', don: 'don'};
   function afterDonor(i) {
-    renderRoleBar();
+    syncFromAct(); renderRoleBar();
+    { const pp = DN[i], dpp = document.getElementById('dp'); if (pp && dpp && canSee(pp) === 'none') { dpp.innerHTML = `<div class="card"><h3>Not in your assignment</h3><p>🔒 <b>${E(ACTL(ACT))}</b> cannot open this donor’s record. Records outside your role and assignment are not shown, wherever you open them from.</p></div>`; return; } }
     const p = DN[i], dp = document.getElementById('dp'); if (!p || !dp) return;
     $$('.eo-added', dp).forEach(x => x.remove());
     const k = DR.k, own = k !== 'go' || p.fr === DR.go, hidden = [];
@@ -630,7 +640,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
   });
   document.addEventListener('change', e => {
     const t = e.target;
-    if (t.id === 'eoSV') { SV = {who: t.value}; LS.set(SK, SV); setAct({k: 'c', who: t.value}); renderStaffWho(); renderStaffDay(); renderAuto(); return; }
+    if (t.id === 'eoSV') { if (t.value === 'Choose') return; SV = {who: t.value}; LS.set(SK, SV); setAct({k: 'c', who: t.value}); renderStaffWho(); renderStaffDay(); renderAuto(); return; }
     if (t.id === 'eoNAll') { NALL = t.checked; return renderAuto(); }
     if (t.id === 'eoTVgo' || t.id === 'eoTVsp') { TV.who = t.value; LS.set(TK, TV); setAct(tvKey()); return renderTV(); }
     if (t.id === 'eoViewer') { const x = VIEWERS[+t.value]; VIEW = {k: x[0], who: x[2]}; LS.set(VK, VIEW); setAct(VIEW); renderMsgs(); return; }
@@ -820,6 +830,8 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
   const CAL = [['2026-12-15', 'Card update emails go to monthly donors', ['ag']], ['2026-12-18', 'Year-end temporary help starts (if approved)', ['fin', 'go', 'ag']], ['2026-12-23', 'Scholarship donor list for the spring luncheon', ['sp']], ['2026-12-25', 'Holiday: the hub skips it', ['go', 'ag', 'fin', 'sp']], ['2026-12-31', 'Last day for 2026 gifts: online by 11:59 p.m., checks by postmark', ['go', 'ag', 'fin', 'sp']], ['2027-01-01', 'Holiday', ['go', 'ag', 'fin', 'sp']], ['2027-01-04', 'Weekly gift report resumes', ['go', 'ag', 'sp']], [nthWorkday('2027-01-01', 6), 'December tie-out signed (business day 6)', ['fin']], ['2027-01-15', 'Leadership giving qualification calls begin', ['go']], ['2027-01-29', 'Spring stewardship reports due', ['go', 'sp']]];
   function renderTV() {
     const who = document.getElementById('tv-who'); if (!who) return;
+    if (TVNONE) { who.innerHTML = `<div class="eo-bar"><b class="lab">Team</b><span class="eo-seg">${TEAMS.map(([k, t]) => `<button type="button" data-eo-tv="${k}" aria-pressed="false">${t}</button>`).join('')}</span><span class="eo-note">🔒 You are acting as <b>${E(ACTL(ACT))}</b>. Team view is a team’s own page: choose a team to act as it. The team helper, search and donor profile switch with it.</span></div>`;
+      ['tv-needs', 'tv-hear', 'tv-cal', 'tv-msgs', 'tv-req'].forEach(id => { const n = document.getElementById(id); if (n) n.innerHTML = '<p class="eo-note">Choose a team above to see its page.</p>'; }); return; }
     const v = tvKey(), team = TEAMS.find(t => t[0] === TV.k)[1];
     who.innerHTML = `<div class="eo-bar"><b class="lab">Team</b><span class="eo-seg">${TEAMS.map(([k, t]) => `<button type="button" data-eo-tv="${k}" aria-pressed="${TV.k === k}">${t}</button>`).join('')}</span>${TV.k === 'go' ? `<select id="eoTVgo" aria-label="Gift officer">${OFFICERS.filter(o => o !== 'Annual Giving').map(o => `<option${o === TV.who ? ' selected' : ''}>${E(o)}</option>`).join('')}</select>` : ''}${TV.k === 'sp' ? `<select id="eoTVsp" aria-label="School">${SCHOOLS.map(o => `<option${o === TV.who ? ' selected' : ''}>${E(o)}</option>`).join('')}</select>` : ''}<span class="eo-note">🔒 Each team sees its own work only. <b>Simulated</b>: chosen on screen.</span></div>`;
     const M = all().filter(m => sees(m, v)), open = M.filter(m => !DONE.includes(m.st) && !['processed', 'confirmed'].includes(m.st)).sort(order);
@@ -844,7 +856,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
     const reqs = M.filter(m => lifeOf(m)), AP = LS.get('em-audit-v1', null);
     el.innerHTML = `<div class="sechead row"><div><h3>Team operations at a glance</h3><p class="sub">How the work is running this week. Details are one click away in the Staff and Team views.</p></div></div>
       <div class="eo-tiles"><div class="${hot.length ? 'hot' : ''}"><b>${hot.length}</b><span>messages at risk: email unlocked</span></div><div><b>${reqs.length}</b><span>donor requests in progress</span></div><div><b>${N.filter(x => !x.done).length}</b><span>nightly check items open</span></div><div><b>${week.length}</b><span>${week.length === 1 ? 'person' : 'people'} out this week, all covered</span></div></div>
-      <p class="eo-note">${week.map(o => `<b>${E(o.who)}</b> out ${nice(o.from)} to ${nice(o.to)}, covered by ${E(backup()[o.who])}`).join(' · ')}${AP ? ` · Audit packet last built ${nice(AP.on)} (${AP.n} gifts, ${AP.ok} complete)` : ' · Audit packet: build it under This role → Close → Audit'}</p>
+      <p class="eo-note">${week.map(o => `<b>${E(o.who)}</b> out ${nice(o.from)} to ${nice(o.to)}, covered by ${E(backup()[o.who])}`).join(' · ')}${AP ? ` · Audit packet last built ${nice(AP.on)} (${AP.n} gifts, ${AP.ok} complete)` : ' · Audit packet: build it under Director view → Reconciliation → Audit'}</p>
       <div class="eo-acts"><button type="button" class="eo-btn ghost" data-tab-open="staff">Open the Staff view</button><button type="button" class="eo-btn ghost" data-tab-open="teamv">Open the Team view</button><button type="button" class="eo-btn ghost" data-tab-open="team">Team messages and coverage</button></div>`;
   }
 
@@ -871,11 +883,11 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
 
   const TASKSOP = {'Daily batches and deposits': ['Resolve a deposit variance', 'Date gifts at calendar year-end'], 'Tax receipts and acknowledgments': ['Process a donor-advised fund grant', 'Process a stock gift'], 'Complex gifts': ['Process a stock gift', 'Process a donor-advised fund grant', 'Process a matching gift'], 'Pledges and write-offs': ['Record a pledge', 'Write off a pledge'], 'Monthly reconciliation with Finance': ['Monthly reconciliation with Finance'], 'Feeds and imports': ['Merge duplicate records'], 'Weekly gift report': ['Process an anonymity request'], 'Biographical updates': ['Update an address from a donor request'], 'Data hygiene and merges': ['Merge duplicate records'], 'Training and corrective review': ['First week for new staff']};
   /* ---------- start ---------- */
-  function renderViews() { renderStaffWho(); renderStaffDay(); renderAuto(); renderPractice(); renderTV(); renderTeamOps(); }
+  function renderViews() { renderStaffWho(); renderStaffDay(); renderAuto(); renderPractice(); renderTV(); renderTeamOps(); if (!FULL.includes(ACT.k)) ['st-who', 'st-day', 'st-auto', 'st-sop', 'st-lib', 'st-practice'].forEach((id, i) => { const n = document.getElementById(id); if (n) n.innerHTML = i ? '' : `<div class="eo-lock">🔒<span>You are acting as <b>${E(ACTL(ACT))}</b>. The Staff view is Advancement Services’ own work queue, so it is not shown to this role. Choose a coordinator below to act as one.</span></div><div class="eo-bar"><label class="eo-note">Act as <select id="eoSV">${['Choose'].concat(COORDS).map(c => `<option>${E(c)}</option>`).join('')}</select></label></div>`; }); }
   function renderAll() { renderMsgs(); renderCover(); renderAccess(); renderViews(); renderSop(); renderLib(); renderAudit(APL); if ($('#dp')) redrawDonor(); }
   addEventListener('em-ops', () => { renderMsgs(); renderAccess(); renderViews(); if (document.body.classList.contains('eo-portal')) { if (document.getElementById('eoPortal') && !$('#eoPortal input:focus,#eoPortal textarea:focus')) portal(); } });
   addEventListener('storage', e => { if (e.key && /^em-/.test(e.key)) { CACHE = null; renderAll(); } });
   window.EMOPS = {canSee: (p, a) => canSee(p, a), act: () => ACT, setAct: a => setAct(a), actLabel: a => ACTL(a || ACT), SCHOOLS, renderAll: () => renderAll(), SOPKW, sopHTML: x => sopHTML(x), WHO, LS, TODAY, addD, nice, night, packet, sopAsk, LIB, REM, aiRun, covering, PRACTICE, afterDonor, all, get, add, risk, sees, owNow, outOn, taskCover, person, checksFor, openThread, ax, answer, FAQ, TYPE, forDonor, scan, workBetween, nthWorkday, setView: v => { VIEW = v; LS.set(VK, v); renderMsgs(); }, setRole: r => { DR = Object.assign(DR, r); LS.set(DRK, DR); redrawDonor(); }};
   if (PORTAL_DN) { portal(); return; }
-  practiceBanner(); staffAsk(); renderAll();
+  syncFromAct(); practiceBanner(); staffAsk(); renderAll();
 })();

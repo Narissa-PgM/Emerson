@@ -2968,7 +2968,7 @@ if(btn)btn.addEventListener('click',function(){var p=btn.getAttribute('aria-pres
 <script>
 (function(){'use strict';
   const $=id=>document.getElementById(id), modal=$('wsDialog'), frame=$('wsFrame');
-  const NAMES={overview:'Overview',gifts:'1 · Gifts & receipts',close:'2 · Close & audit',crm:'3 · CRM & systems',quality:'4 · Data quality',reports:'5 · Reports & analytics',team:'6 · Team & partners', emerson:'Emerson 2030', lab:'AI & analytics lab'};
+  const NAMES={overview:'Overview',gifts:'1 · Gifts & receipts',close:'2 · Close & audit',crm:'3 · CRM & systems',quality:'4 · Data quality',reports:'5 · Reports & analytics',team:'6 · Team & partners', emerson:'Emerson 2030', lab:'Analytics & decision support'};
   let opener=null;
   const focusables=root=>Array.from(root.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select,textarea,iframe,[tabindex="0"]')).filter(el=>!el.closest('[hidden]')&&el.getClientRects().length);
   function openWS(tab,btn){
