@@ -928,7 +928,7 @@ main.wrap.fading,#dp.fading{opacity:0}
  <button class="tab" role="tab" id="t-team" aria-controls="team" aria-selected="false" tabindex="-1"><b class="gn">7</b>Team</button>
  <button class="tab" role="tab" id="t-projects" aria-controls="projects" aria-selected="false" tabindex="-1">Projects</button>
  <button class="tab" role="tab" id="t-evidence" aria-controls="evidence" aria-selected="false" tabindex="-1">Responsibility coverage</button>
- <button class="tab" role="tab" id="t-lab" aria-controls="lab" aria-selected="false" tabindex="-1">Analytics &amp; decision support</button> </div></div><div class="subbar"><div class="wrap sbw"><div id="subbar"></div><button class="index-btn" id="index-btn" aria-haspopup="dialog">☰ Full index</button><div class="subindex" id="subindex" role="menu" aria-label="Sub-index" hidden></div></div></div></nav>
+ <button class="tab" role="tab" id="t-lab" aria-controls="lab" aria-selected="false" tabindex="-1">Analytics &amp; decision support</button> </div></div><div class="subbar"><div class="wrap sbw"><div id="subbar"></div><button class="index-btn" id="index-btn" aria-haspopup="dialog">☰ Full index</button><div class="subindex" id="subindex" role="menu" aria-label="Sections" hidden></div></div></div></nav>
 
 <main class="wrap">
 
@@ -1289,8 +1289,11 @@ main.wrap.fading,#dp.fading{opacity:0}
   </div>
  </div>
  <div class="card mt">
-  <h3>Which lapsed donors are most likely to give again this year</h3>
-  <p class="sub">Donors who gave in FY26 but not yet in FY27, ranked by an explainable renewal score. Select a donor for the reasons and the suggested next step.</p>
+  <h3>LYBUNT and SYBUNT: who to bring back this year</h3>
+  <p class="sub"><b>LYBUNT</b>: gave <b>L</b>ast <b>Y</b>ear (FY26) <b>B</b>ut <b>U</b>nfortunately <b>N</b>ot <b>T</b>his year (FY27) yet. <b>SYBUNT</b>: gave <b>S</b>ome <b>Y</b>ear before FY26, but not FY26 and not yet FY27. Counts as of <b>Mon, Dec 14</b>, from the same synthetic donor file as the donor flow.</p>
+  <div id="lysy"></div>
+  <h4 class="h4 mt">Which LYBUNT donors are most likely to give again this year</h4>
+  <p class="sub">Ranked by an explainable renewal score. Select a donor for the reasons and the suggested next step.</p>
   <div class="g12"><div id="lybunt"></div><div class="chart" id="deciles"></div></div>
   <div class="modelcard"><b>Model card.</b> Logistic score on five features: consecutive years of giving, a Giving Day gift last year, event attendance in the last 12 months, email engagement in the last 90 days, and a December giving habit. Fitted on FY25 to FY26 renewals and checked on FY24 to FY25. The score helps fundraisers and annual giving decide whom to contact first. It does not set ask amounts and is never shown to donors.</div>
  </div>
@@ -1766,7 +1769,7 @@ const DEFS = {
  qpq:['Quid pro quo disclosure','When a payment over $75 is partly a gift and partly for goods or services, such as a gala ticket, the receipt states the good-faith value of what the donor received.'],
  ack250:['Written acknowledgment','For any single gift of $250 or more, the donor needs a written acknowledgment stating the amount and whether goods or services were provided.'],
  ncoa:['NCOA','National Change of Address. A licensed service that updates mailing addresses from postal forwarding records.'],
- lybunt:['LYBUNT and SYBUNT','LYBUNT: gave Last Year But Unfortunately Not This year. SYBUNT: gave Some Year But Unfortunately Not This year.'],
+ lybunt:['LYBUNT and SYBUNT','LYBUNT: gave Last Year But Unfortunately Not This year. SYBUNT: gave Some Year But Unfortunately Not This year (in an earlier year, but not last year and not yet this year).'],
  recitem:['Reconciling item','A documented reason that Raiser’s Edge and the General Ledger differ in a month, such as a deposit in transit or a reclassification. Each one has evidence and is cleared in a later month.'],
  batch:['Batch','A group of gifts entered together and balanced to one deposit, settlement or transfer before posting.'],
  givingtues:['Giving Tuesday','The Tuesday after Thanksgiving. In 2026 it falls on December 1.'],
@@ -2052,7 +2055,7 @@ const LY = [
  ['L-1150','Alumna, class of 2016',{years:1,gday:1,event:0,email:0,dec:0},'$50'],
  ['L-4021','Alumnus, class of 2021',{years:1,gday:0,event:0,email:0,dec:0},'$25']
 ].map(x => { const z = LW.b0 + Object.keys(x[2]).reduce((a, k) => a + LW[k] * x[2][k], 0); return {id:x[0], who:x[1], f:x[2], last:x[3], p:sig(z)}; }).sort((a, b) => b.p - a.p);
-$('#lybunt').innerHTML = LY.map(x => `<div class="prob"><button data-open="ly:${x.id}"><strong>${x.id} · ${esc(x.who)}</strong><small>Last gift ${x.last}</small></button><div class="bar"><i style="width:${x.p * 100}%;background:${pcol(x.p)}"></i><u></u></div><b>${pct(x.p)}</b></div>`).join('') + '<p class="note">2,840 LYBUNT donors scored. Six shown. IDs are synthetic.</p>';
+$('#lybunt').innerHTML = LY.map(x => `<div class="prob"><button data-open="ly:${x.id}"><strong>${x.id} · ${esc(x.who)}</strong><small>Last gift ${x.last}</small></button><div class="bar"><i style="width:${x.p * 100}%;background:${pcol(x.p)}"></i><u></u></div><b>${pct(x.p)}</b></div>`).join('') + '<p class="note"><span id="lyN">All</span> LYBUNT donors scored. Six shown. IDs are synthetic.</p>';
 (function deciles() {
  const D = [6,9,13,18,24,31,39,48,59,72], Wd = 380, H = 220, L = 32, B = 34, T = 14, bw = (Wd - L - 8) / 10, Y = v => T + (1 - v / 80) * (H - T - B);
  let s = `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Renewal rate by score decile in the check year, from 6% in the lowest decile to 72% in the highest">`;
@@ -2388,6 +2391,35 @@ function behavior(y) {
 }
 const BH = [2022, 2023, 2024, 2025, 2026].map(y => [y, behavior(y)]), B26 = BH[4][1];
 
+/* ---------- LYBUNT and SYBUNT, as of Dec 14 (FY27 to date) ----------
+   FY27 renewals to date are simulated with the same renewal pattern as the donor file, scaled to the share of a year's renewals that usually arrive by mid-December (illustrative: 45%). */
+(function lysy() {
+ const el = document.getElementById('lysy'); if (!el) return;
+ const k26 = kY(2026), rr = rng(20261214), BYD = .45;
+ const runOf = x => { let n = 0; for (let y = 2026; y >= Y0 && x.amt[kY(y)] > 0; y--) n++; return n; };
+ const lastOf = x => { for (let y = 2025; y >= Y0; y--) if (x.amt[kY(y)] > 0) return y; return 0; };
+ const ly = [], back = [], sy = [], syBack = [];
+ DON.forEach(x => {
+  if (x.amt[k26] > 0) { const run = runOf(x), z = -1.6 + .38 * Math.min(run, 6) + .7 * x.e + .5 * x.v + .45 * x.g + .3 * x.dec + .45 * x.g * x.e; (rr() < BYD * sig(z) ? back : ly).push(x); }
+  else { const l = lastOf(x); if (l) (rr() < BYD * (.025 + .02 * x.e) ? syBack : sy).push(Object.assign(x, {ly: l})); }
+ });
+ const f = x => x.amt[k26], tier = (v, a, b) => v.filter(x => f(x) >= a && f(x) < b), sumF = v => v.reduce((a, x) => a + f(x), 0), sumL = v => v.reduce((a, x) => a + x.amt[kY(x.ly)], 0);
+ const T = [['Annual fund, under $1,000', tier(ly, 0, 1000), 'Annual Giving', 'Calendar year-end email and text by Dec 31, student callers in January; spring appeal for the rest.'],
+  ['Leadership, $1,000 to $24,999', tier(ly, 1000, 25000), 'Leadership giving officers', 'A personal note or call before Dec 31; many give in the last two weeks of the calendar year.'],
+  ['Major, $25,000 and above', tier(ly, 25000, Infinity), 'Major gift officers', 'Check the pledge schedule first: a scheduled payment is not a lapse. Then a visit, not an appeal.']];
+ const S = [['Lapsed 1 year (last gift FY25)', sy.filter(x => x.ly === 2025), 'Annual Giving', 'A “we miss you” appeal that names their last gift and the program it supported.'],
+  ['Lapsed 2 to 4 years (FY22 to FY24)', sy.filter(x => x.ly >= 2022 && x.ly <= 2024), 'Annual Giving with the Schools', 'Affinity appeals by school or program, digital first, spring.'],
+  ['Lapsed 5 or more years', sy.filter(x => x.ly < 2022), 'Advancement Services, then Annual Giving', 'Data hygiene first (address and email update), then low-cost digital only.']];
+ const fy26n = ly.length + back.length;
+ const lyN = document.getElementById('lyN'); if (lyN) lyN.textContent = n0(ly.length);
+ el.innerHTML = `<div class="lysy-t"><div class="lysy-k"><span>LYBUNT</span><strong>${n0(ly.length)}</strong><small>of ${n0(fy26n)} FY26 donors not back yet · <b>${usd(sumF(ly))}</b> given in FY26</small><small><b>${n0(back.length)}</b> (${pct(back.length / fy26n)}) already renewed in FY27</small></div>
+  <div class="lysy-k sy"><span>SYBUNT</span><strong>${n0(sy.length)}</strong><small>gave before FY26, not since · <b>${usd(sumL(sy))}</b> at their last gift</small><small><b>${n0(syBack.length)}</b> reactivated so far in FY27</small></div></div>
+  <div class="scroll"><table class="tbl mt"><thead><tr><th scope="col">Segment</th><th scope="col">Donors</th><th scope="col">Dollars at stake</th><th scope="col">Who reaches them</th><th scope="col">Plan</th></tr></thead><tbody>
+  ${T.map(t => `<tr><th scope="row">LYBUNT · ${t[0]}</th><td>${n0(t[1].length)}</td><td>${usd(sumF(t[1]))} <small class="mute">FY26</small></td><td>${t[2]}</td><td>${t[3]}</td></tr>`).join('')}
+  ${S.map(t => `<tr><th scope="row">SYBUNT · ${t[0]}</th><td>${n0(t[1].length)}</td><td>${usd(sumL(t[1]))} <small class="mute">last gift</small></td><td>${t[2]}</td><td>${t[3]}</td></tr>`).join('')}</tbody></table></div>
+  <div class="callout mt"><div><b>What Advancement Services does before any list goes out</b><span>Pull LYBUNT and SYBUNT lists only <b>after the nightly posting run</b>, so a donor whose gift is received but not yet posted is not asked again. Suppress <b>do-not-solicit</b>, deceased, anonymous-request and bad-address records; donors with an <b>open pledge</b> or a scheduled payment; and donors whose gift came this year through a donor-advised fund, an employer match or a soft credit. Refresh the list the day the appeal goes out.</span></div></div>`;
+})();
+
 (function sankey() {
  const Wd = 900, H = 400, nw = 16, gap = 14, L = [['FY25 donors', B26.prior, 'var(--slate)'], ['Lapsed before FY25', B26.Reactivated, 'var(--muted)'], ['First-time donors', B26.New, 'var(--gold)']];
  const Rn = [['Upgraded', B26.Upgraded, 'var(--green)'], ['Same, within 10%', B26.Same, 'var(--slate)'], ['Downgraded', B26.Downgraded, 'var(--amber)'], ['Lapsed in FY26', B26.Lapsed, '#b5473a'], ['Reactivated', B26.Reactivated, 'var(--muted)'], ['New', B26.New, 'var(--gold)']];
@@ -2656,7 +2688,7 @@ campus:[['Gift or sponsored award',['giftgrant','ep-gga']],['Partner reporting n
  close:[['Monthly reconciliation',['recon']],['October bridge and close calendar',['waterfall','closecal']],['Audit',['audit','em-audit']],['Year-end close',['yearend']]],
  crm:[['System map and feeds',['sysmap','feeds']],['Release and change log',['changes']],['Blackbaud watch',['bbsrc','bbkb']],['Procedures',['sops','ep-sops']]],
  quality:[['Record health and errors',['health','pareto']],['Duplicates',['dupes']],['Training and access',['errtrend','access']],['Confidentiality and policies',['policies','ep-pol']],['Records, archive and admin changes',['ep-rec']]],
- reports:[['Goal progress and forecast',['progress']],['Weekly report and catalog',['weekly','catalog']],['Lapsed donor renewal',['lybunt']],['Portfolio health',['portfolio']],['Sample reports, master format',['ep-rpts']]],
+ reports:[['Goal progress and forecast',['progress']],['Weekly report and catalog',['weekly','catalog']],['LYBUNT and SYBUNT renewal',['lybunt']],['Portfolio health',['portfolio']],['Sample reports, master format',['ep-rpts']]],
  lab:[['Donor behavior',['flow','behav']],['Cohorts and segments',['cohort','conc','rfm','kmeans']],['Timing and geography',['calendar','tilemap']],['Forecast models',['fcast','mape','season']],['Renewal models',['roc','calib','thresh']],['AI for data quality',['anom','nb']],['Model governance',['models','ep-anl']],['Decisions and scenarios',['m2d','planner']]],
  team:[['Coverage',['coverage','em-cover']],['Messages and rhythm',['em-msgs','rhythm']],['Access by role',['em-access']],['Workload',['workload']],['Budget and year-end staffing',['budget','yestaff']],['Training and task forces',['training','taskforce']],['First 90 days',['ninety']]],
  projects:[['Portfolio',['pm-portfolio']],['Prioritization',['pm-prioritize']],['Workday charter',['pm-charter']],['RAID and gates',['pm-raid','pm-gates']],['Benefits',['pm-benefits']]],
@@ -2702,7 +2734,7 @@ function openSubindex(pid) {
  if (!tab || !subindex) return;
  const subs = SUBS[pid] || [];
  const active = [...document.querySelectorAll(`.subnav[data-panel="${pid}"] button`)].findIndex(b => b.getAttribute('aria-selected') === 'true');
- subindex.innerHTML = `<p class="dh">Sub-index · ${esc(panelName(pid))}</p>` + subs.map((sb, i) => `<button role="menuitem" data-pid="${pid}" data-sub="${i}" aria-current="${i === active}"><b>${String(i + 1).padStart(2, '0')}</b><span>${esc(sb[0])}</span></button>`).join('');
+ subindex.innerHTML = `<p class="dh">${esc(panelName(pid))}</p>` + subs.map((sb, i) => `<button role="menuitem" data-pid="${pid}" data-sub="${i}" aria-current="${i === active}"><b>${String(i + 1).padStart(2, '0')}</b><span>${esc(sb[0])}</span></button>`).join('');
  subindex.hidden = false;
  $$('.tab').forEach(t => t.setAttribute('aria-expanded', String(t === tab)));
  placeSub(tab.getBoundingClientRect());
@@ -3244,7 +3276,7 @@ function fadeEl(el, fn) { if (REDUCE_M || !el) { fn(); return; } el.classList.ad
   else if (k === 'donor') items = DN.map((p, i) => ['donor', i, p.name + ' · ' + p.shows]);
   else items = $$('.tab').map(t => [t.getAttribute('aria-controls'), 0, panelName(t.getAttribute('aria-controls'))]);
   const cur = ($('.panel.on') || {}).id, activeSub = [...document.querySelectorAll(`.subnav[data-panel="${cur}"] button`)].findIndex(b => b.getAttribute('aria-selected') === 'true');
-  subindex.innerHTML = `<p class="dh">Sub-index · ${esc(m.textContent)}</p>` + items.map((x, i) => `<button role="menuitem" data-pid="${x[0]}" data-sub="${x[1]}"${x[0] === 'donor' ? ` data-dn="${x[1]}"` : ''} aria-current="${k === 'full' ? x[0] === cur : x[0] === cur && x[1] === activeSub}"><b>${String(i + 1).padStart(2, '0')}</b><span>${esc(x[2])}</span></button>`).join('');
+  subindex.innerHTML = `<p class="dh">${esc(m.textContent)}</p>` + items.map((x, i) => `<button role="menuitem" data-pid="${x[0]}" data-sub="${x[1]}"${x[0] === 'donor' ? ` data-dn="${x[1]}"` : ''} aria-current="${k === 'full' ? x[0] === cur : x[0] === cur && x[1] === activeSub}"><b>${String(i + 1).padStart(2, '0')}</b><span>${esc(x[2])}</span></button>`).join('');
   subindex.hidden = false;
   $$('.mtab').forEach(t => t.setAttribute('aria-expanded', String(t === m)));
   placeSub(m.getBoundingClientRect());
@@ -3334,8 +3366,8 @@ try { if (window.top !== window.self) $$('.cp-link').forEach(a => { a.hidden = t
 })();
 
 </script>
-<script src="em-ops.js?v=2026-12-16-r12"></script>
-<script src="em-plus.js?v=2026-12-16-r12"></script>
+<script src="em-ops.js?v=2026-12-16-r14"></script>
+<script src="em-plus.js?v=2026-12-16-r14"></script>
 <style id="em-brand">
 /* ===== Emerson brand layer =====
    Colors from Emerson's Brand Resource Center (core: Emerson Purple #5F249F, Midnight Purple #331467, Taupe #F4EDD9;
@@ -3343,7 +3375,7 @@ try { if (window.top !== window.self) $$('.cp-link').forEach(a => { a.hidden = t
    Type: Emerson's open-source alternatives, Bebas Neue (display), Libre Caslon Text (headings), Inter (labels); Cambria for reading text. */
 :root{
  --em-purple:#5F249F;--em-midnight:#331467;--em-taupe:#F4EDD9;--em-gold:#FFB81C;--em-bright:#9B55FF;
- --bg:#ffffff;--paper:#ffffff;--ink:#1c1622;--muted:#5a5266;--line:#e6e0d4;--soft:#f8f5ee;
+ --bg:#ffffff;--paper:#ffffff;--ink:#1c1622;--muted:#3f3749;--line:#d9d0c0;--soft:#f8f5ee;
  --accent:#5F249F;--accent-dk:#331467;--pale:#f1eaf9;
  --gold:#8a5a00;--gold-pale:#fdf3dc;--green:#11706f;--green-pale:#e2f3f2;--red:#b8281a;--red-pale:#fde9e6;
  --display:"Bebas Neue","Oswald","Arial Narrow",Impact,sans-serif;
@@ -3443,6 +3475,8 @@ h3{font-family:var(--head);color:var(--em-midnight)}
 .tk b{font:700 12.5px var(--ui)!important;letter-spacing:.01em!important;text-transform:none!important}
 /* small labels: Emerson's indexical sans, sentence case */
 .area-duty .cap,.area-head,.area-swot .lab,.area-swot h4,.chg b,.col h4,.colhead,.cp-eyebrow,.cyc b,.dl b,.dwait i,.ev-report .etag,.ev-step b,.gqbox b,.mr-ctl dt,.plsched li small,.pm-meta b,.proof b,.q4dl dt,.rung b,.steps small,.urg{font-family:var(--ui)!important;text-transform:none!important;letter-spacing:.01em!important}
+#lysy td:nth-child(3){white-space:nowrap}.lysy-t{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}.lysy-k{background:var(--em-taupe);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:3px}.lysy-k span{font:700 13px var(--ui);color:var(--em-purple)}.lysy-k strong{font:400 46px/.95 var(--display);color:var(--em-midnight);align-self:flex-start;padding-bottom:6px;border-bottom:2px solid var(--em-purple);margin-bottom:4px}.lysy-k.sy strong{border-bottom-color:var(--em-bright)}.lysy-k small{font:13px/1.45 var(--ui);color:var(--ink)}
+@media(max-width:700px){.lysy-t{grid-template-columns:1fr}}
 /* --- buttons and controls: Emerson's outlined pills --- */
 .eo-btn,.btn2,.enlbtn,.linkbtn.pill{font-family:var(--ui)!important}
 .eo-btn{border-radius:999px!important}
@@ -3464,12 +3498,26 @@ dialog .close{font-family:var(--ui);border-radius:999px}
 #eoAx{background:var(--em-midnight)!important;font-family:var(--ui)!important;box-shadow:0 10px 24px -8px rgba(51,20,103,.6)!important;border:2px solid var(--em-gold)!important}
 
 /* --- footer --- */
-.foot button,.foot .linkbtn{color:#e4d4ff!important;font-family:var(--ui)}.foot button:hover{color:#fff!important}
+footer.foot button,footer.foot .linkbtn{color:#e4d4ff!important;font-family:var(--ui)}footer.foot button:hover{color:#fff!important}
 .xt-h{font-family:var(--ui);font-size:13px;color:var(--ink);font-weight:600}
 #epTrExec{margin:12px 0}
-.foot{background:var(--em-midnight);color:rgba(255,255,255,.82);border:0;margin-top:48px;padding:26px 0 34px}
-.foot a{color:#e4d4ff}.foot b{color:#fff}
+footer.foot{background:var(--em-midnight);color:rgba(255,255,255,.9);border:0;margin-top:48px;padding:26px 0 34px;font-size:14.5px}
+footer.foot a{color:#e4d4ff}footer.foot b{color:#fff}
 
+/* --- readability: darker secondary text and larger small text, page and popups --- */
+.sub,.note,.muted,.mute,.eo-note,.dpdefs,.ph>p{color:#3a3244}
+.sub,.eo-note,.note{font-size:14.5px;line-height:1.55}
+.card .sub{font-size:15px}
+small{color:inherit}
+dialog{font-size:16.5px;line-height:1.6;color:var(--ink);width:min(680px,94vw)}
+dialog.wide{width:min(1060px,95vw)}
+dialog p,dialog li,dialog dd,dialog td{color:#1c1622}
+dialog small,dialog .note,dialog .muted,dialog .mute,dialog .eo-note{color:#2f2838;font-size:14.5px}
+dialog dt,dialog th{color:#331467}
+dialog .eo-tbl td,dialog .tbl td,dialog .eo-tbl th,dialog .tbl th{font-size:15px}
+#dlg-title{font-size:clamp(22px,2.2vw,27px);line-height:1.2}
+.eo-tbl td,.tbl td{color:#1c1622}
+.subnav button{color:#2f2838}
 @media(max-width:700px){
  .head .wrap{padding:24px 0 22px}
  .head h1{font-size:46px}

@@ -91,11 +91,22 @@
   const isClient = m => m.from === 'don' || m.to === 'don';
   const lifeOf = m => !FLOW[m.kind] ? null : m.st === 'open' ? 'received' : LIFE.includes(m.st) ? m.st : null;
   const DONE = ['answered', 'closed', 'held'];
+  /* one status rule for every queue, count and alert: open until resolvedSt() says resolved; on hold stays open in a pending queue */
+  const isOpen = m => !resolvedSt(m.st, m.onHold), onHoldOf = m => m.st === 'held' && !!m.onHold;
 
   /* ---------- the risk rule: email unlocks only when the timeline says a date will slip ---------- */
   function risk(m) {
-    if (DONE.includes(m.st)) return {k: 'done', t: m.st === 'held' ? 'Held' : m.st === 'closed' ? 'Closed' : 'Answered', email: false, why: ''};
-    if (m.st === 'processed' || m.st === 'confirmed') return {k: 'done', t: LIFE_T[m.st], email: false, why: ''};
+    if (!isOpen(m)) return {k: 'done', t: m.st === 'held' ? 'Nothing more needed' : m.st === 'closed' ? 'Closed' : m.st === 'confirmed' ? 'Confirmed' : 'Answered', email: false, why: ''};
+    if (onHoldOf(m)) {   /* waiting on the donor: the answer-needed date pauses; a follow-up date replaces internal escalation */
+      const since = String(m.holdAt || m.sent).slice(0, 10), fu = nthWorkday(addD(since, 1), 5);
+      return TODAY >= fu ? {k: 'tight', hold: true, t: 'Follow up: waiting on the donor', email: false, why: `On hold since <b>${nice(since)}</b>, waiting on the donor. The answer-needed date is paused while we wait. <b>Follow up now</b> from Raiser’s Edge, by letter or email as the donor prefers. No internal email alert.`}
+        : {k: 'hold', hold: true, t: 'On hold: waiting on the donor', email: false, why: `On hold since <b>${nice(since)}</b>, waiting on the donor. The answer-needed date is paused while we wait; follow up by <b>${nice(fu)}</b> if nothing arrives. No internal email alert.`};
+    }
+    const r = riskDue(m);
+    if (m.st === 'processed') { r.why = '<b>Processed:</b> the record changed, but the request is not resolved until the requester is told. ' + r.why; if (r.k === 'ok') r.t = 'Processed: tell the requester'; }
+    return r;
+  }
+  function riskDue(m) {
     if (!m.due) return {k: 'ok', t: 'On track', email: false, why: 'No due date. Stays in the hub.'};
     if (m.due < TODAY) { const n = workBetween(m.due, TODAY); return {k: 'late', t: 'Too late', email: true, why: `Due <b>${nice(m.due)}</b>, ${n} working day${n === 1 ? '' : 's'} ago. <b>Email now</b> and tell the Director.`}; }
     const left = workBetween(TODAY, m.due), need = m.need || 0, slack = left - need, base = `<b>${left} working day${left === 1 ? '' : 's'}</b> to ${nice(m.due)}; the steps after the answer need <b>${need}</b>.`;
@@ -154,7 +165,7 @@
   /* ---------- styles ---------- */
   const st = document.createElement('style'); st.textContent = `
 .eo-r{display:inline-block;font-size:12px;font-weight:700;border-radius:10px;padding:1px 8px;white-space:nowrap;border:1px solid transparent}
-.eo-ok{background:var(--green-pale);color:var(--green)}.eo-tight{background:var(--amber-pale);color:var(--amber)}.eo-delay{background:#f8e6ea;color:#9b1d3a;border-color:#e7b9c4}.eo-late{background:#9b1d3a;color:#fff}.eo-done{background:var(--soft);color:var(--muted)}
+.eo-ok{background:var(--green-pale);color:var(--green)}.eo-tight{background:var(--amber-pale);color:var(--amber)}.eo-delay{background:#f8e6ea;color:#9b1d3a;border-color:#e7b9c4}.eo-late{background:#9b1d3a;color:#fff}.eo-done{background:var(--soft);color:var(--muted)}.eo-hold{background:#ece6f7;color:#4a2a7a}.eo-row.k-hold{border-left-color:#9b7fd0}.eo-why.k-hold{background:#f3eefb}
 .eo-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--accent);padding:10px 14px;margin:0 0 14px}
 .eo-bar b.lab{font-size:13px;color:var(--muted);margin-right:2px}.eo-seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .eo-seg button{font:inherit;font-size:13.5px;border:0;background:var(--paper);color:var(--ink);padding:5px 12px;cursor:pointer;border-right:1px solid var(--line)}.eo-seg button:last-child{border-right:0}.eo-seg button[aria-pressed=true]{background:var(--accent);color:#fff;font-weight:700}
@@ -180,12 +191,24 @@
 .eo-chk{list-style:none;padding:0;margin:0;display:grid;gap:6px}.eo-chk li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:start;font-size:14px}.eo-chk li i{font-style:normal;font-weight:700}.eo-chk .ok i{color:var(--green)}.eo-chk .open i,.eo-chk .failed i{color:var(--amber)}.eo-chk .validated i{color:var(--slate)}.eo-chk span>b:first-child{display:block}
 .eo-res{background:var(--soft);border:1px solid var(--line);border-left:5px solid var(--accent);padding:10px 12px;margin:6px 0}
 #eoAx{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:11px 18px;font:700 15px/1 var(--serif);box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer}
-#eoPane{position:fixed;top:0;right:0;bottom:0;z-index:90;width:min(480px,100vw);background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(0,0,0,.14);display:flex;flex-direction:column;font:15px/1.5 var(--serif);color:var(--ink);transform:translateX(105%);transition:transform .18s ease;visibility:hidden}
-#eoPane.on{transform:none;visibility:visible}#eoPane .h{padding:14px 16px 10px;border-bottom:1px solid var(--line)}#eoPane .h>b{font-size:18px}#eoPane .h small{display:block;color:var(--muted);font-size:12.5px}
-#eoPane form{display:flex;gap:6px;margin-top:10px}#eoPane input{flex:1;font:inherit;font-size:16px;border:2px solid var(--accent);border-radius:10px;padding:8px 12px}#eoPane .go{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
-#eoPane .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#eoPane .chips button{font:inherit;font-size:13px;border:0;background:var(--pale);color:var(--accent);border-radius:14px;padding:4px 10px;cursor:pointer}
-#eoPane .r{flex:1;overflow:auto;padding:12px 16px}#eoPane .r h4{color:var(--accent);margin:12px 0 6px;font-size:16px}#eoPane .r .cd{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 8px}#eoPane .x{float:right;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer;font:inherit;font-size:14px}
-#eoPane .foot{border-top:1px solid var(--line);padding:10px 16px;font-size:12.5px;color:var(--muted)}
+#eoPane{position:fixed;top:0;right:0;bottom:0;z-index:90;width:min(640px,100vw);background:#fff;border-left:1px solid #cfc6b6;box-shadow:-16px 0 40px rgba(29,12,58,.22);display:flex;flex-direction:column;font:16px/1.5 var(--serif);color:#1c1622;transform:translateX(105%);transition:transform .18s ease,width .18s ease;visibility:hidden}
+#eoPane.wide{width:min(980px,94vw)}
+#eoPane.on{transform:none;visibility:visible}
+#eoPane .h{padding:14px 20px 12px;border-bottom:1px solid #e0d8c8;background:#faf7f0}
+#eoPane .hx{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#eoPane .hx>b{font-size:21px;color:#331467}#eoPane .hs{font-size:14px;color:#3d3548}
+#eoPane .tools{margin-left:auto;display:flex;gap:6px}#eoPane .tools button{font:600 14px Inter,system-ui,sans-serif;border:1.5px solid #5F249F;background:#fff;color:#5F249F;border-radius:999px;padding:5px 12px;cursor:pointer}#eoPane .tools button:hover{background:#5F249F;color:#fff}#eoPane .tools .x{border-color:#331467;color:#331467}
+#eoPane .scope{margin:8px 0 0;font-size:14.5px;color:#2b2433}
+#eoPane form{display:flex;gap:8px;margin-top:10px}#eoPane input{flex:1;font:inherit;font-size:17px;border:2px solid #5F249F;border-radius:12px;padding:10px 14px;color:#1c1622}#eoPane .go{background:#5F249F;color:#fff;border:0;border-radius:12px;padding:0 20px;font:700 16px Inter,system-ui,sans-serif;cursor:pointer}
+#eoPane .sugg{margin-top:10px}#eoPane .sugg>summary{cursor:pointer;font:600 14.5px Inter,system-ui,sans-serif;color:#331467;padding:4px 0}
+#eoPane .eo-seg{margin:6px 0}
+#eoPane .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#eoPane .chips button{font:inherit;font-size:14.5px;border:1px solid #d6c6f0;background:#f3edfb;color:#331467;border-radius:999px;padding:5px 12px;cursor:pointer}#eoPane .chips button:hover{background:#5F249F;color:#fff;border-color:#5F249F}
+#eoPane .r{flex:1;overflow:auto;padding:18px 22px 24px;font-size:var(--axfs,18px);line-height:1.6;color:#1c1622}
+#eoPane .r h4{color:#331467;margin:14px 0 8px;font-size:1.2em;line-height:1.25}#eoPane .r h4:first-child{margin-top:0}
+#eoPane .r .cd{border:1px solid #d8cfbf;border-left:4px solid #5F249F;border-radius:12px;padding:12px 16px;margin:0 0 12px;background:#fff}
+#eoPane .r li{margin:4px 0}#eoPane .r small,#eoPane .r .eo-note{font-size:.85em;color:#2f2838}#eoPane .r a,#eoPane .r .linkbtn{color:#5F249F;font-weight:600}
+#eoPane .ax-empty{border:2px dashed #d8cfbf;border-radius:14px;padding:18px 20px;color:#2f2838}#eoPane .ax-empty b{display:block;font-size:1.1em;color:#331467;margin-bottom:4px}
+@media(max-width:700px){#eoPane [data-eo-axw]{display:none}#eoPane .foot{font-size:13px;padding:10px 16px}#eoPane .r{padding:14px 16px 20px}}
+#eoPane .foot{border-top:1px solid #e0d8c8;padding:12px 20px;font-size:14px;line-height:1.45;color:#2f2838;background:#faf7f0;margin:0}
 .eo-ai{background:var(--slate-pale);border:1px solid var(--line);border-left:5px solid var(--slate);padding:8px 12px;margin:8px 0}
 #eoPrBan{background:var(--amber-pale);color:var(--amber);border-bottom:2px solid var(--amber);padding:8px 16px;font-size:14px;text-align:center}#eoPrBan button{font:inherit;font-size:13px;margin-left:8px;border:1px solid var(--amber);background:#fff;color:var(--amber);border-radius:6px;padding:2px 10px;cursor:pointer}
 .eo-warn{display:block;color:#9b1d3a;font-size:13px;font-weight:700;margin-top:3px}[data-guard-bad]{outline:2px solid #9b1d3a!important}
@@ -230,14 +253,14 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
     const staff = viewer !== 'don', cli = isClient(m), life = !!lifeOf(m);
     if (['go', 'fin', 'sp'].includes(viewer)) m = Object.assign({}, m, {thread: m.thread.filter(t => !t.int)});
     if (!staff) { if (!cli) return '<p class="eo-note">This message is not available on your page.</p>'; m = Object.assign({}, m, {thread: m.thread.filter(t => !t.int)}); }
-    const r = risk(m), canAct = staff && !DONE.includes(m.st);
-    const stuSt = () => { const L = lifeOf(m); return m.st === 'held' ? 'Already received' : m.st === 'answered' ? 'Answered' : !L || L === 'received' ? 'Received' : ['review', 'validated', 'approval'].includes(L) ? 'Being checked' : L === 'processed' ? 'Updated on your record' : 'Done'; };
+    const r = risk(m), canAct = staff && isOpen(m);
+    const stuSt = () => { const L = lifeOf(m); return m.st === 'held' ? (m.onHold ? 'On hold' : 'Already received') : m.st === 'answered' ? 'Answered' : !L || L === 'received' ? 'Received' : ['review', 'validated', 'approval'].includes(L) ? 'Being checked' : L === 'processed' ? 'Updated on your record' : 'Done'; };
     const waiting = m.from === viewer || m.ext || m.from === 'don';
     const em = r.email && staff && waiting ? emailFor(m, viewer) : null;
     return `<p class="eyebrow">${E(KIND[m.kind] || 'Message')} · ${E(m.id)}</p><h3 id="dlg-title">${E(m.subj)}</h3>
       ${staff ? `<p style="margin:0 0 6px">${chip(r)} <span class="eo-note">${E(lab(m.from, m))} → ${E(lab(m.to, m))} · sent ${nice(m.sent)}${m.due ? ` · <b>due ${nice(m.due)}</b>` : ''}</span>${cli ? '<span class="eo-aud cli">Donor correspondence</span>' : '<span class="eo-aud int">Internal: staff only</span>'}</p>` : `<p><span class="eo-r eo-ok">${E(stuSt())}</span> <span class="eo-note">sent ${nice(m.sent)}</span></p>`}
       ${staff && meta(m) ? `<p class="eo-note" style="margin:0 0 6px">${meta(m)}</p>` : ''}
-      ${staff && r.why && !['processed', 'confirmed', 'closed'].includes(lifeOf(m)) ? `<div class="eo-why k-${r.k}">${r.why}</div>` : ''}
+      ${staff && r.why && isOpen(m) ? `<div class="eo-why k-${r.k}">${r.why}</div>` : ''}
       ${m.kind === 'doc' ? `<p class="eo-note">Document: <b>${E(m.doc)}</b>${m.file ? ` · file <b>${E(m.file)}</b>` : ' · <b style="color:#9b1d3a">no file attached</b>'}</p>` : ''}
       ${m.kind === 'addr' ? `<p class="eo-note">New address from <b>${nice(m.moved)}</b>: ${E(m.addr)}</p>` : ''}
       ${m.kind === 'emp' ? `<p class="eo-note">Employer: <b>${E(m.emp)}</b></p>` : ''}
@@ -245,7 +268,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
       ${staff ? aiBox(m) : ''}
       ${svcLine(m)}
       <div class="eo-th">${m.thread.map(t => `<div class="eo-m ${t.by === 'sys' && !t.int ? 'sys' : t.int ? 'int' : t.by === viewer ? 'me' : ''}"><small>${t.int ? '<b>Staff only</b> · ' : ''}${E(lab(t.by, m))} · <time datetime="${E(t.at)}">${stampT(t.at)}</time></small>${E(t.t)}</div>`).join('')}</div>
-      ${DONE.includes(m.st) && !(staff && cli) ? '' : `${SYN}<div class="eo-f"><label>${staff && cli ? 'Record the reply sent from Raiser’s Edge, or add a staff-only note' : 'Reply here'}<textarea id="eoReply" rows="3" placeholder="${staff && cli ? 'Paste or summarize the letter or email sent from Raiser’s Edge. A staff note stays internal.' : 'Your reply stays with this message'}"></textarea></label></div>
+      ${!isOpen(m) && !(staff && cli) ? '' : `${SYN}<div class="eo-f"><label>${staff && cli ? 'Record the reply sent from Raiser’s Edge, or add a staff-only note' : 'Reply here'}<textarea id="eoReply" rows="3" placeholder="${staff && cli ? 'Paste or summarize the letter or email sent from Raiser’s Edge. A staff note stays internal.' : 'Your reply stays with this message'}"></textarea></label></div>
       <div class="eo-acts">${staff && cli ? `<button type="button" class="eo-btn" data-eo-send>Log the reply sent from Raiser’s Edge</button><button type="button" class="eo-btn ghost" data-eo-note>Add a staff-only note</button>` : '<button type="button" class="eo-btn" data-eo-send>Send in the hub</button>'}
       ${canAct && !life && m.to === viewer ? '<button type="button" class="eo-btn ghost" data-eo-done>Mark answered</button>' : ''}
       ${canAct ? `<label class="eo-note">Hand off to <select data-eo-to><option value="">Choose</option>${['dir', 'sav', 'c', 'go', 'fin', 'sp'].filter(k => k !== m.to).map(k => `<option value="${k}">${WHO[k]}</option>`).join('')}</select></label>` : ''}</div>
@@ -304,7 +327,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
     if (v.k === 'sp') return !isClient(m) && (m.to === 'sp' || m.from === 'sp') && (!m.sch || m.sch === v.who);
     return false;
   };
-  const order = (a, b) => { const R = {late: 0, delay: 1, tight: 2, ok: 3, done: 4}; return R[risk(a).k] - R[risk(b).k] || String(a.due || '9').localeCompare(String(b.due || '9')); };
+  const order = (a, b) => { const R = {late: 0, delay: 1, tight: 2, ok: 3, hold: 4, done: 5}; return R[risk(a).k] - R[risk(b).k] || String(a.due || '9').localeCompare(String(b.due || '9')); };
   const row = m => { const r = risk(m), vis = m.thread.filter(t => !['don', 'go', 'fin', 'sp'].includes(VIEW.k) || !t.int), last = vis.filter(t => t.by !== 'sys').slice(-1)[0] || vis.slice(-1)[0] || {}; return `<button type="button" class="eo-row k-${r.k}" data-eo-open="${m.id}">${chip(r)}<span><b>${E(m.subj)}</b><small>${E(lab(m.from, m))} → ${E(lab(m.to, m))}${m.dn ? ' · ' + E((DNP(m.dn) || {}).name) : ''}${isClient(m) ? ' · donor correspondence' : ''}</small><small>“${E((last.t || '').slice(0, 110))}${(last.t || '').length > 110 ? '…' : ''}”${last.int ? ' (staff note)' : ''}</small></span><span class="when">${m.due ? `due <b>${nice(m.due)}</b>` : `sent ${nice(m.sent)}`}<br>${E(m.id)}</span></button>`; };
   /* ---------- service turnaround: one sample clock, four milestones, three reporting periods ---------- */
   const ASOF = '2026-12-14T17:00';   // reporting cutoff and the start of the sample clock, Eastern
@@ -328,7 +351,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
     const first = th.find((t, i) => i > 0 && t.by !== 'sys' && !t.int && t.by !== req);
     const proc = m.procAt || null, res = resolvedSt(m.st, m.onHold) ? (m.closedAt || (th[th.length - 1] || {}).at) : null, now = simNow();
     return {start, first: first ? first.at : null, fr: first ? minsBetween(start, first.at) : null, proc, toProc: proc ? minsBetween(start, proc) : null, closed: res, tt: res ? minsBetween(start, res) : null,
-      wait: first ? null : minsBetween(start, now), age: res ? null : minsBetween(start, now), cli: req === 'don' || m.to === 'don', st: res ? 'resolved' : proc ? 'processed' : first ? 'responded' : 'waiting'};
+      wait: first || onHoldOf(m) ? null : minsBetween(start, now), age: res ? null : minsBetween(start, now), cli: req === 'don' || m.to === 'don', st: res ? 'resolved' : onHoldOf(m) ? 'hold' : proc ? 'processed' : first ? 'responded' : 'waiting'};
   }
   const svcLine = m => { const s = svc(m), ms = (lab, at, d, none) => `<li class="${at ? 'on' : ''}"><b>${lab}</b><span>${at ? stampT(at) : none}</span>${at && d != null ? `<small>+${durT(d)}</small>` : ''}</li>`;
     return `<div class="eo-svc"><ol class="eo-ms">${ms('Received', s.start, null, '')}${ms('First human response', s.first, s.fr, `waiting <b>${durT(s.wait)}</b>`)}${ms('Processed', s.proc, s.toProc, s.cli && m.kind !== 'ask' ? 'not yet' : 'no record change needed')}${ms('Resolved', s.closed, s.tt, 'not yet')}</ol>
@@ -401,7 +424,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
   function staHTML(where) {
     const D = staData(), scope = FULL.includes(ACT.k) ? 'every team' : E(ACTL(ACT)), F = staFindings(D);
     const tile = (k, v, lab, sub, ex) => `<button type="button" class="eo-st" data-eo-sta="${k}"><span class="l">${lab}</span>${v === '' ? '' : `<b>${v}</b>`}${ex || ''}<small>${sub}</small></button>`;
-    const w = D.liveOpen.filter(x => x.st === 'waiting').sort((a, b) => b.wait - a.wait), prog = D.liveOpen.filter(x => x.st === 'responded'), procd = D.liveOpen.filter(x => x.st === 'processed');
+    const w = D.liveOpen.filter(x => x.st === 'waiting').sort((a, b) => b.wait - a.wait), prog = D.liveOpen.filter(x => x.st === 'responded' || x.st === 'hold'), held = D.liveOpen.filter(x => x.st === 'hold').length, procd = D.liveOpen.filter(x => x.st === 'processed');
     const late = D.liveOpen.filter(x => x.m.due && x.m.due < TODAY).length + D.O.filter(h => h.due < TODAY).length;
     const [a, b] = D.per, chg = (x, y, lowGood, f) => x == null || y == null ? '—' : x === y ? 'no change' : `<b class="${(y < x) === lowGood ? 'up' : 'dn'}">${(y < x) === lowGood ? '▲ better' : '▼ slower'}</b> (${f(x)} → ${f(y)})`;
     return `<details class="eo-sta mt" ${where === 'team' ? '' : 'open'}><summary><b>Service turnaround &amp; continuous improvement</b> <span class="eo-note">for ${scope}, team level only</span></summary>
@@ -410,7 +433,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
       <div class="eo-stg">${tile('fr', durT(med(D.frs)), 'Median first response', `${D.C.length} closed requests`)}${tile('avg', durT(avg(D.tts)), 'Average resolution time', `median ${durT(med(D.tts))}`)}${tile('ot', pctT(D.onTime), 'On-time completion', `<b>${D.onTimeN}</b> of ${D.C.length} within target working days`)}${tile('p90', durT(pctl(D.tts, .9)), '90th percentile turnaround', '1 in 10 takes longer')}${tile('ms', '', 'Where the time goes', 'median per milestone · select for each request type', stageBar(D.st, false))}
       ${tile('cat', '', 'Turnaround by request type', 'median, closed requests · select to enlarge', sparkBars(D.byCat, 300, 0, false))}${tile('trend', '', 'Turnaround trend', 'weekly median · shaded: staff absence', sparkLine(D.weeks, 220, 70, false))}</div></section>
       <section class="eo-per"><h4 class="h4">Current requests <span class="eo-pl">open on the sample clock: <b>${stampT(D.now)}</b> · live threads in this hub plus ${D.O.length} baseline requests still open</span></h4>
-      <div class="eo-stg c4">${tile('wait', String(w.length), 'Awaiting a first response', w.length ? `longest <b>${durT(w[0].wait)}</b>` : 'none')}${tile('prog', String(prog.length + D.O.filter(h => h.fr != null && h.proc == null).length), 'Responded, not yet resolved', 'being worked')}${tile('procd', String(procd.length + D.O.filter(h => h.proc != null).length), 'Processed, requester not yet told', 'the record changed; close the loop')}${tile('late', String(late), 'Past the answer-needed date', 'open and late')}</div></section>
+      <div class="eo-stg c4">${tile('wait', String(w.length), 'Awaiting a first response', w.length ? `longest <b>${durT(w[0].wait)}</b>` : 'none')}${tile('prog', String(prog.length + D.O.filter(h => h.fr != null && h.proc == null).length), 'Responded, not yet resolved', held ? `being worked · <b>${held}</b> on hold, waiting on the donor` : 'being worked')}${tile('procd', String(procd.length + D.O.filter(h => h.proc != null).length), 'Processed, requester not yet told', 'the record changed; close the loop')}${tile('late', String(late), 'Past the answer-needed date', 'open and late')}</div></section>
       <section class="eo-per"><h4 class="h4">Period comparison <span class="eo-pl">closed requests only, same cutoff</span></h4>
       <div class="scroll"><table class="eo-tbl"><thead><tr><th>Measure</th><th>${a.n} · ${a.lab}</th><th>${b.n} · ${b.lab}</th><th>Change</th></tr></thead><tbody>
       <tr><td>Closed requests</td><td>${a.c}</td><td>${b.c}</td><td>${b.open ? `<b>${b.open}</b> from the recent period still open` : '—'}</td></tr>
@@ -434,7 +457,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
       cat: ['Turnaround by request type', `${sparkBars(D.byCat, 640, 0, true)}<table class="eo-tbl"><thead><tr><th>Request type</th><th>Closed</th><th>Median first response</th><th>Median turnaround</th></tr></thead><tbody>${D.byCat.map(c => `<tr><td>${E(c[0])}</td><td>${c[2]}</td><td>${durT(c[3])}</td><td><b>${durT(c[1])}</b></td></tr>`).join('')}</tbody></table>`],
       trend: ['Turnaround trend', `${sparkLine(D.weeks, 640, 200, true)}<table class="eo-tbl"><thead><tr><th>Week of</th><th>Closed</th><th>Still open at cutoff</th><th>Median turnaround</th><th>Note</th></tr></thead><tbody>${D.weeks.map(w => `<tr><td>${nice(w[0])}</td><td>${w[2]}</td><td>${w[4] || '—'}</td><td><b>${durT(w[1])}</b></td><td>${w[3] ? 'Staff absence' : w[0] === '2026-11-23' ? 'Thanksgiving week' : w[0] >= '2026-11-30' ? 'Year-end season' : ''}</td></tr>`).join('')}</tbody></table><p class="eo-note">Recent weeks look faster partly because their slowest requests are still open; read them with the open count.</p>`],
       wait: ['Awaiting a first response', curT(cur.filter(r => r[3] === 'waiting'))],
-      prog: ['Responded, not yet resolved', curT(cur.filter(r => r[3] === 'responded'))],
+      prog: ['Responded, not yet resolved', curT(cur.filter(r => r[3] === 'responded' || r[3] === 'hold')) + '<p class="eo-note">Includes requests on hold while we wait on the donor: they stay open, and their answer-needed date pauses.</p>'],
       procd: ['Processed, requester not yet told', curT(cur.filter(r => r[3] === 'processed')) + '<p class="eo-note">The record changed, but the request is not resolved until the requester is told. Send the confirmation from Raiser’s Edge, then mark it confirmed.</p>'],
       late: ['Past the answer-needed date', curT(D.liveOpen.filter(x => x.m.due && x.m.due < TODAY).map(x => [x.m.id + ' · ' + x.m.subj, teamOf(x.m)[0], x.start, x.st, x.age, x.m.id]).concat(D.O.filter(h => h.due < TODAY).map(h => [`Baseline request · ${CATS.find(c => c[0] === h.cat)[1]}`, h.team, h.rec, '', minsBetween(h.rec, D.now), ''])))],
       smarter: ['SMARTER goal: service turnaround', `<table class="eo-tbl"><tbody><tr><th>Specific</th><td>First human response to team requests within <b>2 business hours</b>, and <b>90%</b> of requests resolved within their target working days.</td></tr><tr><th>Measurable</th><td>From message timestamps in the hub, at a fixed monthly cutoff: median first response (now <b>${durT(med(D.frs))}</b>) and on-time completion (now <b>${pctT(D.onTime)}</b>).</td></tr><tr><th>Achievable</th><td>Templates for the slowest request types, the loop closed when a record is processed, and named backups during absences.</td></tr><tr><th>Relevant</th><td>Gift officers, Finance and the Schools plan around these answers, and donors feel the delay.</td></tr><tr><th>Time-bound</th><td>By <b>Mar 31, 2027</b>, after the year-end season.</td></tr><tr><th>Evaluate</th><td>Monthly turnaround review at the team meeting, by team and request type.</td></tr><tr><th>Readjust</th><td>After the April close: move targets that are always met, fix the ones that are never met.</td></tr></tbody></table>`],
@@ -445,8 +468,8 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
 
   function renderMsgs() {
     const el = document.getElementById('em-msgs'); if (!el) return;
-    const k = VIEW.k, L = all().filter(m => sees(m)).sort(order), open = m => !DONE.includes(m.st) && !['processed', 'confirmed'].includes(m.st);
-    const mine = L.filter(m => m.to === k && open(m)), sent = L.filter(m => m.from === k && m.to !== k && open(m)), done = L.filter(m => !open(m) && (m.to === k || m.from === k));
+    const k = VIEW.k, L = all().filter(m => sees(m)).sort(order), open = m => isOpen(m) && !onHoldOf(m);
+    const mine = L.filter(m => m.to === k && open(m)), sent = L.filter(m => m.from === k && m.to !== k && open(m)), pend = L.filter(m => onHoldOf(m) && (m.to === k || m.from === k || k === 'dir' || k === 'sav')), done = L.filter(m => !isOpen(m) && (m.to === k || m.from === k));
     const hot = L.filter(m => open(m) && risk(m).email), over = (k === 'dir' || k === 'sav') ? all().filter(m => m.to !== k && m.from !== k).sort(order) : [];
     el.innerHTML = `<div class="eo-bar"><b class="lab">Viewing as</b><select id="eoViewer" aria-label="Viewing as">${VIEWERS.map((x, i) => `<option value="${i}"${x[0] === k && x[2] === (VIEW.who || '') ? ' selected' : ''}>${E(x[1])}</option>`).join('')}</select>
       <span class="eo-note">${k === 'dir' || k === 'sav' ? '🔒 Sees <b>every message</b>, for oversight.' : `🔒 Sees only messages on <b>${E(VIEW.who || WHO[k])}</b>’s own assignments${k === 'c' ? ', plus any they cover for an absent colleague' : ''}.`}</span>
@@ -454,7 +477,8 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
       <div class="eo-tiles"><div><b>${mine.length}</b><span>for you</span></div><div><b>${mine.filter(m => !m.read).length}</b><span>not opened yet</span></div><div><b>${sent.length}</b><span>you sent, waiting</span></div><div class="${hot.length ? 'hot' : ''}"><b>${hot.length}</b><span>at risk: email unlocked</span></div></div>
       <h4 class="h4">For ${E(VIEW.who || WHO[k])}</h4>${mine.length ? `<div class="eo-list">${mine.map(row).join('')}</div>` : '<p class="eo-note">Nothing waiting.</p>'}
       <h4 class="h4">Sent, waiting for an answer</h4>${sent.length ? `<div class="eo-list">${sent.map(row).join('')}</div>` : '<p class="eo-note">Nothing waiting on others.</p>'}
-      ${done.length ? `<details><summary>Answered, processed and closed (${done.length})</summary><div class="eo-list">${done.map(row).join('')}</div></details>` : ''}
+      <h4 class="h4">Pending: on hold, waiting on the donor</h4>${pend.length ? `<div class="eo-list">${pend.map(row).join('')}</div><p class="eo-note">Still open and counted as open. The answer-needed date pauses while we wait; each shows its follow-up date.</p>` : '<p class="eo-note">Nothing on hold.</p>'}
+      ${done.length ? `<details><summary>Resolved: answered, confirmed or closed (${done.length})</summary><div class="eo-list">${done.map(row).join('')}</div></details>` : ''}
       ${over.length ? `<details style="margin-top:8px"><summary><b>Every other message (${over.length})</b>: oversight for the Director and the Senior Associate VP</summary><div class="eo-list">${over.map(row).join('')}</div></details>` : ''}
       <p class="eo-note">Donor submissions (addresses, documents, employers, honor roll listings) move through <b>Received, In review, Validated, Approval when needed, Processed, Confirmed, Closed</b>. Only Processed changes the record, and it is logged. Staff-only notes never reach the donor. <button type="button" class="linkbtn" data-eo-reset>Reset demo data</button></p>`;
     el.insertAdjacentHTML('beforeend', staHTML());
@@ -480,7 +504,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
   function renderCover() {
     const el = document.getElementById('em-cover'); if (!el) return;
     const T = taskCover(CD), B = backup(), O = ooo(), now = O.filter(o => CD >= o.from && CD <= o.to);
-    const moved = all().filter(m => m.ow && !DONE.includes(m.st) && outOn(m.ow, CD));
+    const moved = all().filter(m => m.ow && isOpen(m) && outOn(m.ow, CD));
     el.innerHTML = `<div class="eo-bar"><b class="lab">Show coverage on</b><span class="eo-seg">${[[TODAY, 'Today, Dec 14'], ['2026-12-22', 'Dec 22'], ['2026-12-29', 'Dec 29'], ['2027-01-04', 'Jan 4']].map(([d, t]) => `<button type="button" data-eo-cd="${d}" aria-pressed="${CD === d}">${t}</button>`).join('')}</span><input type="date" id="eoCD" value="${CD}" aria-label="Choose a date"></div>
       <p>${now.length ? now.map(o => `<b>${E(o.who)}</b> is out ${nice(o.from)} to ${nice(o.to)}${o.why ? ` (${E(o.why)})` : ''}. Their tasks go to their backup, <b>${E(B[o.who])}</b>.`).join(' ') : `Nobody is out on ${nice(CD)}. Every task is with its primary.`}${moved.length ? ` <b>${moved.length} open message${moved.length > 1 ? 's' : ''}</b> follow${moved.length > 1 ? '' : 's'} the work to the backup.` : ''}</p>
       <div class="scroll"><table class="eo-tbl"><thead><tr><th>Task</th><th>Done by on ${nice(CD)}</th><th>Status</th></tr></thead><tbody>${T.map(t => `<tr><td>${E(t.t)}</td><td>${E(t.by.join(', ') || 'Nobody')}${t.away.length ? `<br><span class="eo-note">${E(t.away.join(', '))} out</span>` : ''}</td><td>${t.state === 'ok' ? '<span class="eo-pill ok">Primary</span>' : t.state === 'shared' ? '<span class="eo-pill ok">Other primary covers</span>' : t.state === 'backup' ? '<span class="eo-pill warn">Backup covers</span>' : '<span class="eo-pill bad">Gap: Director assigns</span>'}</td></tr>`).join('')}</tbody></table></div>
@@ -635,16 +659,23 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
       as: ['Advancement Services', ['Which gifts need receipting today?', 'What is unreconciled for the close?', 'Who is covering today?', 'Which pledges are past due?', 'What needs escalation?', 'How do I process a stock gift?']],
       fin: ['Finance and campus partners', ['When is the December tie-out due?', 'What is unreconciled for the close?', 'How are multi-year pledges booked?', 'Is this a gift or a grant?', 'Is a sponsorship a gift?', 'How do I ask for a report or a list?']]};
     const chips = k => AUD[k][1].map(c => `<button type="button" data-eo-axq="${E(c)}">${E(c)}</button>`).join('');
-    pane.innerHTML = `<div class="h"><button class="x" type="button" data-eo-axx>Close</button><b>Team helper · Institutional Advancement</b><small><strong>For everyone on the Advancement team</strong>: gift officers, Annual Giving, Advancement Services, Finance and School partners. Answers come from the hub’s records, procedures and policy register, limited to what your role may see. Donors never use this hub.</small><small id="eoAxScope"></small>
-      <div class="eo-seg" role="group" aria-label="I work in" style="margin:6px 0">${Object.entries(AUD).map(([k, v], i) => `<button type="button" data-eo-axaud="${k}" aria-pressed="${i === 0}">${E(v[0])}</button>`).join('')}</div>
-      <form data-eo-axf><input id="eoAxI" type="search" autocomplete="off" placeholder="Donor name or question" aria-label="Ask a question"><button class="go" type="submit">Ask</button></form><div class="chips" id="eoAxChips">${chips('go')}</div></div>
-      <div class="r" id="eoAxR" aria-live="polite"></div><div class="foot">Runs in your browser on synthetic data. No AI service is called. Policy and procedure answers come from the hub’s written procedures; a person reviews every action.</div>`;
+    const FS = [16, 18, 20, 22]; let fs = Math.min(3, Math.max(0, LS.get('em-axfs-v1', 1))), wide = !!LS.get('em-axw-v1', false);
+    pane.innerHTML = `<div class="h"><div class="hx"><b>Team helper</b><span class="hs">Institutional Advancement</span><span class="tools"><button type="button" data-eo-axfs="-1" aria-label="Smaller text">A−</button><button type="button" data-eo-axfs="1" aria-label="Larger text">A+</button><button type="button" data-eo-axw aria-pressed="${wide}">Wider</button><button class="x" type="button" data-eo-axx>Close</button></span></div>
+      <p class="scope"><span id="eoAxScope"></span></p>
+      <form data-eo-axf><input id="eoAxI" type="search" autocomplete="off" placeholder="Ask about a donor, a gift or a procedure" aria-label="Ask a question"><button class="go" type="submit">Ask</button></form>
+      <details class="sugg" open><summary>Suggested questions</summary><div class="eo-seg" role="group" aria-label="I work in">${Object.entries(AUD).map(([k, v], i) => `<button type="button" data-eo-axaud="${k}" aria-pressed="${i === 0}">${E(v[0])}</button>`).join('')}</div><div class="chips" id="eoAxChips">${chips('go')}</div></details></div>
+      <div class="r" id="eoAxR" aria-live="polite"><div class="ax-empty"><b>Answers appear here, in large type.</b><p>Ask in your own words, or open <b>Suggested questions</b>. Answers come from the hub’s records, procedures and policy register, limited to what your role may see.</p></div></div>
+      <div class="foot"><b>For everyone on the Advancement team</b>: gift officers, Annual Giving, Advancement Services, Finance and School partners. Donors never use this hub. Runs in your browser on synthetic data; no AI service is called, and a person reviews every action.</div>`;
+    const applyView = () => { pane.style.setProperty('--axfs', FS[fs] + 'px'); pane.classList.toggle('wide', wide); const w = pane.querySelector('[data-eo-axw]'); if (w) { w.setAttribute('aria-pressed', wide); w.textContent = wide ? 'Narrower' : 'Wider'; } };
+    applyView();
+    pane.addEventListener('click', e => { const f = e.target.closest && e.target.closest('[data-eo-axfs]'); if (f) { fs = Math.min(3, Math.max(0, fs + +f.dataset.eoAxfs)); LS.set('em-axfs-v1', fs); applyView(); return; } if (e.target.closest && e.target.closest('[data-eo-axw]')) { wide = !wide; LS.set('em-axw-v1', wide); applyView(); } });
     document.body.appendChild(btn); document.body.appendChild(pane);
-    pane.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-eo-axaud]'); if (!a) return; $$('[data-eo-axaud]', pane).forEach(b => b.setAttribute('aria-pressed', b === a)); $('#eoAxChips').innerHTML = chips(a.dataset.eoAxaud); $('#eoAxR').innerHTML = ''; });
+    pane.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-eo-axaud]'); if (!a) return; $$('[data-eo-axaud]', pane).forEach(b => b.setAttribute('aria-pressed', b === a)); $('#eoAxChips').innerHTML = chips(a.dataset.eoAxaud); });
     btn.onclick = () => { pane.classList.toggle('on'); $('#eoAxScope').textContent = scopeLine(); if (pane.classList.contains('on')) setTimeout(() => $('#eoAxI').focus(), 50); };
   }
   function ax(q) {
-    const R = $('#eoAxR'); if (!R) return; if (window.EMPLUS) { const ta = EMPLUS.teamAnswer(q); if (ta) { R.innerHTML = ta; return; } const pa = EMPLUS.policyAnswer(q, 'staff'); if (pa) { R.innerHTML = pa; return; } } const s = q.toLowerCase(), open = m => !DONE.includes(m.st) && !['processed', 'confirmed'].includes(m.st), M = all().filter(m => sees(m, ACT) && open(m));
+    { const sg = document.querySelector('#eoPane .sugg'); if (sg) sg.open = false; const r = document.getElementById('eoAxR'); if (r) r.scrollTop = 0; }
+    const R = $('#eoAxR'); if (!R) return; if (window.EMPLUS) { const ta = EMPLUS.teamAnswer(q); if (ta) { R.innerHTML = ta; return; } const pa = EMPLUS.policyAnswer(q, 'staff'); if (pa) { R.innerHTML = pa; return; } } const s = q.toLowerCase(), open = m => isOpen(m), M = all().filter(m => sees(m, ACT) && open(m));
     if (!FULL.includes(ACT.k) && /receipting today|which gifts need|unreconciled|escalat|urgent|who is covering|cover today|record check/.test(s) && !(ACT.k === 'fin' && /unreconciled|close/.test(s))) { R.innerHTML = `<div class="cd">🔒 <b>Not available to ${E(ACTL(ACT))}.</b> This is Advancement Services’ internal queue. Ask the Director in Messages, or use the questions for your role.</div>`; return; }
     const cd = c => `<div class="cd">${c}</div>`;
     if (/receipt/.test(s)) { const w = PIPE.find(x => /Posted/.test(x[0])), r = PIPE.find(x => /receipt/i.test(x[0])), held = BATCH.filter(b => b[6] !== 'Posted'), docs = M.filter(m => isClient(m));
@@ -698,7 +729,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
       const F = FLOW[m.kind], to = lf.dataset.eoLife, W = v === 'c' && m.ow ? owNow(m.ow) : WHO[v] || v, ck = id => !!(document.getElementById(id) || {}).checked;
       if (to === 'review') reply(m.id, 'sys', `In review: ${W} is checking it.`, {st: 'review'}, true);
       else if (to === 'hold') reply(m.id, 'sys', 'Already received. Nothing more is needed for this one.', {st: 'held', onHold: false});
-      else if (to === 'holdwait') reply(m.id, 'sys', 'On hold while we confirm a detail with you. Please watch for our reply here.', {st: 'held', onHold: true, donRead: false});
+      else if (to === 'holdwait') reply(m.id, 'sys', 'On hold while we confirm a detail with the donor. The answer-needed date pauses; follow up after 5 working days.', {st: 'held', onHold: true, holdAt: TODAY, donRead: false});
       else if (to === 'askfile') reply(m.id, v, `Thank you. No file came through with your ${String(m.doc).toLowerCase()}. Please email it again to the Advancement Services mailbox with the file attached. (Sent from Raiser’s Edge, logged here.)`, {st: 'held', donRead: false});
       else if (to === 'validated') { if (m.kind === 'doc' && !m.file) return say('No file is attached, so it cannot be validated.'); if (!ck('eoC1') || !ck('eoC2')) return say('Tick both checks first: complete, and verified against the record.');
         reply(m.id, 'sys', `Validated by ${W}: ${F.complete.toLowerCase()}; ${F.source.toLowerCase()}.`, {st: 'validated', chk: {by: W, on: TODAY}}, true); }
@@ -842,7 +873,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
     const who = SV.who, cv = covering(who).map(o => o.who), mine = [who].concat(cv);
     const tasks = taskCover(TODAY).filter(t => t.by.some(b => mine.includes(b)));
     const bat = BATCH.filter(b => b[6] !== 'Posted' && (mine.includes(b[4]) || mine.includes(b[5])));
-    const v = {k: 'c', who}, M = all().filter(m => sees(m, v) && !DONE.includes(m.st) && !['processed', 'confirmed'].includes(m.st)).sort(order);
+    const v = {k: 'c', who}, M = all().filter(m => sees(m, v) && isOpen(m)).sort(order);
     const N = night().filter(x => !x.done && mine.includes(x.ow)), rem = REM.filter(r => r.aud.includes('c'));
     el.innerHTML = `<h3>My day, ${nice(TODAY)}</h3><div class="eo-tiles"><div><b>${M.length}</b><span>requests and messages</span></div><div class="${M.filter(m => risk(m).email).length ? 'hot' : ''}"><b>${M.filter(m => risk(m).email).length}</b><span>at risk today</span></div><div><b>${bat.length}</b><span>batches to finish</span></div><div><b>${N.length}</b><span>nightly check items</span></div></div>
       <div class="g2"><div><h4 class="h4">Requests and messages</h4>${M.length ? `<div class="eo-list">${M.map(m => row(m).replace('data-eo-open=', `data-eo-v="c" data-eo-open=`)).join('')}</div>` : '<p class="eo-note">Nothing waiting.</p>'}</div>
@@ -975,7 +1006,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
       ['tv-needs', 'tv-hear', 'tv-cal', 'tv-msgs', 'tv-req'].forEach(id => { const n = document.getElementById(id); if (n) n.innerHTML = '<p class="eo-note">Choose a team above to see its page.</p>'; }); return; }
     const v = tvKey(), team = TEAMS.find(t => t[0] === TV.k)[1];
     who.innerHTML = `<div class="eo-bar"><b class="lab">Team</b><span class="eo-seg">${TEAMS.map(([k, t]) => `<button type="button" data-eo-tv="${k}" aria-pressed="${TV.k === k}">${t}</button>`).join('')}</span>${TV.k === 'go' ? `<select id="eoTVgo" aria-label="Gift officer">${OFFICERS.filter(o => o !== 'Annual Giving').map(o => `<option${o === TV.who ? ' selected' : ''}>${E(o)}</option>`).join('')}</select>` : ''}${TV.k === 'sp' ? `<select id="eoTVsp" aria-label="School">${SCHOOLS.map(o => `<option${o === TV.who ? ' selected' : ''}>${E(o)}</option>`).join('')}</select>` : ''}<span class="eo-note">🔒 Each team sees its own work only. <b>Simulated</b>: chosen on screen.</span></div>`;
-    const M = all().filter(m => sees(m, v)), open = M.filter(m => !DONE.includes(m.st) && !['processed', 'confirmed'].includes(m.st)).sort(order);
+    const M = all().filter(m => sees(m, v)), open = M.filter(m => isOpen(m)).sort(order);
     const port = v.k === 'go' ? DN.filter(p => p.fr === v.who) : v.k === 'sp' ? DN.filter(p => p.gifts.some(g => fundOf(g).includes(v.who))) : [];
     const needs = {go: [['Personal thank-you for leadership gifts', 'Within <b>5 days</b> of the gift; now averaging 3.4 days'], ['Contact reports', 'Within <b>5 business days</b> of a visit, so pledge and stewardship records stay right']].concat(port.flatMap(p => p.next.filter(n => n[1] === v.who).map(n => [`${p.name}: ${n[0]}`, `by <b>${E(n[2])}</b>`]))),
       fin: [['Confirm deposit B-1214-01', 'Today: the batch is <b>$350</b> over the deposit (E-101)'], ['December tie-out', `Signed by <b>${nice(nthWorkday('2027-01-01', 6))}</b>`]],
@@ -994,7 +1025,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
   /* ---------- Executive view: team operations at a glance ---------- */
   function renderTeamOps() {
     const el = document.getElementById('ex-teamops'); if (!el) return;
-    const M = all().filter(m => !DONE.includes(m.st) && !['processed', 'confirmed'].includes(m.st)), hot = M.filter(m => risk(m).email), N = night(), week = ooo().filter(o => o.from <= addD(TODAY, 6) && o.to >= TODAY);
+    const M = all().filter(m => isOpen(m)), hot = M.filter(m => risk(m).email), N = night(), week = ooo().filter(o => o.from <= addD(TODAY, 6) && o.to >= TODAY);
     const reqs = M.filter(m => lifeOf(m)), AP = LS.get('em-audit-v1', null);
     el.innerHTML = `<div class="sechead row"><div><h3>Team operations at a glance</h3><p class="sub">How the work is running this week. Details are one click away in the Staff and Team views.</p></div></div>
       <div class="eo-tiles"><div class="${hot.length ? 'hot' : ''}"><b>${hot.length}</b><span>messages at risk: email unlocked</span></div><div><b>${reqs.length}</b><span>donor requests in progress</span></div><div><b>${N.filter(x => !x.done).length}</b><span>nightly check items open</span></div><div><b>${week.length}</b><span>${week.length === 1 ? 'person' : 'people'} out this week, all covered</span></div></div>

@@ -17,7 +17,7 @@ No build step and no server code: GitHub Pages serves the files as they are.
 
 ## Design
 
-The look follows Emerson’s published brand palette (Emerson Purple #5F249F, Midnight Purple #331467, Taupe #F4EDD9, Emerson Gold #FFB81C as an accent) and the open-source alternatives Emerson lists for its typefaces: Bebas Neue for the title and figures, Libre Caslon Text for headings and Inter for labels, with Cambria for reading text. Fonts load from Google Fonts; without them the page falls back to system fonts. The brand layer is the `em-brand` style block at the end of `index.html`.
+The look follows Emerson’s published brand palette (Emerson Purple #5F249F, Midnight Purple #331467, Taupe #F4EDD9, Emerson Gold #FFB81C as an accent) and the open-source alternatives Emerson lists for its typefaces: Bebas Neue for the title and figures, Libre Caslon Text for headings and Inter for labels, with Cambria for reading text. Fonts load from Google Fonts; without them the page falls back to system fonts. The brand layer is the `em-brand` style block at the end of `index.html`. Secondary text is kept at 9:1 contrast or better and popup text at 16.5px, for readers of every age. The Team helper opens as a wide side panel with large answer text, A− / A+ size buttons and a Wider option, all remembered in the browser.
 
 ## Deploying an update
 
@@ -35,10 +35,12 @@ The look follows Emerson’s published brand palette (Emerson Purple #5F249F, Mi
 - **Message timestamps and the sample clock.** Every thread entry shows sender, date and time (Eastern). The sample runs on one clock: Mon, Dec 14, 2026, from 5:00 PM ET, moving one minute per demo action, so stamps, deadlines and waiting times agree.
 - **Four milestones.** Each request is timed at Received, First human response, Processed (a record changed) and Resolved (answered, confirmed to the requester or closed). Processed and on hold do not count as resolved.
 - **Service turnaround & continuous improvement** (inside Messages) has three labeled periods: a historical baseline of synthetic requests received Oct 5 to Dec 11 and measured at the Dec 14, 5:00 PM cutoff (unfinished ones stay open); current requests on the sample clock; and an earlier-versus-recent period comparison. Team level only, never by person. Working days skip weekends and federal holidays, including Thanksgiving.
+- **One status rule.** Every queue, count and alert (Messages, Staff view, Team view, workload, notifications, the Executive count and the analytics) treats a request as open until it is resolved: answered, confirmed to the requester or closed. Processed requests stay in the active queue until the requester is told. Requests on hold wait in a Pending list; while they wait on the donor the answer-needed date pauses and a follow-up date replaces email escalation.
+- **LYBUNT and SYBUNT** (Reports, 5.3) are computed from the same synthetic donor file as the donor flow, as of Dec 14, with segments, owners, plans and the list rules Advancement Services applies before an appeal.
 - Rules cite their sources with the date they were checked (policy register). Emerson policies are linked, not copied. Service targets (such as receipts in 2 business days) are proposals, not published Emerson standards.
 
 ## How it was verified
 
-- Six automated browser test suites (roles and messages, the five views, the newer modules, role and figure consistency, timestamps, turnaround analytics and index layout, and reporting cutoff, milestones and clock) run before every delivery.
+- Seven automated browser test suites (roles and messages, the five views, the newer modules, role and figure consistency, timestamps, turnaround analytics and index layout, reporting cutoff, milestones and clock, and status rules with LYBUNT and SYBUNT) run before every delivery.
 - Each page is checked at desktop and phone widths for overflow and console errors.
 - Before delivery, every file is scanned in full (scripts, popup data, iframes, embedded files and links) for any other institution’s names, people or content.
