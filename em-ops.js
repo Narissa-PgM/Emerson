@@ -441,6 +441,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
       <tr><td>Median turnaround</td><td>${durT(a.res)}</td><td>${durT(b.res)}</td><td>${chg(a.res, b.res, true, durT)}</td></tr>
       <tr><td>On-time completion</td><td>${pctT(a.ot)}</td><td>${pctT(b.ot)}</td><td>${chg(a.ot, b.ot, false, pctT)}</td></tr></tbody></table></div>
       <p class="eo-note">The recent period holds the staff absence (Nov 16 to 20), Thanksgiving week and the start of year-end. Use it to see whether a fix worked: compare the same measure month to month.</p></section>
+      ${window.EMPLUS && EMPLUS.hxInsights ? EMPLUS.hxInsights() : ''}
       <h4 class="h4">What the pattern suggests</h4><div class="scroll"><table class="eo-tbl"><thead><tr><th>Observed pattern</th><th>Evidence</th><th>Improvement opportunity</th><th>Owner</th></tr></thead><tbody>${F.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${E(r[2])}</td><td>${E(r[3])}</td></tr>`).join('')}</tbody></table></div>
       <div class="eo-acts"><button type="button" class="eo-btn ghost" data-eo-sta="smarter">SMARTER goal</button><button type="button" class="eo-btn ghost" data-eo-sta="swot">SWOT</button><button type="button" class="eo-btn ghost" data-eo-sta="sop">Procedure: monthly turnaround review</button></div>
       <p class="eo-note">🔒 <b>No individual rankings.</b> Figures are by team and request type, to find systemic issues, not to monitor people. Automatic acknowledgments, staff-only notes and the requester’s own follow-ups are not counted as responses. Working days skip weekends and federal holidays, including Thanksgiving.</p></details>`;
@@ -674,8 +675,11 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
     btn.onclick = () => { pane.classList.toggle('on'); $('#eoAxScope').textContent = scopeLine(); if (pane.classList.contains('on')) setTimeout(() => $('#eoAxI').focus(), 50); };
   }
   function ax(q) {
+    axInner(q); const R = document.getElementById('eoAxR'); if (R && window.EMPLUS && EMPLUS.hxLog) EMPLUS.hxLog(q, R.innerHTML);
+  }
+  function axInner(q) {
     { const sg = document.querySelector('#eoPane .sugg'); if (sg) sg.open = false; const r = document.getElementById('eoAxR'); if (r) r.scrollTop = 0; }
-    const R = $('#eoAxR'); if (!R) return; if (window.EMPLUS) { const ta = EMPLUS.teamAnswer(q); if (ta) { R.innerHTML = ta; return; } const pa = EMPLUS.policyAnswer(q, 'staff'); if (pa) { R.innerHTML = pa; return; } } const s = q.toLowerCase(), open = m => isOpen(m), M = all().filter(m => sees(m, ACT) && open(m));
+    const R = $('#eoAxR'); if (!R) return; if (window.EMPLUS) { const hx = EMPLUS.helperAnswer(q); if (hx) { R.innerHTML = hx; return; } const ta = EMPLUS.teamAnswer(q); if (ta) { R.innerHTML = ta; return; } const pa = EMPLUS.policyAnswer(q, 'staff'); if (pa) { R.innerHTML = pa; return; } } const s = q.toLowerCase(), open = m => isOpen(m), M = all().filter(m => sees(m, ACT) && open(m));
     if (!FULL.includes(ACT.k) && /receipting today|which gifts need|unreconciled|escalat|urgent|who is covering|cover today|record check/.test(s) && !(ACT.k === 'fin' && /unreconciled|close/.test(s))) { R.innerHTML = `<div class="cd">🔒 <b>Not available to ${E(ACTL(ACT))}.</b> This is Advancement Services’ internal queue. Ask the Director in Messages, or use the questions for your role.</div>`; return; }
     const cd = c => `<div class="cd">${c}</div>`;
     if (/receipt/.test(s)) { const w = PIPE.find(x => /Posted/.test(x[0])), r = PIPE.find(x => /receipt/i.test(x[0])), held = BATCH.filter(b => b[6] !== 'Posted'), docs = M.filter(m => isClient(m));
@@ -687,13 +691,13 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
     if (/pledge|past due/.test(s)) { R.innerHTML = `<h4>Open pledges</h4>${PLG.map(x => cd(`<b>${E(x[0])}</b>: ${x[1]} pledges, ${H.usd(x[2])}`)).join('')}<p class="eo-note">Past due over 90 days goes to the gift officer and the Director; write-offs need the Director.</p>`; return; }
     if (/escalat|urgent|risk/.test(s)) { const hot = M.filter(m => risk(m).email), held = BATCH.filter(b => b[6] === 'Held'), recs = DN.flatMap(p => checksFor(p).filter(c => c.st === 'open' || c.st === 'failed').map(c => [p, c]));
       R.innerHTML = `<h4>Needs escalation</h4><p class="eo-note">The rule: a message at Answer today or later, a batch held past 2 business days, a pledge past due over 90 days, or a record issue blocking a mailing.</p>${hot.map(m => cd(`${chip(risk(m))} <b>${E(m.subj)}</b> · ${E(m.id)}`)).join('') || cd('No messages at risk.')}${held.map(b => cd(`<b>${E(b[0])}</b> ${E(b[1])} is held`)).join('')}${cd(`<b>${PLG[3][1]}</b> pledges past due over 90 days (${H.usd(PLG[3][2])})`)}${recs.map(([p, c]) => cd(`Record check: <b>${E(p.name)}</b>, ${E(c.n)}`)).join('')}`; return; }
-    const sop = SOP.find(x => s.split(/\W+/).filter(w => w.length > 3).some(w => x[0].toLowerCase().includes(w)));
+    const sop = /how|process|procedure|steps|do i/.test(s) && window.EMPLUS && EMPLUS.bestSop ? null : SOP.find(x => s.split(/\W+/).filter(w => w.length > 3).some(w => x[0].toLowerCase().includes(w)));
     if (sop && /how|process|procedure|steps|do i/.test(s)) { R.innerHTML = `<h4>${E(sop[0])}</h4><div class="cd">Owner: <b>${E(sop[1])}</b> · reviewed ${E(sop[2])}<ol>${sop[3].map(t => `<li>${E(stepT(t))}</li>`).join('')}</ol></div>`; return; }
     const named = DN.filter(p => s.split(/\s+/).some(w => w.length > 2 && p.name.toLowerCase().includes(w))), hits = named.filter(p => canSee(p) !== 'none');
     if (named.length && !hits.length) { R.innerHTML = `<div class="cd">🔒 No donor in <b>${E(ACTL(ACT))}</b>’s assignment matches. Records outside your role and assignment are not shown.</div>`; return; }
     if (hits.length) { R.innerHTML = `<h4>Donors</h4>${hits.map(p => cd(`<b>${E(p.name)}</b> · ${E(p.id)} · ${E(p.fr)}<br>${E(p.shows)}<br><button type="button" class="linkbtn" data-eo-axdn="${DNI(p.id)}">Open the donor profile</button>`)).join('')}`; return; }
     if (window.EMPLUS) { const sa = EMPLUS.scnAnswer(q); if (sa) { R.innerHTML = sa; return; } }
-    R.innerHTML = cd(`No match for “${E(q)}”. Try a donor’s name, or one of the questions above.`);
+    R.innerHTML = window.EMPLUS && EMPLUS.broadAnswer ? (EMPLUS.broadAnswer(q) || cd(`Type a donor’s name, a gift type or a question.`)) : cd(`No match for “${E(q)}”. Try a donor’s name, or one of the questions above.`);
   }
 
   /* ---------- 8. Guard against real data ---------- */
@@ -1060,7 +1064,7 @@ body.eo-portal>*:not(#eoPortal):not(dialog):not(script):not(style):not(#eoAlert)
   function renderAll() { renderMsgs(); renderCover(); renderAccess(); renderViews(); renderSop(); renderLib(); renderAudit(APL); if ($('#dp')) redrawDonor(); }
   addEventListener('em-ops', () => { renderMsgs(); renderAccess(); renderViews(); if (document.body.classList.contains('eo-portal')) { if (document.getElementById('eoPortal') && !$('#eoPortal input:focus,#eoPortal textarea:focus')) portal(); } });
   addEventListener('storage', e => { if (e.key && /^em-/.test(e.key)) { CACHE = null; renderAll(); } });
-  window.EMOPS = {svc: m => svc(m), staData: () => staData(), HIST: () => HIST, durT: m => durT(m), stampT: a => stampT(a), NOWET: () => NOWET(), simNow: () => simNow(), resolvedSt, HOL, canSee: (p, a) => canSee(p, a), act: () => ACT, setAct: a => setAct(a), actLabel: a => ACTL(a || ACT), SCHOOLS, renderAll: () => renderAll(), SOPKW, sopHTML: x => sopHTML(x), WHO, LS, TODAY, addD, nice, night, packet, sopAsk, LIB, REM, aiRun, covering, PRACTICE, afterDonor, all, get, add, risk, sees, owNow, outOn, taskCover, person, checksFor, openThread, ax, answer, FAQ, TYPE, forDonor, scan, workBetween, nthWorkday, setView: v => { VIEW = v; LS.set(VK, v); renderMsgs(); }, setRole: r => { DR = Object.assign(DR, r); LS.set(DRK, DR); redrawDonor(); }};
+  window.EMOPS = {isOpen: m => isOpen(m), onHoldOf: m => onHoldOf(m), ooo: () => ooo(), backup: () => backup(), svc: m => svc(m), staData: () => staData(), HIST: () => HIST, durT: m => durT(m), stampT: a => stampT(a), NOWET: () => NOWET(), simNow: () => simNow(), resolvedSt, HOL, canSee: (p, a) => canSee(p, a), act: () => ACT, setAct: a => setAct(a), actLabel: a => ACTL(a || ACT), SCHOOLS, renderAll: () => renderAll(), SOPKW, sopHTML: x => sopHTML(x), WHO, LS, TODAY, addD, nice, night, packet, sopAsk, LIB, REM, aiRun, covering, PRACTICE, afterDonor, all, get, add, risk, sees, owNow, outOn, taskCover, person, checksFor, openThread, ax, answer, FAQ, TYPE, forDonor, scan, workBetween, nthWorkday, setView: v => { VIEW = v; LS.set(VK, v); renderMsgs(); }, setRole: r => { DR = Object.assign(DR, r); LS.set(DRK, DR); redrawDonor(); }};
   if (PORTAL_DN) { portal(); return; }
   syncFromAct(); practiceBanner(); staffAsk(); renderAll();
 })();

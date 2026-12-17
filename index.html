@@ -2412,6 +2412,7 @@ const BH = [2022, 2023, 2024, 2025, 2026].map(y => [y, behavior(y)]), B26 = BH[4
   ['Lapsed 5 or more years', sy.filter(x => x.ly < 2022), 'Advancement Services, then Annual Giving', 'Data hygiene first (address and email update), then low-cost digital only.']];
  const fy26n = ly.length + back.length;
  const lyN = document.getElementById('lyN'); if (lyN) lyN.textContent = n0(ly.length);
+ window.__LYSY = {ly: ly.length, back: back.length, fy26: fy26n, sy: sy.length, lyAmt: sumF(ly), syAmt: sumL(sy), seg: T.map(t => ['LYBUNT · ' + t[0], t[1].length, sumF(t[1]), t[2]]).concat(S.map(t => ['SYBUNT · ' + t[0], t[1].length, sumL(t[1]), t[2]])), top: LY.slice(0, 3).map(x => [x.id, x.who, x.p])};
  el.innerHTML = `<div class="lysy-t"><div class="lysy-k"><span>LYBUNT</span><strong>${n0(ly.length)}</strong><small>of ${n0(fy26n)} FY26 donors not back yet · <b>${usd(sumF(ly))}</b> given in FY26</small><small><b>${n0(back.length)}</b> (${pct(back.length / fy26n)}) already renewed in FY27</small></div>
   <div class="lysy-k sy"><span>SYBUNT</span><strong>${n0(sy.length)}</strong><small>gave before FY26, not since · <b>${usd(sumL(sy))}</b> at their last gift</small><small><b>${n0(syBack.length)}</b> reactivated so far in FY27</small></div></div>
   <div class="scroll"><table class="tbl mt"><thead><tr><th scope="col">Segment</th><th scope="col">Donors</th><th scope="col">Dollars at stake</th><th scope="col">Who reaches them</th><th scope="col">Plan</th></tr></thead><tbody>
@@ -3366,8 +3367,8 @@ try { if (window.top !== window.self) $$('.cp-link').forEach(a => { a.hidden = t
 })();
 
 </script>
-<script src="em-ops.js?v=2026-12-16-r14"></script>
-<script src="em-plus.js?v=2026-12-16-r14"></script>
+<script src="em-ops.js?v=2026-12-16-r15"></script>
+<script src="em-plus.js?v=2026-12-16-r15"></script>
 <style id="em-brand">
 /* ===== Emerson brand layer =====
    Colors from Emerson's Brand Resource Center (core: Emerson Purple #5F249F, Midnight Purple #331467, Taupe #F4EDD9;
